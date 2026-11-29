@@ -361,6 +361,8 @@ export interface MarketingAnalyticsMetrics {
   abandonedCartsValue: number;
   emailCampaignsCount: number;
   referralOrdersCount: number;
+  referralSales?: number;
+  referralOrders?: number;
 }
 
 export interface PaymentAnalyticsMetrics {
@@ -559,6 +561,7 @@ export interface StoreSetupData {
 
 export interface ThemeConfigData {
   activeTemplateSlug: string;
+  storefrontAiEnabled?: boolean;
   themePrimaryColor: string;
   themeSecondaryColor: string;
   themeBackgroundColor: string;

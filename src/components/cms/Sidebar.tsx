@@ -172,7 +172,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           setSidebarWidth(parsed);
         }
       }
-    } catch {}
+    } catch { }
   }, []);
 
   const startResizing = useCallback((e: React.MouseEvent) => {
@@ -201,7 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       const finalWidth = Math.min(Math.max(upEvent.clientX, 200), 500);
       try {
         localStorage.setItem('omnistore_sidebar_width', String(finalWidth));
-      } catch {}
+      } catch { }
     };
 
     window.addEventListener('mousemove', onMouseMove);
@@ -212,7 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setSidebarWidth(260);
     try {
       localStorage.setItem('omnistore_sidebar_width', '260');
-    } catch {}
+    } catch { }
   }, []);
 
   // Top-level direct menus
@@ -249,14 +249,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navGroups: NavGroup[] = [
     {
       id: 'ai',
-      label: 'AI Intelligence',
+      label: t('nav.group.ai', 'AI Intelligence'),
       icon: Sparkles,
       badge: 'Hub',
       items: [
         {
           id: 'commerce-engine',
           path: '/commerce-engine',
-          label: 'AI Commerce Hub',
+          label: t('nav.commerce_hub', 'AI Commerce Hub'),
           sublabel: '5-Pillar Orchestrator',
           icon: Zap,
           badge: 'Hub',
@@ -264,56 +264,56 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {
           id: 'forecasting',
           path: '/forecasting',
-          label: 'Sales Forecasting',
+          label: t('nav.sales_forecasting', 'Sales Forecasting'),
           sublabel: 'Predictive demand models',
           icon: TrendingUp,
         },
         {
           id: 'inventory-prediction',
           path: '/inventory-prediction',
-          label: 'Stockout Radar',
+          label: t('nav.stockout_radar', 'Stockout Radar'),
           sublabel: 'Inventory velocity & reorders',
           icon: ShieldAlert,
         },
         {
           id: 'customer-segmentation',
           path: '/customer-segmentation',
-          label: 'Customer Segments',
+          label: t('nav.customer_segments', 'Customer Segments'),
           sublabel: 'RFM cohort personas',
           icon: Users,
         },
         {
           id: 'campaign-optimization',
           path: '/campaign-optimization',
-          label: 'Campaign Optimizer',
+          label: t('nav.campaign_optimizer', 'Campaign Optimizer'),
           sublabel: 'Multi-channel WhatsApp/Email',
           icon: Target,
         },
         {
           id: 'pricing-insights',
           path: '/pricing-insights',
-          label: 'Pricing Insights',
+          label: t('nav.pricing_insights', 'Pricing Insights'),
           sublabel: 'Elasticity & margin scenarios',
           icon: CircleDollarSign,
         },
         {
           id: 'ai-analytics',
           path: '/analytics',
-          label: 'AI Analytics & QA',
+          label: t('nav.ai_analytics_qa', 'AI Analytics & QA'),
           sublabel: 'Natural language store QA',
           icon: Sparkles,
         },
         {
           id: 'image-studio',
           path: '/image-studio',
-          label: 'AI Image Studio',
+          label: t('nav.ai_image_studio', 'AI Image Studio'),
           sublabel: 'Generative product visuals',
           icon: Wand2,
         },
         {
           id: 'ai-builder',
           path: '/ai-builder',
-          label: 'AI Website Builder',
+          label: t('nav.ai_website_builder', 'AI Website Builder'),
           sublabel: 'Full site with API & Vercel deploy',
           icon: Globe,
           badge: 'Pro AI',
@@ -321,7 +321,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {
           id: 'ai-page-builder',
           path: '/ai-page-builder',
-          label: 'AI Page Builder',
+          label: t('nav.ai_page_builder', 'AI Page Builder'),
           sublabel: 'Prompt-to-page generator',
           icon: LayoutTemplate,
           badge: 'New',
@@ -330,26 +330,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
       subgroups: [
         {
           id: 'ai-predictive',
-          label: 'Predictive Models',
+          label: t('nav.subgroup.predictive', 'Predictive Models'),
           items: [
             {
               id: 'forecasting',
               path: '/forecasting',
-              label: 'Sales Forecasting',
+              label: t('nav.sales_forecasting', 'Sales Forecasting'),
               sublabel: 'Predictive demand models',
               icon: TrendingUp,
             },
             {
               id: 'inventory-prediction',
               path: '/inventory-prediction',
-              label: 'Stockout Radar',
+              label: t('nav.stockout_radar', 'Stockout Radar'),
               sublabel: 'Inventory velocity & reorders',
               icon: ShieldAlert,
             },
             {
               id: 'pricing-insights',
               path: '/pricing-insights',
-              label: 'Pricing Insights',
+              label: t('nav.pricing_insights', 'Pricing Insights'),
               sublabel: 'Elasticity & margin scenarios',
               icon: CircleDollarSign,
             },
@@ -357,19 +357,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'ai-growth',
-          label: 'Targeting & Growth',
+          label: t('nav.subgroup.campaigns_offers', 'Targeting & Growth'),
           items: [
             {
               id: 'customer-segmentation',
               path: '/customer-segmentation',
-              label: 'Customer Segments',
+              label: t('nav.customer_segments', 'Customer Segments'),
               sublabel: 'RFM cohort personas',
               icon: Users,
             },
             {
               id: 'campaign-optimization',
               path: '/campaign-optimization',
-              label: 'Campaign Optimizer',
+              label: t('nav.campaign_optimizer', 'Campaign Optimizer'),
               sublabel: 'Multi-channel WhatsApp/Email',
               icon: Target,
             },
@@ -377,12 +377,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'ai-studio',
-          label: 'Intelligence & Studio',
+          label: t('nav.subgroup.ai_studio', 'Intelligence & Studio'),
           items: [
             {
               id: 'ai-builder',
               path: '/ai-builder',
-              label: 'AI Website Builder',
+              label: t('nav.ai_website_builder', 'AI Website Builder'),
               sublabel: 'Full site with API & Vercel deploy',
               icon: Globe,
               badge: 'Pro AI',
@@ -390,7 +390,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {
               id: 'commerce-engine',
               path: '/commerce-engine',
-              label: 'AI Commerce Hub',
+              label: t('nav.commerce_hub', 'AI Commerce Hub'),
               sublabel: '5-Pillar Orchestrator',
               icon: Zap,
               badge: 'Hub',
@@ -398,21 +398,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {
               id: 'ai-analytics',
               path: '/analytics',
-              label: 'AI Analytics & QA',
+              label: t('nav.ai_analytics_qa', 'AI Analytics & QA'),
               sublabel: 'Natural language store QA',
               icon: Sparkles,
             },
             {
               id: 'image-studio',
               path: '/image-studio',
-              label: 'AI Image Studio',
+              label: t('nav.ai_image_studio', 'AI Image Studio'),
               sublabel: 'Generative product visuals',
               icon: Wand2,
             },
             {
               id: 'ai-page-builder',
               path: '/ai-page-builder',
-              label: 'AI Page Builder',
+              label: t('nav.ai_page_builder', 'AI Page Builder'),
               sublabel: 'Prompt-to-page generator',
               icon: LayoutTemplate,
               badge: 'New',
@@ -423,7 +423,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'catalog',
-      label: 'Catalog & Inventory',
+      label: t('nav.group.catalog', 'Catalog & Inventory'),
       icon: FolderTree,
       items: [
         {
@@ -435,26 +435,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {
           id: 'product-notifications',
           path: '/products/notifications',
-          label: t('nav.back_in_stock', 'Stock Alerts'),
+          label: t('nav.stock_alerts', 'Stock Alerts'),
           icon: BellRing,
         },
         {
           id: '3d',
           path: '/3d',
-          label: t('nav.three_d', '3D Visuals'),
+          label: t('nav.three_d_studio', '3D Visuals'),
           icon: Layers,
         },
       ],
     },
     {
       id: 'storefront',
-      label: 'Storefront & Content',
+      label: t('nav.group.storefront', 'Storefront & Content'),
       icon: Palette,
       items: [
         {
           id: 'website',
           path: '/website',
-          label: 'Website Builder',
+          label: t('nav.website_builder', 'Website Builder'),
           sublabel: 'Netlify & Themes',
           icon: Globe,
           badge: 'New',
@@ -481,13 +481,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {
           id: 'blog',
           path: '/blog',
-          label: t('nav.blog', 'Blog & Editorial'),
+          label: t('nav.blog_articles', 'Blog & Editorial'),
           icon: BookOpen,
         },
         {
           id: 'forms',
           path: '/forms',
-          label: t('nav.forms', 'Forms & Surveys'),
+          label: t('nav.forms_surveys', 'Forms & Surveys'),
           icon: CheckSquare,
         },
         {
@@ -500,12 +500,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       subgroups: [
         {
           id: 'storefront-design',
-          label: 'Design & Structure',
+          label: t('nav.subgroup.visual_site', 'Design & Structure'),
           items: [
             {
               id: 'website',
               path: '/website',
-              label: 'Website Builder',
+              label: t('nav.website_builder', 'Website Builder'),
               sublabel: 'Netlify & Themes',
               icon: Globe,
               badge: 'New',
@@ -533,18 +533,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'storefront-editorial',
-          label: 'Content & Governance',
+          label: t('nav.subgroup.content_seo', 'Content & Governance'),
           items: [
             {
               id: 'blog',
               path: '/blog',
-              label: t('nav.blog', 'Blog & Editorial'),
+              label: t('nav.blog_articles', 'Blog & Editorial'),
               icon: BookOpen,
             },
             {
               id: 'forms',
               path: '/forms',
-              label: t('nav.forms', 'Forms & Surveys'),
+              label: t('nav.forms_surveys', 'Forms & Surveys'),
               icon: CheckSquare,
             },
             {
@@ -559,7 +559,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'marketing',
-      label: 'Marketing & Sales',
+      label: t('nav.group.marketing', 'Marketing & Sales'),
       icon: Megaphone,
       items: [
         {
@@ -589,7 +589,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {
           id: 'loyalty',
           path: '/loyalty',
-          label: t('nav.loyalty', 'Loyalty Rewards'),
+          label: t('nav.loyalty_rewards', 'Loyalty Rewards'),
           icon: Crown,
         },
         {
@@ -608,7 +608,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       subgroups: [
         {
           id: 'marketing-promotions',
-          label: 'Campaigns & Offers',
+          label: t('nav.subgroup.campaigns_offers', 'Campaigns & Offers'),
           items: [
             {
               id: 'marketing',
@@ -631,14 +631,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {
               id: 'loyalty',
               path: '/loyalty',
-              label: t('nav.loyalty', 'Loyalty Rewards'),
+              label: t('nav.loyalty_rewards', 'Loyalty Rewards'),
               icon: Crown,
             },
           ],
         },
         {
           id: 'marketing-engagement',
-          label: 'Audience Engagement',
+          label: t('nav.subgroup.audience_engagement', 'Audience Engagement'),
           items: [
             {
               id: 'email-templates',
@@ -664,13 +664,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'operations',
-      label: 'Operations & Logistics',
+      label: t('nav.group.operations', 'Operations & Logistics'),
       icon: Truck,
       items: [
         {
           id: 'shipping',
           path: '/shipping',
-          label: t('nav.shipping', 'Shipping & Logistics'),
+          label: t('nav.shipping_logistics', 'Shipping & Logistics'),
           icon: Truck,
         },
         {
@@ -689,7 +689,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'management',
-      label: 'Store Management',
+      label: t('nav.group.management', 'Store Management'),
       icon: Store,
       items: [
         {
@@ -719,7 +719,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {
           id: 'apps',
           path: '/apps',
-          label: 'Apps & Integrations',
+          label: t('nav.apps_integrations', 'Apps & Integrations'),
           sublabel: 'Mailgun, Wati, Mailbox',
           icon: AppWindow,
           badge: 'New',
@@ -733,14 +733,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {
           id: 'docs',
           path: '/docs',
-          label: t('nav.docs', 'API Docs'),
+          label: t('nav.api_docs', 'API Docs'),
           icon: BookOpen,
         },
       ],
       subgroups: [
         {
           id: 'management-setup',
-          label: 'Store Configuration',
+          label: t('nav.subgroup.store_configuration', 'Store Configuration'),
           items: [
             {
               id: 'store-setup',
@@ -764,7 +764,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'management-platform',
-          label: 'Ecosystem & APIs',
+          label: t('nav.subgroup.ecosystem_apis', 'Ecosystem & APIs'),
           items: [
             {
               id: 'billing',
@@ -775,7 +775,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {
               id: 'apps',
               path: '/apps',
-              label: 'Apps & Integrations',
+              label: t('nav.apps_integrations', 'Apps & Integrations'),
               sublabel: 'Mailgun, Wati, Mailbox',
               icon: AppWindow,
               badge: 'New',
@@ -789,7 +789,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {
               id: 'docs',
               path: '/docs',
-              label: t('nav.docs', 'API Docs'),
+              label: t('nav.api_docs', 'API Docs'),
               icon: BookOpen,
             },
           ],
@@ -1019,74 +1019,108 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div key={childItem.id} className="relative group/leaf flex items-center min-h-[34px]">
         {/* Continuous vertical trunk stem */}
         <div
-          className={`absolute left-[7px] top-0 pointer-events-none transition-colors duration-200 ${
-            isLast ? 'h-[17px]' : 'h-full'
-          } w-[1.5px] ${
-            isChildActive
+          className={`absolute left-[7px] top-0 pointer-events-none transition-colors duration-200 ${isLast ? 'h-[17px]' : 'h-full'
+            } w-[1.5px] ${isChildActive
               ? 'bg-sky-500 dark:bg-[#00E5FF]'
               : 'bg-slate-200 dark:bg-[#2C2C2E] group-hover/leaf:bg-slate-300 dark:group-hover/leaf:bg-[#4C4C4E]'
-          }`}
+            }`}
         />
 
         {/* Curved horizontal elbow connector */}
         <div
-          className={`absolute left-[7px] top-[17px] w-[14px] h-[1.5px] pointer-events-none transition-colors duration-200 ${
-            isChildActive
-              ? 'bg-slate-900 dark:bg-[#00E5FF]'
-              : 'bg-slate-200 dark:bg-[#2C2C2E] group-hover/leaf:bg-slate-300 dark:group-hover/leaf:bg-[#4C4C4E]'
-          }`}
+          className={`absolute left-[7px] top-[17px] w-[14px] h-[1.5px] pointer-events-none transition-colors duration-200 ${isChildActive
+            ? 'bg-slate-900 dark:bg-[#00E5FF]'
+            : 'bg-slate-200 dark:bg-[#2C2C2E] group-hover/leaf:bg-slate-300 dark:group-hover/leaf:bg-[#4C4C4E]'
+            }`}
         />
 
         {/* Branch Leaf Node Dot */}
         <div
-          className={`absolute left-[19px] top-[14px] w-1.5 h-1.5 rounded-full pointer-events-none transition-all duration-200 z-10 ${
-            isChildActive
-              ? 'bg-slate-900 dark:bg-[#00E5FF] shadow-xs scale-125'
-              : 'bg-slate-300 dark:bg-[#3C3C3E] group-hover/leaf:bg-slate-500 dark:group-hover/leaf:bg-[#00E5FF]/70'
-          }`}
+          className={`absolute left-[19px] top-[14px] w-1.5 h-1.5 rounded-full pointer-events-none transition-all duration-200 z-10 ${isChildActive
+            ? 'bg-slate-900 dark:bg-[#00E5FF] shadow-xs scale-125'
+            : 'bg-slate-300 dark:bg-[#3C3C3E] group-hover/leaf:bg-slate-500 dark:group-hover/leaf:bg-[#00E5FF]/70'
+            }`}
         />
 
         {/* Clickable Nav Link */}
-        <button
-          onClick={() => handleNavClick(childItem.id, childItem.path, childItem.openInNewTab)}
-          className={`w-full ml-[26px] flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-            isChildActive
+        {childItem.openInNewTab ? (
+          <a
+            href={childItem.path}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              setActiveFlyoutId(null);
+              if (onCloseMobile) onCloseMobile();
+            }}
+            className={`w-full ml-[26px] flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${isChildActive
               ? 'bg-slate-100 dark:bg-[#00E5FF]/10 text-slate-900 dark:text-[#00E5FF] font-semibold border border-slate-300 dark:border-[#00E5FF]/30 shadow-xs'
               : 'text-slate-600 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#1E1E1E]/60 hover:text-slate-900 dark:hover:text-white border border-transparent font-normal'
-          }`}
-        >
-          <div className="flex items-center gap-2 truncate min-w-0">
-            <ChildIcon
-              className={`w-3.5 h-3.5 shrink-0 transition-colors ${
-                isChildActive ? 'text-slate-900 dark:text-[#00E5FF]' : 'text-slate-400 dark:text-[#98989D]'
               }`}
-            />
-            <div className="flex flex-col text-left truncate min-w-0">
-              <span className="truncate leading-tight flex items-center gap-1.5">
-                <span>{childItem.label}</span>
-                {childItem.openInNewTab && (
+          >
+            <div className="flex items-center gap-2 truncate min-w-0">
+              <ChildIcon
+                className={`w-3.5 h-3.5 shrink-0 transition-colors ${isChildActive ? 'text-slate-900 dark:text-[#00E5FF]' : 'text-slate-400 dark:text-[#98989D]'
+                  }`}
+              />
+              <div className="flex flex-col text-left truncate min-w-0">
+                <span className="truncate leading-tight flex items-center gap-1.5">
+                  <span>{childItem.label}</span>
                   <ExternalLink className="w-2.5 h-2.5 text-slate-400 dark:text-[#636366] shrink-0" />
-                )}
-              </span>
-              {childItem.sublabel && !isInFlyout && (
-                <span className="text-[10px] text-slate-400 dark:text-[#636366] truncate font-normal leading-tight">
-                  {childItem.sublabel}
                 </span>
-              )}
+                {childItem.sublabel && !isInFlyout && (
+                  <span className="text-[10px] text-slate-400 dark:text-[#636366] truncate font-normal leading-tight">
+                    {childItem.sublabel}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
-          {childItem.badge !== undefined && childItem.badge !== '' && (
-            <span
-              className={`px-1.5 py-0.2 rounded font-mono font-bold text-[9px] uppercase shrink-0 ${
-                isChildActive
+            {childItem.badge !== undefined && childItem.badge !== '' && (
+              <span
+                className={`px-1.5 py-0.2 rounded font-mono font-bold text-[9px] uppercase shrink-0 ${isChildActive
                   ? 'bg-slate-900 dark:bg-[#00E5FF] text-white dark:text-[#121212]'
                   : 'bg-slate-100 dark:bg-[#1E1E1E] text-slate-700 dark:text-[#00E5FF] border border-slate-200 dark:border-[#2C2C2E]'
+                  }`}
+              >
+                {childItem.badge}
+              </span>
+            )}
+          </a>
+        ) : (
+          <button
+            onClick={() => handleNavClick(childItem.id, childItem.path, childItem.openInNewTab)}
+            className={`w-full ml-[26px] flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${isChildActive
+              ? 'bg-slate-100 dark:bg-[#00E5FF]/10 text-slate-900 dark:text-[#00E5FF] font-semibold border border-slate-300 dark:border-[#00E5FF]/30 shadow-xs'
+              : 'text-slate-600 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#1E1E1E]/60 hover:text-slate-900 dark:hover:text-white border border-transparent font-normal'
               }`}
-            >
-              {childItem.badge}
-            </span>
-          )}
-        </button>
+          >
+            <div className="flex items-center gap-2 truncate min-w-0">
+              <ChildIcon
+                className={`w-3.5 h-3.5 shrink-0 transition-colors ${isChildActive ? 'text-slate-900 dark:text-[#00E5FF]' : 'text-slate-400 dark:text-[#98989D]'
+                  }`}
+              />
+              <div className="flex flex-col text-left truncate min-w-0">
+                <span className="truncate leading-tight flex items-center gap-1.5">
+                  <span>{childItem.label}</span>
+                </span>
+                {childItem.sublabel && !isInFlyout && (
+                  <span className="text-[10px] text-slate-400 dark:text-[#636366] truncate font-normal leading-tight">
+                    {childItem.sublabel}
+                  </span>
+                )}
+              </div>
+            </div>
+            {childItem.badge !== undefined && childItem.badge !== '' && (
+              <span
+                className={`px-1.5 py-0.2 rounded font-mono font-bold text-[9px] uppercase shrink-0 ${isChildActive
+                  ? 'bg-slate-900 dark:bg-[#00E5FF] text-white dark:text-[#121212]'
+                  : 'bg-slate-100 dark:bg-[#1E1E1E] text-slate-700 dark:text-[#00E5FF] border border-slate-200 dark:border-[#2C2C2E]'
+                  }`}
+              >
+                {childItem.badge}
+              </span>
+            )}
+          </button>
+        )}
       </div>
     );
   };
@@ -1105,13 +1139,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         style={{
           width: collapsed ? undefined : (mobileOpen ? undefined : `${sidebarWidth}px`),
         }}
-        className={`relative bg-white dark:bg-[#121212] border-r border-slate-200 dark:border-[#2C2C2E] h-screen max-h-screen flex flex-col ${
-          isResizing ? 'select-none' : 'transition-[width] duration-150'
-        } p-3 sm:p-4 pb-safe ${
-          mobileOpen
+        className={`relative bg-white dark:bg-[#121212] border-r border-slate-200 dark:border-[#2C2C2E] h-screen max-h-screen flex flex-col ${isResizing ? 'select-none' : 'transition-[width] duration-150'
+          } p-3 sm:p-4 pb-safe ${mobileOpen
             ? 'fixed inset-y-0 left-0 w-72 sm:w-80 max-w-[85vw] shadow-2xl bg-white dark:bg-[#121212] z-50 animate-in slide-in-from-left duration-200'
             : 'hidden md:flex sticky top-0 z-20 shrink-0'
-        } ${collapsed ? 'md:w-20' : ''}`}
+          } ${collapsed ? 'md:w-20' : ''}`}
       >
         {/* Top Brand Header */}
         <div className="flex items-center justify-between px-2 pt-1 h-10 shrink-0 mb-3">
@@ -1161,35 +1193,78 @@ export const Sidebar: React.FC<SidebarProps> = ({
               const Icon = item.icon;
               const isActive = isItemActive(item.path, item.id);
 
+              if (item.openInNewTab) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.path}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      setActiveFlyoutId(null);
+                      if (onCloseMobile) onCloseMobile();
+                    }}
+                    title={collapsed && !mobileOpen ? item.label : undefined}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all min-h-[40px] cursor-pointer ${isActive
+                      ? 'bg-slate-100 dark:bg-[#1E1E1E] border border-slate-300 dark:border-[#2C2C2E] text-slate-900 dark:text-white font-semibold shadow-xs'
+                      : 'text-slate-600 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#1E1E1E]/60 hover:text-slate-900 dark:hover:text-white border border-transparent font-normal'
+                      } ${collapsed && !mobileOpen ? 'justify-center' : 'justify-between'}`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 transition-colors ${isActive
+                          ? 'text-sky-600 dark:text-[#00E5FF]'
+                          : 'text-slate-400 dark:text-[#98989D]'
+                          }`}
+                      />
+                      {(!collapsed || mobileOpen) && (
+                        <span className="truncate flex items-center gap-1.5">
+                          <span>{item.label}</span>
+                          <ExternalLink className="w-2.5 h-2.5 text-slate-400 dark:text-[#636366] shrink-0" />
+                        </span>
+                      )}
+                    </div>
+
+                    {(!collapsed || mobileOpen) && item.badge !== undefined && Number(item.badge) > 0 && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full font-mono font-bold text-[10px] flex items-center justify-center shrink-0 ${isActive
+                          ? 'bg-sky-600 dark:bg-[#00E5FF] text-white dark:text-[#121212]'
+                          : 'bg-slate-100 dark:bg-[#1E1E1E] text-sky-600 dark:text-[#00E5FF] border border-slate-200 dark:border-[#2C2C2E]'
+                          }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </a>
+                );
+              }
+
               return (
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id, item.path, item.openInNewTab)}
                   title={collapsed && !mobileOpen ? item.label : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all min-h-[40px] cursor-pointer ${
-                    isActive
-                      ? 'bg-slate-100 dark:bg-[#1E1E1E] border border-slate-300 dark:border-[#2C2C2E] text-slate-900 dark:text-white font-semibold shadow-xs'
-                      : 'text-slate-600 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#1E1E1E]/60 hover:text-slate-900 dark:hover:text-white border border-transparent font-normal'
-                  } ${collapsed && !mobileOpen ? 'justify-center' : 'justify-between'}`}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all min-h-[40px] cursor-pointer ${isActive
+                    ? 'bg-slate-100 dark:bg-[#1E1E1E] border border-slate-300 dark:border-[#2C2C2E] text-slate-900 dark:text-white font-semibold shadow-xs'
+                    : 'text-slate-600 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#1E1E1E]/60 hover:text-slate-900 dark:hover:text-white border border-transparent font-normal'
+                    } ${collapsed && !mobileOpen ? 'justify-center' : 'justify-between'}`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Icon
-                      className={`w-4 h-4 shrink-0 transition-colors ${
-                        isActive
-                          ? 'text-sky-600 dark:text-[#00E5FF]'
-                          : 'text-slate-400 dark:text-[#98989D]'
-                      }`}
+                      className={`w-4 h-4 shrink-0 transition-colors ${isActive
+                        ? 'text-sky-600 dark:text-[#00E5FF]'
+                        : 'text-slate-400 dark:text-[#98989D]'
+                        }`}
                     />
                     {(!collapsed || mobileOpen) && <span className="truncate">{item.label}</span>}
                   </div>
 
                   {(!collapsed || mobileOpen) && item.badge !== undefined && Number(item.badge) > 0 && (
                     <span
-                      className={`px-2 py-0.5 rounded-full font-mono font-bold text-[10px] flex items-center justify-center shrink-0 ${
-                        isActive
-                          ? 'bg-sky-600 dark:bg-[#00E5FF] text-white dark:text-[#121212]'
-                          : 'bg-slate-100 dark:bg-[#1E1E1E] text-sky-600 dark:text-[#00E5FF] border border-slate-200 dark:border-[#2C2C2E]'
-                      }`}
+                      className={`px-2 py-0.5 rounded-full font-mono font-bold text-[10px] flex items-center justify-center shrink-0 ${isActive
+                        ? 'bg-sky-600 dark:bg-[#00E5FF] text-white dark:text-[#121212]'
+                        : 'bg-slate-100 dark:bg-[#1E1E1E] text-sky-600 dark:text-[#00E5FF] border border-slate-200 dark:border-[#2C2C2E]'
+                        }`}
                     >
                       {item.badge}
                     </span>
@@ -1205,7 +1280,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <div className="flex items-center gap-1.5">
                     <GitBranch className="w-3.5 h-3.5 text-sky-500 dark:text-[#00E5FF]" />
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#636366]">
-                      Store Branches
+                      {t('nav.store_branches', 'Store Branches')}
                     </span>
                   </div>
 
@@ -1214,11 +1289,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {/* Filter Toggle */}
                     <button
                       onClick={() => setShowFilterInput((prev) => !prev)}
-                      className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                        showFilterInput || branchFilter
-                          ? 'text-sky-600 dark:text-[#00E5FF] bg-sky-50 dark:bg-[#00E5FF]/10'
-                          : 'text-slate-400 dark:text-[#636366] hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E1E1E]'
-                      }`}
+                      className={`p-1 rounded-lg transition-colors cursor-pointer ${showFilterInput || branchFilter
+                        ? 'text-sky-600 dark:text-[#00E5FF] bg-sky-50 dark:bg-[#00E5FF]/10'
+                        : 'text-slate-400 dark:text-[#636366] hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E1E1E]'
+                        }`}
                       title="Filter branch items"
                     >
                       <Filter className="w-3.5 h-3.5" />
@@ -1302,21 +1376,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }
                     }}
                     title={collapsed && !mobileOpen ? group.label : undefined}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all min-h-[40px] cursor-pointer ${
-                      isGroupActive
-                        ? 'bg-slate-100 dark:bg-[#1E1E1E] border border-slate-300 dark:border-[#2C2C2E] text-slate-900 dark:text-white font-semibold shadow-xs'
-                        : isOpen
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all min-h-[40px] cursor-pointer ${isGroupActive
+                      ? 'bg-slate-100 dark:bg-[#1E1E1E] border border-slate-300 dark:border-[#2C2C2E] text-slate-900 dark:text-white font-semibold shadow-xs'
+                      : isOpen
                         ? 'text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-[#1E1E1E]/60 border border-transparent font-medium'
                         : 'text-slate-600 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#1E1E1E]/60 hover:text-slate-900 dark:hover:text-white border border-transparent font-normal'
-                    } ${collapsed && !mobileOpen ? 'justify-center' : 'justify-between'}`}
+                      } ${collapsed && !mobileOpen ? 'justify-center' : 'justify-between'}`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <GroupIcon
-                        className={`w-4 h-4 shrink-0 transition-colors ${
-                          isGroupActive
-                            ? 'text-sky-600 dark:text-[#00E5FF]'
-                            : 'text-slate-400 dark:text-[#98989D]'
-                        }`}
+                        className={`w-4 h-4 shrink-0 transition-colors ${isGroupActive
+                          ? 'text-sky-600 dark:text-[#00E5FF]'
+                          : 'text-slate-400 dark:text-[#98989D]'
+                          }`}
                       />
                       {(!collapsed || mobileOpen) && (
                         <div className="flex items-center gap-1.5 truncate">
@@ -1332,20 +1404,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {(!collapsed || mobileOpen) && (
                       <div className="flex items-center gap-1.5 shrink-0">
                         <span
-                          className={`px-2 py-0.5 rounded-full font-mono font-bold text-[10px] flex items-center justify-center shrink-0 ${
-                            isGroupActive
-                              ? 'bg-slate-900 dark:bg-[#00E5FF] text-white dark:text-[#121212]'
-                              : 'bg-slate-100 dark:bg-[#1E1E1E] text-slate-700 dark:text-[#00E5FF] border border-slate-200 dark:border-[#2C2C2E]'
-                          }`}
+                          className={`px-2 py-0.5 rounded-full font-mono font-bold text-[10px] flex items-center justify-center shrink-0 ${isGroupActive
+                            ? 'bg-slate-900 dark:bg-[#00E5FF] text-white dark:text-[#121212]'
+                            : 'bg-slate-100 dark:bg-[#1E1E1E] text-slate-700 dark:text-[#00E5FF] border border-slate-200 dark:border-[#2C2C2E]'
+                            }`}
                         >
                           {group.badge || visibleItems.length}
                         </span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                            isOpen
-                              ? 'rotate-180 text-slate-600 dark:text-slate-300'
-                              : 'text-slate-400 dark:text-[#98989D]'
-                          }`}
+                          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isOpen
+                            ? 'rotate-180 text-slate-600 dark:text-slate-300'
+                            : 'text-slate-400 dark:text-[#98989D]'
+                            }`}
                         />
                       </div>
                     )}
@@ -1373,11 +1443,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 {/* Sub-branch Header Stem */}
                                 <div className="flex items-center gap-1.5 pl-6 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#636366]">
                                   <GitBranch
-                                    className={`w-3 h-3 ${
-                                      isSubActive
-                                        ? 'text-sky-500 dark:text-[#00E5FF]'
-                                        : 'text-slate-400 dark:text-[#636366]'
-                                    }`}
+                                    className={`w-3 h-3 ${isSubActive
+                                      ? 'text-sky-500 dark:text-[#00E5FF]'
+                                      : 'text-slate-400 dark:text-[#636366]'
+                                      }`}
                                   />
                                   <span>{subgroup.label}</span>
                                 </div>
@@ -1456,17 +1525,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   key={idx}
                   onClick={() => handleNavClick(item.id, item.path)}
                   title={collapsed && !mobileOpen ? item.label : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all min-h-[40px] cursor-pointer ${
-                    isActive
-                      ? 'bg-slate-100 dark:bg-[#1E1E1E] border border-slate-300 dark:border-[#2C2C2E] text-slate-900 dark:text-white font-semibold shadow-xs'
-                      : 'text-slate-600 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#1E1E1E]/60 hover:text-slate-900 dark:hover:text-white border border-transparent font-normal'
-                  } ${collapsed && !mobileOpen ? 'justify-center' : 'justify-between'}`}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all min-h-[40px] cursor-pointer ${isActive
+                    ? 'bg-slate-100 dark:bg-[#1E1E1E] border border-slate-300 dark:border-[#2C2C2E] text-slate-900 dark:text-white font-semibold shadow-xs'
+                    : 'text-slate-600 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#1E1E1E]/60 hover:text-slate-900 dark:hover:text-white border border-transparent font-normal'
+                    } ${collapsed && !mobileOpen ? 'justify-center' : 'justify-between'}`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isActive ? 'text-sky-600 dark:text-[#00E5FF]' : 'text-slate-400 dark:text-[#98989D]'
-                      }`}
+                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-600 dark:text-[#00E5FF]' : 'text-slate-400 dark:text-[#98989D]'
+                        }`}
                     />
                     {(!collapsed || mobileOpen) && <span className="truncate">{item.label}</span>}
                   </div>
@@ -1481,17 +1548,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div
             onMouseDown={startResizing}
             onDoubleClick={resetSidebarWidth}
-            className={`absolute top-0 right-0 bottom-0 w-2 -mr-1 cursor-col-resize z-30 group flex items-center justify-center transition-colors ${
-              isResizing ? 'bg-sky-500/20 dark:bg-[#00E5FF]/20' : 'hover:bg-sky-500/10 dark:hover:bg-[#00E5FF]/10'
-            }`}
+            className={`absolute top-0 right-0 bottom-0 w-2 -mr-1 cursor-col-resize z-30 group flex items-center justify-center transition-colors ${isResizing ? 'bg-sky-500/20 dark:bg-[#00E5FF]/20' : 'hover:bg-sky-500/10 dark:hover:bg-[#00E5FF]/10'
+              }`}
             title="Drag to resize sidebar • Double-click to reset"
           >
             <div
-              className={`w-0.5 h-8 rounded-full transition-all ${
-                isResizing
-                  ? 'bg-sky-500 dark:bg-[#00E5FF] h-16'
-                  : 'bg-transparent group-hover:bg-slate-400 dark:group-hover:bg-slate-500'
-              }`}
+              className={`w-0.5 h-8 rounded-full transition-all ${isResizing
+                ? 'bg-sky-500 dark:bg-[#00E5FF] h-16'
+                : 'bg-transparent group-hover:bg-slate-400 dark:group-hover:bg-slate-500'
+                }`}
             />
           </div>
         )}

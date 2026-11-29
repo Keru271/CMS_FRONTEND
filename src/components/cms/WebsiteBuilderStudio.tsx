@@ -62,6 +62,7 @@ import { PageSeoModal } from './PageSeoModal';
 import { RobotsSitemapModal } from './RobotsSitemapModal';
 import { DedicatedBackendModal } from './DedicatedBackendModal';
 import { MiordrTemplatePickerModal } from './MiordrTemplatePickerModal';
+import { cmsService } from '@/src/services/cmsService';
 
 export function WebsiteBuilderStudio() {
   const [loading, setLoading] = useState(true);
@@ -69,6 +70,7 @@ export function WebsiteBuilderStudio() {
   const [storeInfo, setStoreInfo] = useState<any>(null);
   const [isPlanGated, setIsPlanGated] = useState(false);
   const [themes, setThemes] = useState<WebsiteTheme[]>([]);
+  const [isStorefrontAiActive, setIsStorefrontAiActive] = useState(true);
 
   // Theme Gallery state
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -136,6 +138,7 @@ export function WebsiteBuilderStudio() {
         }),
         websiteService.getThemes().catch(() => []),
         websiteService.getSectionLibrary().catch(() => []),
+        cmsService.getStoreTheme().catch(() => null),
       ]);
 
       if (res) {
@@ -148,6 +151,14 @@ export function WebsiteBuilderStudio() {
       }
       setThemes(themeCatalog);
       setSectionLibrary(library);
+
+      const storeTheme = arguments[0] || null; // Captured from Promise.all
+      // Check storefront AI state from theme
+      cmsService.getStoreTheme().then((t) => {
+        if (t && t.storefrontAiEnabled !== undefined) {
+          setIsStorefrontAiActive(Boolean(t.storefrontAiEnabled));
+        }
+      }).catch(() => {});
     } catch (err) {
       console.error('Failed to load website builder state:', err);
     } finally {
@@ -198,6 +209,17 @@ export function WebsiteBuilderStudio() {
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
   }, []);
+
+  const handleToggleStorefrontAi = async () => {
+    const nextState = !isStorefrontAiActive;
+    setIsStorefrontAiActive(nextState);
+    try {
+      await cmsService.updateStoreTheme({ storefrontAiEnabled: nextState } as any);
+      setIframeKey((k) => k + 1);
+    } catch (err) {
+      console.error('Failed to toggle Storefront AI:', err);
+    }
+  };
 
   // Handle template selection and site provisioning
   const handleProvisionWebsite = async (theme: WebsiteTheme) => {
@@ -939,6 +961,21 @@ export function WebsiteBuilderStudio() {
           >
             <Server className="w-3 h-3 text-slate-500" />
             <span>{website.backendTier === 'dedicated' ? '⚡ Dedicated Backend (99.99%)' : 'Shared API'}</span>
+          </button>
+
+          {/* Storefront AI Show/Hide Toggle */}
+          <button
+            type="button"
+            onClick={handleToggleStorefrontAi}
+            className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border hidden sm:inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              isStorefrontAiActive
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 shadow-2xs'
+                : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+            }`}
+            title={isStorefrontAiActive ? 'Storefront AI is visible on your live store. Click to hide.' : 'Storefront AI is hidden. Click to show.'}
+          >
+            <Sparkles className={`w-3 h-3 ${isStorefrontAiActive ? 'text-emerald-600' : 'text-slate-400'}`} />
+            <span>Storefront AI: {isStorefrontAiActive ? 'Visible' : 'Hidden'}</span>
           </button>
         </div>
 

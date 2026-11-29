@@ -229,18 +229,18 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   const onboarding = stats.onboardingProgress || {
     percentage: 0,
     items: [
-      { id: '1', label: 'Store information', completed: false, actionUrl: '/store-setup' },
+      { id: '1', label: t('dashboard.step_store_info', 'Store information'), completed: false, actionUrl: '/store-setup' },
       {
         id: '2',
-        label: 'Add products',
+        label: t('dashboard.step_add_products', 'Add products'),
         completed: (stats.totalProducts || 0) > 0,
         actionUrl: '/products',
       },
-      { id: '3', label: 'Choose template', completed: false, actionUrl: '/themes' },
-      { id: '4', label: 'Configure payment', completed: false, actionUrl: '/payments' },
-      { id: '5', label: 'Configure shipping', completed: false, actionUrl: '/shipping' },
-      { id: '6', label: 'Connect domain', completed: false, actionUrl: '/domains' },
-      { id: '7', label: 'Launch store', completed: false, actionUrl: '/store-setup' },
+      { id: '3', label: t('dashboard.step_choose_template', 'Choose template'), completed: false, actionUrl: '/themes' },
+      { id: '4', label: t('dashboard.step_configure_payment', 'Configure payment'), completed: false, actionUrl: '/payments' },
+      { id: '5', label: t('dashboard.step_configure_shipping', 'Configure shipping'), completed: false, actionUrl: '/shipping' },
+      { id: '6', label: t('dashboard.step_connect_domain', 'Connect domain'), completed: false, actionUrl: '/domains' },
+      { id: '7', label: t('dashboard.step_launch_store', 'Launch store'), completed: false, actionUrl: '/store-setup' },
     ],
   };
 
@@ -251,12 +251,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-[#2C2C2E]/60">
           <div>
             <span className="text-xs font-sans uppercase font-bold tracking-widest text-slate-500 dark:text-[#98989D] block mb-1">
-              STORE PERFORMANCE & COMMAND CENTER
+              {t('dashboard.command_center', 'STORE PERFORMANCE & COMMAND CENTER')}
             </span>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-sans font-bold tracking-tight text-slate-900 dark:text-white">
-              Merchant Dashboard{' '}
+              {t('dashboard.merchant_dashboard', 'Merchant Dashboard')}{' '}
               <span className="font-sans italic font-light text-sky-600 dark:text-[#00E5FF]">
-                & real-time analytics
+                {t('dashboard.realtime_analytics', '& real-time analytics')}
               </span>
             </h1>
           </div>
@@ -288,14 +288,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-indigo-200">
-                AI Store Analytics & Root-Cause Copilot
+                {t('dashboard.copilot_title', 'AI Store Analytics & Root-Cause Copilot')}
               </span>
               <span className="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-black">
-                -14.0% Revenue Variance
+                {t('dashboard.revenue_variance', '-14.0% Revenue Variance')}
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Your largest change is in the <strong className="text-slate-900 dark:text-white">Footwear</strong> category (Traffic: -3.1%, Conversion: -18.4%, Orders: -21.0%). Three products account for 78% of the decline due to stockouts.
+              {t('dashboard.copilot_insight', 'Your largest change is in the Footwear category (Traffic: -3.1%, Conversion: -18.4%, Orders: -21.0%). Three products account for 78% of the decline due to stockouts.')}
             </p>
           </div>
         </div>
@@ -304,7 +304,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           href="/analytics"
           className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-sm flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
         >
-          <span>Ask AI "Why are my sales down?"</span>
+          <span>{t('dashboard.ask_ai_sales', 'Ask AI "Why are my sales down?"')}</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </a>
       </div>
@@ -313,10 +313,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       <div className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-sans font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-500 dark:text-[#FF453A]" /> Priority Action Center
+            <AlertCircle className="w-4 h-4 text-rose-500 dark:text-[#FF453A]" /> {t('dashboard.priority_action_center', 'Priority Action Center')}
           </span>
           <span className="text-[11px] font-sans text-slate-500 dark:text-[#98989D]">
-            {pendingCount + lowStockProducts.length + failedPaymentsCount + 2} notifications
+            {pendingCount + lowStockProducts.length + failedPaymentsCount + 2} {t('dashboard.notifications', 'notifications')}
           </span>
         </div>
 
@@ -328,9 +328,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           >
             <span className="w-2.5 h-2.5 rounded-full bg-rose-500 dark:bg-[#FF453A] animate-pulse shrink-0" />
             <div>
-              <strong className="font-bold block">{pendingCount} Orders Pending</strong>
+              <strong className="font-bold block">{pendingCount} {t('dashboard.orders_pending', 'Orders Pending')}</strong>
               <span className="text-[11px] opacity-80">
-                {pendingCount > 0 ? 'Require fulfillment action' : 'No pending fulfillment'}
+                {pendingCount > 0 ? t('dashboard.require_fulfillment', 'Require fulfillment action') : t('dashboard.no_pending', 'No pending fulfillment')}
               </span>
             </div>
           </div>
@@ -343,12 +343,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-500 shrink-0" />
             <div>
               <strong className="font-bold block">
-                {lowStockProducts.length} Products Low Stock
+                {lowStockProducts.length} {t('dashboard.products_low_stock', 'Products Low Stock')}
               </strong>
               <span className="text-[11px] opacity-80">
                 {lowStockProducts.length > 0
-                  ? 'Reorder threshold reached'
-                  : 'Healthy inventory levels'}
+                  ? t('dashboard.reorder_threshold', 'Reorder threshold reached')
+                  : t('dashboard.healthy_inventory', 'Healthy inventory levels')}
               </span>
             </div>
           </div>
@@ -360,9 +360,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           >
             <XCircle className="w-4 h-4 text-amber-600 dark:text-amber-500 shrink-0" />
             <div>
-              <strong className="font-bold block">{failedPaymentsCount} Failed Payments</strong>
+              <strong className="font-bold block">{failedPaymentsCount} {t('dashboard.failed_payments', 'Failed Payments')}</strong>
               <span className="text-[11px] opacity-80">
-                {failedPaymentsCount > 0 ? 'Card authorization declined' : 'No payment failures'}
+                {failedPaymentsCount > 0 ? t('dashboard.payment_declined', 'Card authorization declined') : t('dashboard.no_payment_failures', 'No payment failures')}
               </span>
             </div>
           </div>
@@ -374,8 +374,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           >
             <ExternalLink className="w-4 h-4 text-sky-600 dark:text-[#00E5FF] shrink-0" />
             <div>
-              <strong className="font-bold block">Domain Unconnected</strong>
-              <span className="text-[11px] opacity-80">Setup custom domain</span>
+              <strong className="font-bold block">{t('dashboard.domain_unconnected', 'Domain Unconnected')}</strong>
+              <span className="text-[11px] opacity-80">{t('dashboard.setup_custom_domain', 'Setup custom domain')}</span>
             </div>
           </div>
 
@@ -386,8 +386,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           >
             <Clock className="w-4 h-4 text-indigo-600 dark:text-[#00E5FF] shrink-0" />
             <div>
-              <strong className="font-bold block">Setup {onboarding.percentage}%</strong>
-              <span className="text-[11px] opacity-80">Complete setup tasks</span>
+              <strong className="font-bold block">{t('dashboard.setup_progress', 'Setup')} {onboarding.percentage}%</strong>
+              <span className="text-[11px] opacity-80">{t('dashboard.complete_setup_tasks', 'Complete setup tasks')}</span>
             </div>
           </div>
         </div>
@@ -402,10 +402,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
             <div>
               <h3 className="font-sans text-lg font-bold text-slate-900 dark:text-white">
-                Complete Your Store Setup
+                {t('dashboard.complete_store_setup', 'Complete Your Store Setup')}
               </h3>
               <p className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-                Follow the onboarding guide to get your storefront ready for launch.
+                {t('dashboard.onboarding_subtitle', 'Follow the onboarding guide to get your storefront ready for launch.')}
               </p>
             </div>
           </div>
@@ -416,13 +416,13 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               className="px-3.5 py-2 bg-[#075e54] text-white font-sans font-semibold text-xs rounded-xl hover:bg-[#128c7e] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
             >
               <MessageSquare className="w-3.5 h-3.5 text-[#25d366]" />
-              <span>WhatsApp Setup Chat</span>
+              <span>{t('dashboard.whatsapp_setup_chat', 'WhatsApp Setup Chat')}</span>
             </button>
             <button
               onClick={() => router.push('/store-setup')}
               className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white dark:text-[#00E5FF] dark:hover:bg-[#000000] dark:border-transparent font-sans font-semibold text-xs rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Settings Form</span>
+              <span>{t('dashboard.settings_form', 'Settings Form')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -449,7 +449,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             >
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-bold text-slate-500 dark:text-[#98989D]">
-                  Step {item.id}
+                  {t('dashboard.step', 'Step')} {item.id}
                 </span>
                 {item.completed ? (
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#32D74B]" />
@@ -471,7 +471,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-xl font-sans font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <BarChart2 className="w-5 h-5 text-sky-600 dark:text-white" /> Store KPIs & Performance Summary
+            <BarChart2 className="w-5 h-5 text-sky-600 dark:text-white" /> {t('dashboard.kpi_summary', 'Store KPIs & Performance Summary')}
           </h2>
 
           {/* Controls: Date Range */}
@@ -483,12 +483,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 onChange={(e) => setDateRange(e.target.value)}
                 className="bg-slate-100 dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] text-xs font-sans font-medium rounded-xl px-3.5 py-2 text-slate-800 dark:text-white cursor-pointer outline-none focus:border-sky-500 dark:focus:border-white"
               >
-                <option value="Today">Today</option>
-                <option value="Yesterday">Yesterday</option>
-                <option value="Last 7 days">Last 7 days</option>
-                <option value="Last 30 days">Last 30 days</option>
-                <option value="This month">This month</option>
-                <option value="Custom date range">Custom date range</option>
+                <option value="Today">{t('dashboard.range_today', 'Today')}</option>
+                <option value="Yesterday">{t('dashboard.range_yesterday', 'Yesterday')}</option>
+                <option value="Last 7 days">{t('dashboard.range_last_7_days', 'Last 7 days')}</option>
+                <option value="Last 30 days">{t('dashboard.range_last_30_days', 'Last 30 days')}</option>
+                <option value="This month">{t('dashboard.range_this_month', 'This month')}</option>
+                <option value="Custom date range">{t('dashboard.range_custom', 'Custom date range')}</option>
               </select>
             </div>
           </div>
@@ -500,7 +500,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <div className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-2">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#98989D] font-sans">
               <span className="font-bold uppercase tracking-wider">
-                {t('dashboard.total_revenue', 'Total Sales')}
+                {t('dashboard.total_sales', 'Total Sales')}
               </span>
               <span className="font-mono font-bold text-slate-400 dark:text-[#98989D] text-sm">
                 {effectiveStoreSymbol}
@@ -510,7 +510,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               {fmtCurrency(stats.totalSales || stats.totalRevenue || 0)}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              Calculated from store DB
+              {t('dashboard.calculated_from_db', 'Calculated from store DB')}
             </div>
           </div>
 
@@ -526,7 +526,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               {stats.totalOrders || 0}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              {recentOrders.length} recent orders recorded
+              {recentOrders.length} {t('dashboard.recent_orders_recorded', 'recent orders recorded')}
             </div>
           </div>
 
@@ -544,7 +544,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               {fmtCurrency(stats.averageOrderValue || 0)}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              Average spend per order
+              {t('dashboard.average_spend', 'Average spend per order')}
             </div>
           </div>
 
@@ -560,64 +560,64 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               {(stats.totalCustomers || 0).toLocaleString()}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              Registered store buyers
+              {t('dashboard.registered_buyers', 'Registered store buyers')}
             </div>
           </div>
 
           {/* Card 5: Products */}
           <div className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-2">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#98989D] font-sans">
-              <span className="font-bold uppercase tracking-wider">Total Products</span>
+              <span className="font-bold uppercase tracking-wider">{t('dashboard.total_products', 'Total Products')}</span>
               <Package className="w-4 h-4 text-slate-400 dark:text-[#98989D]" />
             </div>
             <div className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">
               {stats.totalProducts || 0}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              {stats.inventoryHealth?.activeProducts || 0} Active •{' '}
-              {stats.inventoryHealth?.draftProducts || 0} Drafts
+              {stats.inventoryHealth?.activeProducts || 0} {t('dashboard.active', 'Active')} •{' '}
+              {stats.inventoryHealth?.draftProducts || 0} {t('dashboard.drafts', 'Drafts')}
             </div>
           </div>
 
           {/* Card 6: Conversion Rate */}
           <div className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-2">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#98989D] font-sans">
-              <span className="font-bold uppercase tracking-wider">Conversion Rate</span>
+              <span className="font-bold uppercase tracking-wider">{t('dashboard.conversion_rate', 'Conversion Rate')}</span>
               <TrendingUp className="w-4 h-4 text-slate-400 dark:text-[#98989D]" />
             </div>
             <div className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">
               {stats.conversionRate || 0}%
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              Checkout completion rate
+              {t('dashboard.checkout_rate', 'Checkout completion rate')}
             </div>
           </div>
 
           {/* Card 7: Refunds */}
           <div className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-2">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#98989D] font-sans">
-              <span className="font-bold uppercase tracking-wider">Refunds Total</span>
+              <span className="font-bold uppercase tracking-wider">{t('dashboard.refunds_total', 'Refunds Total')}</span>
               <RefreshCw className="w-4 h-4 text-rose-500 dark:text-[#ef4444]" />
             </div>
             <div className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">
               {fmtCurrency(stats.refundsTotal || 0)}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              Total order refunds issued
+              {t('dashboard.total_refunds_issued', 'Total order refunds issued')}
             </div>
           </div>
 
           {/* Card 8: Pending Payments */}
           <div className="p-5 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-2">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#98989D] font-sans">
-              <span className="font-bold uppercase tracking-wider">Pending Payments</span>
+              <span className="font-bold uppercase tracking-wider">{t('dashboard.pending_payments', 'Pending Payments')}</span>
               <Clock className="w-4 h-4 text-amber-500 dark:text-[#f59e0b]" />
             </div>
             <div className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">
               {fmtCurrency(stats.pendingPaymentsTotal || 0)}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              Awaiting payment collection
+              {t('dashboard.awaiting_collection', 'Awaiting payment collection')}
             </div>
           </div>
         </div>
@@ -628,10 +628,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-sans font-bold uppercase tracking-wider text-slate-500 dark:text-[#98989D] block mb-1">
-              Timeline Performance
+              {t('dashboard.timeline_performance', 'Timeline Performance')}
             </span>
             <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              Sales Analytics ({dateRange})
+              {t('dashboard.sales_analytics', 'Sales Analytics')} ({dateRange})
             </h2>
           </div>
 
@@ -644,7 +644,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 : 'text-slate-600 dark:text-[#98989D] hover:text-slate-900 dark:hover:text-white'
                 }`}
             >
-              Revenue
+              {t('dashboard.metric_revenue', 'Revenue')}
             </button>
             <button
               onClick={() => setChartMetric('orders')}
@@ -653,7 +653,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 : 'text-slate-600 dark:text-[#98989D] hover:text-slate-900 dark:hover:text-white'
                 }`}
             >
-              Orders
+              {t('dashboard.metric_orders', 'Orders')}
             </button>
             <button
               onClick={() => setChartMetric('items')}
@@ -662,7 +662,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 : 'text-slate-600 dark:text-[#98989D] hover:text-slate-900 dark:hover:text-white'
                 }`}
             >
-              Items Sold
+              {t('dashboard.metric_items', 'Items Sold')}
             </button>
             <button
               onClick={() => setChartMetric('aov')}
@@ -671,7 +671,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 : 'text-slate-600 dark:text-[#98989D] hover:text-slate-900 dark:hover:text-white'
                 }`}
             >
-              Avg Order Value
+              {t('dashboard.metric_aov', 'Avg Order Value')}
             </button>
           </div>
         </div>
@@ -686,11 +686,11 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
           {stats.totalRevenue > 0 ? (
             <span className="text-xs font-sans font-semibold text-emerald-700 dark:text-[#32D74B] bg-emerald-50 dark:bg-[#32D74B]/10 px-3 py-1 rounded-full border border-emerald-200 dark:border-[#32D74B]/30">
-              Live DB records
+              {t('dashboard.live_db_records', 'Live DB records')}
             </span>
           ) : (
             <span className="text-xs font-sans text-slate-400 dark:text-[#8a8a80] italic">
-              No sales activity recorded for this period
+              {t('dashboard.no_sales_activity', 'No sales activity recorded for this period')}
             </span>
           )}
         </div>
@@ -725,10 +725,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white">
-              Recent Orders & Status Pipeline
+              {t('dashboard.recent_orders_pipeline', 'Recent Orders & Status Pipeline')}
             </h2>
             <p className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-              Manage store order processing and fulfillment status
+              {t('dashboard.manage_order_processing', 'Manage store order processing and fulfillment status')}
             </p>
           </div>
 
@@ -736,7 +736,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             onClick={onNavigateOrders}
             className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white dark:text-[#00E5FF] dark:hover:bg-[#000000] dark:border-transparent text-xs font-sans font-semibold rounded-xl transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer"
           >
-            <span>View All Orders ({stats.totalOrders || recentOrders.length})</span>
+            <span>{t('dashboard.view_all_orders', 'View All Orders')} ({stats.totalOrders || recentOrders.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -744,23 +744,23 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         {/* Order Status Counts Pipeline Pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-sans font-medium border-b border-slate-200 dark:border-[#2C2C2E]/60">
           <span className="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 shrink-0">
-            Pending ({pendingCount})
+            {t('status.pending', 'Pending')} ({pendingCount})
           </span>
           <span className="text-slate-300 dark:text-[#2C2C2E]">→</span>
           <span className="px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-900 border border-blue-200 shrink-0">
-            Processing ({processingCount})
+            {t('status.processing', 'Processing')} ({processingCount})
           </span>
           <span className="text-slate-300 dark:text-[#2C2C2E]">→</span>
           <span className="px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200 shrink-0">
-            Shipped ({shippedCount})
+            {t('status.shipped', 'Shipped')} ({shippedCount})
           </span>
           <span className="text-slate-300 dark:text-[#2C2C2E]">→</span>
           <span className="px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-[#32D74B]/10 text-emerald-900 dark:text-emerald-300 border border-emerald-200 dark:border-[#32D74B]/30 shrink-0">
-            Delivered ({deliveredCount})
+            {t('status.delivered', 'Delivered')} ({deliveredCount})
           </span>
           <span className="text-slate-300 dark:text-[#2C2C2E]">→</span>
           <span className="px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-900 border border-rose-200 shrink-0">
-            Cancelled ({cancelledCount})
+            {t('status.cancelled', 'Cancelled')} ({cancelledCount})
           </span>
         </div>
 
@@ -768,9 +768,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         {recentOrders.length === 0 ? (
           <div className="py-12 text-center text-slate-500 dark:text-[#8a8a80] flex flex-col items-center justify-center gap-2 bg-slate-50 dark:bg-[#121212] rounded-xl border border-slate-200 dark:border-[#2C2C2E]">
             <Inbox className="w-10 h-10 text-slate-400 dark:text-[#8a8a80]" />
-            <span className="font-sans text-lg font-bold text-slate-900 dark:text-white">No Recent Orders</span>
+            <span className="font-sans text-lg font-bold text-slate-900 dark:text-white">{t('dashboard.no_recent_orders', 'No Recent Orders')}</span>
             <span className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-              Orders will appear here as soon as customers complete checkout.
+              {t('dashboard.orders_appear_hint', 'Orders will appear here as soon as customers complete checkout.')}
             </span>
           </div>
         ) : (
@@ -778,12 +778,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <table className="w-full text-left text-xs font-sans min-w-[620px]">
               <thead className="border-b border-slate-200 dark:border-[#2C2C2E] text-slate-500 dark:text-[#98989D] font-semibold uppercase text-[10px] tracking-wider">
                 <tr>
-                  <th className="py-3 px-3">Order #</th>
-                  <th className="py-3 px-3">Customer</th>
-                  <th className="py-3 px-3">Amount</th>
-                  <th className="py-3 px-3">Payment</th>
-                  <th className="py-3 px-3">Status</th>
-                  <th className="py-3 px-3 text-right">Actions</th>
+                  <th className="py-3 px-3">{t('dashboard.order_number', 'Order #')}</th>
+                  <th className="py-3 px-3">{t('dashboard.customer', 'Customer')}</th>
+                  <th className="py-3 px-3">{t('dashboard.amount', 'Amount')}</th>
+                  <th className="py-3 px-3">{t('dashboard.payment', 'Payment')}</th>
+                  <th className="py-3 px-3">{t('dashboard.status', 'Status')}</th>
+                  <th className="py-3 px-3 text-right">{t('dashboard.actions', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]/60">
@@ -826,7 +826,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                             onClick={onNavigateOrders}
                             className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#2C2C2E] hover:bg-slate-100 dark:hover:bg-white dark:hover:text-[#1E1E1E] text-slate-700 dark:text-white text-[11px] font-medium transition-colors cursor-pointer"
                           >
-                            View
+                            {t('dashboard.action_view', 'View')}
                           </button>
                           <button
                             onClick={() =>
@@ -834,7 +834,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                             }
                             className="px-2 py-1 rounded-lg border border-slate-200 dark:border-[#2C2C2E] hover:bg-slate-100 dark:hover:bg-white dark:hover:text-[#1E1E1E] text-slate-700 dark:text-white text-[11px] font-medium transition-colors cursor-pointer"
                           >
-                            Process
+                            {t('dashboard.action_process', 'Process')}
                           </button>
                           <button
                             onClick={() =>
@@ -842,7 +842,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                             }
                             className="px-2 py-1 rounded-lg border border-slate-200 dark:border-[#2C2C2E] hover:bg-slate-100 dark:hover:bg-white dark:hover:text-[#1E1E1E] text-slate-700 dark:text-white text-[11px] font-medium transition-colors cursor-pointer"
                           >
-                            Ship
+                            {t('dashboard.action_ship', 'Ship')}
                           </button>
                         </div>
                       </td>
@@ -869,10 +869,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Package className="w-5 h-5 text-sky-600 dark:text-white" /> Inventory Health & Catalog
+              <Package className="w-5 h-5 text-sky-600 dark:text-white" /> {t('dashboard.inventory_health_catalog', 'Inventory Health & Catalog')}
             </h2>
             <p className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-              Stock counts, draft items, and inventory action alerts
+              {t('dashboard.inventory_health_desc', 'Stock counts, draft items, and inventory action alerts')}
             </p>
           </div>
 
@@ -881,7 +881,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white dark:text-[#00E5FF] dark:hover:bg-[#000000] dark:border-transparent text-xs font-sans font-semibold rounded-xl transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer"
           >
             <span>
-              Manage Catalog ({stats.inventoryHealth?.totalProducts || stats.totalProducts || 0})
+              {t('dashboard.manage_catalog', 'Manage Catalog')} ({stats.inventoryHealth?.totalProducts || stats.totalProducts || 0})
             </span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -894,9 +894,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-500 shrink-0" />
               <span>
                 <strong>
-                  ⚠️ {lowStockProducts.length} product(s) are running low on inventory.
-                </strong>{' '}
-                Reorder stock to prevent lost sales.
+                  ⚠️ {lowStockProducts.length} {t('dashboard.low_inventory_warning', 'product(s) are running low on inventory. Reorder stock to prevent lost sales.')}
+                </strong>
               </span>
             </div>
 
@@ -904,15 +903,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               onClick={onNavigateProducts}
               className="px-3.5 py-1.5 rounded-lg bg-amber-600 text-white font-semibold text-xs hover:bg-amber-700 transition-colors shrink-0 cursor-pointer"
             >
-              View Inventory
+              {t('dashboard.view_inventory', 'View Inventory')}
             </button>
           </div>
         ) : (
           <div className="p-4 rounded-xl bg-emerald-50 dark:bg-[#32D74B]/10 border border-emerald-200 dark:border-[#32D74B]/30 text-emerald-900 dark:text-emerald-300 flex items-center gap-2.5 text-xs font-sans">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-[#32D74B] shrink-0" />
             <span>
-              <strong>✓ Inventory levels healthy.</strong> No low-stock alerts detected for your
-              catalog items.
+              <strong>✓ {t('dashboard.inventory_healthy', 'Inventory levels healthy. No low-stock alerts detected for your catalog items.')}</strong>
             </span>
           </div>
         )}
@@ -920,52 +918,52 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         {/* Inventory Breakdown Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-xs font-sans">
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">Total</span>
+            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">{t('dashboard.inv_total', 'Total')}</span>
             <strong className="text-xl font-sans text-slate-900 dark:text-white">
               {stats.inventoryHealth?.totalProducts || 0}
             </strong>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">Active</span>
+            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">{t('dashboard.inv_active', 'Active')}</span>
             <strong className="text-xl font-sans text-emerald-600 dark:text-[#32D74B]">
               {stats.inventoryHealth?.activeProducts || 0}
             </strong>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">Draft</span>
+            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">{t('dashboard.inv_draft', 'Draft')}</span>
             <strong className="text-xl font-sans text-slate-900 dark:text-white">
               {stats.inventoryHealth?.draftProducts || 0}
             </strong>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
             <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">
-              Out of Stock
+              {t('dashboard.inv_out_of_stock', 'Out of Stock')}
             </span>
             <strong className="text-xl font-sans text-rose-600 dark:text-[#ef4444]">
               {stats.inventoryHealth?.outOfStockProducts || 0}
             </strong>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">Low Stock</span>
+            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">{t('dashboard.inv_low_stock', 'Low Stock')}</span>
             <strong className="text-xl font-sans text-amber-600 dark:text-[#f59e0b]">
               {stats.inventoryHealth?.lowStockProducts || lowStockProducts.length}
             </strong>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">No Images</span>
+            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">{t('dashboard.inv_no_images', 'No Images')}</span>
             <strong className="text-xl font-sans text-slate-900 dark:text-white">
               {stats.inventoryHealth?.noImagesProducts || 0}
             </strong>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">No Price</span>
+            <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">{t('dashboard.inv_no_price', 'No Price')}</span>
             <strong className="text-xl font-sans text-slate-900 dark:text-white">
               {stats.inventoryHealth?.noPriceProducts || 0}
             </strong>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
             <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">
-              No Inventory
+              {t('dashboard.inv_no_inventory', 'No Inventory')}
             </span>
             <strong className="text-xl font-sans text-slate-900 dark:text-white">
               {stats.inventoryHealth?.noInventoryProducts || 0}
@@ -980,29 +978,29 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="lg:col-span-5 p-6 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-5">
           <div>
             <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Users className="w-5 h-5 text-sky-600 dark:text-white" /> Customer Analytics
+              <Users className="w-5 h-5 text-sky-600 dark:text-white" /> {t('dashboard.customer_analytics', 'Customer Analytics')}
             </h2>
             <p className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-              Acquisition, retention, and repeat purchases
+              {t('dashboard.customer_analytics_desc', 'Acquisition, retention, and repeat purchases')}
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 text-center">
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">Total</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">{t('dashboard.cust_total', 'Total')}</span>
               <strong className="text-xl font-sans text-slate-900 dark:text-white">
                 {stats.customerAnalytics?.totalCustomers || stats.totalCustomers || 0}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">New</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">{t('dashboard.cust_new', 'New')}</span>
               <strong className="text-xl font-sans text-emerald-600 dark:text-[#32D74B]">
                 {stats.customerAnalytics?.newCustomers || 0}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
               <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">
-                Returning
+                {t('dashboard.cust_returning', 'Returning')}
               </span>
               <strong className="text-xl font-sans text-slate-900 dark:text-white">
                 {stats.customerAnalytics?.returningCustomers || 0}
@@ -1011,7 +1009,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
 
           <div className="p-4 rounded-xl border border-emerald-200 dark:border-[#2C2C2E] bg-emerald-50 dark:bg-[#32D74B]/10 text-emerald-900 dark:text-emerald-300 flex items-center justify-between text-xs font-sans">
-            <span>Repeat Purchase Rate</span>
+            <span>{t('dashboard.repeat_rate', 'Repeat Customer Rate')}</span>
             <strong className="text-lg font-sans">
               {stats.customerAnalytics?.repeatPurchaseRate || 0}%
             </strong>
@@ -1020,12 +1018,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           {/* Top Customers List OR Alt Text */}
           <div className="space-y-3 pt-2">
             <span className="text-xs font-sans font-bold uppercase text-slate-500 dark:text-[#98989D]">
-              Top Customers
+              {t('dashboard.top_customers', 'Top Customers')}
             </span>
             {!stats.customerAnalytics?.topCustomers ||
               stats.customerAnalytics.topCustomers.length === 0 ? (
               <div className="p-4 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50 dark:bg-[#121212] text-center text-xs font-sans text-slate-500 dark:text-[#98989D]">
-                No customer purchase records recorded yet.
+                {t('dashboard.no_customer_records', 'No customer purchase records recorded yet.')}
               </div>
             ) : (
               <div className="space-y-2 text-xs font-sans">
@@ -1036,7 +1034,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                   >
                     <div>
                       <strong className="text-slate-900 dark:text-white font-semibold block">{c.name}</strong>
-                      <span className="text-[10px] text-slate-400 dark:text-[#98989D]">{c.orders} orders placed</span>
+                      <span className="text-[10px] text-slate-400 dark:text-[#98989D]">
+                        {c.orders} {t('dashboard.orders_placed', 'orders placed')}
+                      </span>
                     </div>
                     <strong className="font-mono text-slate-900 dark:text-white">
                       {fmtCurrency(c.totalSpent)}
@@ -1053,10 +1053,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white">
-                Best-Selling Products
+                {t('dashboard.top_products', 'Top Performing Products')}
               </h2>
               <p className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-                Ranked product performance and revenue
+                {t('dashboard.top_products_desc', 'Best sellers by revenue and volume')}
               </p>
             </div>
 
@@ -1069,7 +1069,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                   : 'text-slate-600 dark:text-[#98989D]'
                   }`}
               >
-                Revenue
+                {t('dashboard.metric_revenue', 'Revenue')}
               </button>
               <button
                 onClick={() => setTopProductSort('sales')}
@@ -1078,7 +1078,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                   : 'text-slate-600 dark:text-[#98989D]'
                   }`}
               >
-                Sales
+                {t('dashboard.metric_items', 'Sales')}
               </button>
               <button
                 onClick={() => setTopProductSort('orders')}
@@ -1087,7 +1087,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                   : 'text-slate-600 dark:text-[#98989D]'
                   }`}
               >
-                Orders
+                {t('dashboard.metric_orders', 'Orders')}
               </button>
             </div>
           </div>
@@ -1096,10 +1096,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <div className="py-12 text-center text-slate-500 dark:text-[#8a8a80] flex flex-col items-center justify-center gap-2 bg-slate-50 dark:bg-[#121212] rounded-xl border border-slate-200 dark:border-[#2C2C2E]">
               <Package className="w-10 h-10 text-slate-400 dark:text-[#8a8a80]" />
               <span className="font-sans text-lg font-bold text-slate-900 dark:text-white">
-                No Best-Selling Product Data
+                {t('dashboard.no_sales_activity', 'No Best-Selling Product Data')}
               </span>
               <span className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-                Product sales data will populate as items are purchased.
+                {t('dashboard.orders_appear_hint', 'Product sales data will populate as items are purchased.')}
               </span>
             </div>
           ) : (
@@ -1108,9 +1108,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 <thead className="border-b border-slate-200 dark:border-[#2C2C2E] text-slate-500 dark:text-[#98989D] font-semibold uppercase text-[10px]">
                   <tr>
                     <th className="py-3 px-3">#</th>
-                    <th className="py-3 px-3">Product Name</th>
-                    <th className="py-3 px-3 text-right">Units Sold</th>
-                    <th className="py-3 px-3 text-right">Revenue</th>
+                    <th className="py-3 px-3">{t('dashboard.col_product', 'Product')}</th>
+                    <th className="py-3 px-3 text-right">{t('dashboard.col_sales_qty', 'Sales / Qty')}</th>
+                    <th className="py-3 px-3 text-right">{t('dashboard.col_revenue', 'Revenue')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]/60">
@@ -1156,29 +1156,33 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="lg:col-span-7 p-6 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-5">
           <div>
             <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Eye className="w-5 h-5 text-sky-600 dark:text-white" /> Storefront Traffic & Conversion Funnel
+              <Eye className="w-5 h-5 text-sky-600 dark:text-white" /> {t('dashboard.traffic_funnel', 'Storefront Traffic & Conversion Funnel')}
             </h2>
             <p className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-              Visitor journey from page view to completed order
+              {t('dashboard.traffic_funnel_desc', 'Visitor journey from page view to completed order')}
             </p>
           </div>
 
           <div className="grid grid-cols-4 gap-2 text-center text-xs font-sans">
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">Visitors</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">
+                {t('dashboard.funnel_visitors', 'Visitors')}
+              </span>
               <strong className="text-lg font-sans text-slate-900 dark:text-white">
                 {(stats.storeFunnel?.visitors || 0).toLocaleString()}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">Sessions</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">
+                {t('dashboard.funnel_sessions', 'Sessions')}
+              </span>
               <strong className="text-lg font-sans text-slate-900 dark:text-white">
                 {(stats.storeFunnel?.sessions || 0).toLocaleString()}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
               <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">
-                Page Views
+                {t('dashboard.funnel_page_views', 'Page Views')}
               </span>
               <strong className="text-lg font-sans text-slate-900 dark:text-white">
                 {(stats.storeFunnel?.pageViews || 0).toLocaleString()}
@@ -1186,7 +1190,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
               <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">
-                Conversion
+                {t('dashboard.funnel_conversion', 'Conversion')}
               </span>
               <strong className="text-lg font-sans text-emerald-600 dark:text-[#32D74B]">
                 {stats.storeFunnel?.conversionRate || 0}%
@@ -1198,31 +1202,31 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           {canUseAdvancedAnalytics && (
             <div className="space-y-2 pt-2 text-xs font-sans">
               <div className="p-3 rounded-xl bg-sky-50 dark:bg-white text-sky-900 dark:text-[#1E1E1E] flex justify-between items-center border border-sky-100 dark:border-transparent">
-                <span>1. Visitors</span>
+                <span>1. {t('dashboard.funnel_visitors', 'Visitors')}</span>
                 <strong className="font-sans">
                   {(stats.storeFunnel?.visitors || 0).toLocaleString()}
                 </strong>
               </div>
               <div className="p-3 rounded-xl bg-sky-100 dark:bg-[#334155] text-sky-900 dark:text-white flex justify-between items-center ml-4 border border-sky-200 dark:border-transparent">
-                <span>2. Product Views</span>
+                <span>2. {t('dashboard.funnel_product_views', 'Product Views')}</span>
                 <strong className="font-sans">
                   {(stats.storeFunnel?.productViews || 0).toLocaleString()}
                 </strong>
               </div>
               <div className="p-3 rounded-xl bg-sky-200 dark:bg-[#475569] text-sky-950 dark:text-white flex justify-between items-center ml-8 border border-sky-300 dark:border-transparent">
-                <span>3. Add to Cart</span>
+                <span>3. {t('dashboard.funnel_add_to_cart', 'Add to Cart')}</span>
                 <strong className="font-sans">
                   {(stats.storeFunnel?.addToCart || 0).toLocaleString()}
                 </strong>
               </div>
               <div className="p-3 rounded-xl bg-sky-300 dark:bg-[#64748b] text-sky-950 dark:text-white flex justify-between items-center ml-12 border border-sky-400 dark:border-transparent">
-                <span>4. Checkout Started</span>
+                <span>4. {t('dashboard.funnel_checkout_started', 'Checkout Started')}</span>
                 <strong className="font-sans">
                   {(stats.storeFunnel?.checkoutStarted || 0).toLocaleString()}
                 </strong>
               </div>
               <div className="p-3 rounded-xl bg-emerald-600 dark:bg-[#034f46] text-white dark:text-[#ffffeb] flex justify-between items-center ml-16 shadow-xs">
-                <span>5. Orders Purchased</span>
+                <span>5. {t('dashboard.funnel_purchased', 'Orders Purchased')}</span>
                 <strong className="font-sans">
                   {(stats.storeFunnel?.purchases || 0).toLocaleString()}
                 </strong>
@@ -1235,56 +1239,60 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="lg:col-span-5 p-6 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-5">
           <div>
             <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Megaphone className="w-5 h-5 text-sky-600 dark:text-white" /> Marketing & Growth
+              <Megaphone className="w-5 h-5 text-sky-600 dark:text-white" /> {t('dashboard.marketing_growth', 'Marketing & Growth')}
             </h2>
             <p className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-              Coupons, abandoned carts, and campaign stats
+              {t('dashboard.marketing_growth_desc', 'Coupons, abandoned carts, and campaign stats')}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs font-sans">
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E] space-y-1">
               <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">
-                Active Discounts
+                {t('dashboard.active_discounts', 'Active Discounts')}
               </span>
               <strong className="text-2xl font-sans text-slate-900 dark:text-white">
-                {stats.marketingSummary?.activeDiscounts || 0} Coupons
+                {stats.marketingSummary?.activeDiscounts || 0} {t('dashboard.coupons', 'Coupons')}
               </strong>
               <span className="text-[11px] text-emerald-600 dark:text-[#32D74B] block font-medium">
-                {stats.marketingSummary?.couponUsage || 0} total uses
+                {stats.marketingSummary?.couponUsage || 0} {t('dashboard.total_uses', 'total uses')}
               </span>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E] space-y-1">
               <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">
-                Abandoned Carts
+                {t('dashboard.abandoned_carts', 'Abandoned Carts')}
               </span>
               <strong className="text-2xl font-sans text-rose-600 dark:text-[#ef4444]">
-                {stats.marketingSummary?.abandonedCartsCount || 0} Carts
+                {stats.marketingSummary?.abandonedCartsCount || 0} {t('dashboard.carts', 'Carts')}
               </strong>
               <span className="text-[11px] text-rose-600 dark:text-[#ef4444] block font-medium">
-                {fmtCurrency(stats.marketingSummary?.abandonedCartsValue || 0)} lost value
+                {fmtCurrency(stats.marketingSummary?.abandonedCartsValue || 0)} {t('dashboard.lost_value', 'lost value')}
               </span>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E] space-y-1">
               <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">
-                Email/WhatsApp
+                {t('dashboard.email_whatsapp', 'Email / WhatsApp')}
               </span>
               <strong className="text-2xl font-sans text-slate-900 dark:text-white">
-                {stats.marketingSummary?.emailCampaignsCount || 0} Campaigns
+                {stats.marketingSummary?.emailCampaignsCount || 0} {t('dashboard.campaigns', 'Campaigns')}
               </strong>
-              <span className="text-[11px] text-slate-400 dark:text-[#98989D] block">Active outreach</span>
+              <span className="text-[11px] text-slate-400 dark:text-[#98989D] block">
+                {t('dashboard.active_outreach', 'Active outreach')}
+              </span>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E] space-y-1">
               <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">
-                Referral Sales
+                {t('dashboard.referral_sales', 'Referral Sales')}
               </span>
-              <strong className="text-2xl font-sans text-emerald-600 dark:text-[#32D74B]">
-                {stats.marketingSummary?.referralOrdersCount || 0} Orders
+              <strong className="text-2xl font-sans text-slate-900 dark:text-white">
+                {fmtCurrency(stats.marketingSummary?.referralSales || 0)}
               </strong>
-              <span className="text-[11px] text-emerald-600 dark:text-[#32D74B] block font-medium">Word-of-mouth</span>
+              <span className="text-[11px] text-emerald-600 dark:text-[#32D74B] block font-medium">
+                {stats.marketingSummary?.referralOrders || 0} {t('dashboard.orders_unit', 'Orders')}
+              </span>
             </div>
           </div>
         </div>
@@ -1296,36 +1304,42 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="lg:col-span-6 p-6 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-5">
           <div>
             <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-sky-600 dark:text-white" /> Payments Breakdown
+              <CreditCard className="w-5 h-5 text-sky-600 dark:text-white" /> {t('dashboard.payments_breakdown', 'Payments Breakdown')}
             </h2>
             <p className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-              Payment methods, success rates, and volume
+              {t('dashboard.payments_desc', 'Payment methods, success rates, and volume')}
             </p>
           </div>
 
           <div className="grid grid-cols-4 gap-2 text-center text-xs font-sans">
             <div className="p-3 rounded-xl bg-emerald-50 dark:bg-[#32D74B]/10 border border-emerald-200 dark:border-[#32D74B]/30">
               <span className="text-[10px] text-emerald-800 dark:text-emerald-400 uppercase font-bold block">
-                Success
+                {t('dashboard.pay_success', 'Success')}
               </span>
               <strong className="text-sm font-sans text-emerald-900 dark:text-white block">
                 {fmtCurrency(stats.paymentMetrics?.successfulAmount || 0)}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-[#3A1C1C] border border-rose-200 dark:border-[#FF453A]/40">
-              <span className="text-[10px] text-rose-800 dark:text-[#FF453A] uppercase font-bold block">Failed</span>
+              <span className="text-[10px] text-rose-800 dark:text-[#FF453A] uppercase font-bold block">
+                {t('dashboard.pay_failed', 'Failed')}
+              </span>
               <strong className="text-sm font-sans text-rose-900 dark:text-white block">
                 {fmtCurrency(stats.paymentMetrics?.failedAmount || 0)}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-amber-50 dark:bg-[#252525] border border-amber-200 dark:border-[#2C2C2E]">
-              <span className="text-[10px] text-amber-800 dark:text-amber-400 uppercase font-bold block">Pending</span>
+              <span className="text-[10px] text-amber-800 dark:text-amber-400 uppercase font-bold block">
+                {t('dashboard.pay_pending', 'Pending')}
+              </span>
               <strong className="text-sm font-sans text-amber-900 dark:text-white block">
                 {fmtCurrency(stats.paymentMetrics?.pendingAmount || 0)}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-              <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">Refunds</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#98989D] uppercase font-bold block">
+                {t('dashboard.pay_refunds', 'Refunds')}
+              </span>
               <strong className="text-sm font-sans text-slate-900 dark:text-white block">
                 {fmtCurrency(stats.paymentMetrics?.refundsAmount || 0)}
               </strong>
@@ -1340,7 +1354,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 stats.paymentMetrics.breakdown.upi === 0 &&
                 stats.paymentMetrics.breakdown.cod === 0) ? (
               <div className="p-4 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50 dark:bg-[#121212] text-center text-slate-500 dark:text-[#98989D]">
-                No payment method transactions recorded yet.
+                {t('dashboard.no_payment_records', 'No payment method transactions recorded yet.')}
               </div>
             ) : (
               <>
@@ -1382,7 +1396,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
                 <div className="space-y-1">
                   <div className="flex justify-between text-slate-700 dark:text-slate-300">
-                    <span>Cash On Delivery (COD)</span>
+                    <span>{t('dashboard.cod', 'Cash On Delivery (COD)')}</span>
                     <strong className="font-bold text-slate-900 dark:text-white">
                       {fmtCurrency(stats.paymentMetrics.breakdown.cod)}
                     </strong>
@@ -1400,34 +1414,36 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="lg:col-span-6 p-6 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] shadow-sm space-y-5">
           <div>
             <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Truck className="w-5 h-5 text-sky-600 dark:text-white" /> Shipping & Logistics Operations
+              <Truck className="w-5 h-5 text-sky-600 dark:text-white" /> {t('dashboard.shipping_logistics', 'Shipping & Logistics Operations')}
             </h2>
             <p className="text-xs font-sans text-slate-500 dark:text-[#98989D]">
-              Shipment tracking, courier status, and returns
+              {t('dashboard.shipping_desc', 'Shipment tracking, courier status, and returns')}
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 text-center text-xs font-sans">
             <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-[#252525] border border-amber-200 dark:border-[#2C2C2E]">
               <span className="text-[10px] text-amber-800 dark:text-amber-400 uppercase font-bold block">
-                Awaiting Shipment
+                {t('dashboard.awaiting_shipment', 'Awaiting Shipment')}
               </span>
               <strong className="text-xl font-sans text-amber-900 dark:text-white block">
-                {stats.shippingOperations?.awaitingShipment || 0} Orders
+                {stats.shippingOperations?.awaitingShipment || 0} {t('dashboard.orders_unit', 'Orders')}
               </strong>
             </div>
             <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-[#1E1E1E] border border-indigo-200 dark:border-[#2C2C2E]">
-              <span className="text-[10px] text-indigo-800 dark:text-indigo-400 uppercase font-bold block">Shipped</span>
+              <span className="text-[10px] text-indigo-800 dark:text-indigo-400 uppercase font-bold block">
+                {t('dashboard.shipped', 'Shipped')}
+              </span>
               <strong className="text-xl font-sans text-indigo-900 dark:text-white block">
-                {stats.shippingOperations?.shipped || 0} Orders
+                {stats.shippingOperations?.shipped || 0} {t('dashboard.orders_unit', 'Orders')}
               </strong>
             </div>
             <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-[#32D74B]/10 border border-emerald-200 dark:border-[#32D74B]/30">
               <span className="text-[10px] text-emerald-800 dark:text-emerald-400 uppercase font-bold block">
-                Delivered
+                {t('dashboard.delivered', 'Delivered')}
               </span>
               <strong className="text-xl font-sans text-emerald-900 dark:text-white block">
-                {stats.shippingOperations?.delivered || 0} Orders
+                {stats.shippingOperations?.delivered || 0} {t('dashboard.orders_unit', 'Orders')}
               </strong>
             </div>
           </div>
@@ -1435,27 +1451,31 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <div className="grid grid-cols-4 gap-2 text-center text-xs font-sans pt-1">
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
               <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">
-                Failed Delivery
+                {t('dashboard.failed_delivery', 'Failed Delivery')}
               </span>
               <strong className="text-lg font-sans text-rose-600 dark:text-[#ef4444]">
                 {stats.shippingOperations?.failedDeliveries || 0}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">Returns</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">
+                {t('dashboard.returns', 'Returns')}
+              </span>
               <strong className="text-lg font-sans text-slate-900 dark:text-white">
                 {stats.shippingOperations?.returns || 0}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
-              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">RTO</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">
+                {t('dashboard.rto', 'RTO')}
+              </span>
               <strong className="text-lg font-sans text-slate-900 dark:text-white">
                 {stats.shippingOperations?.rto || 0}
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E]">
               <span className="text-[10px] text-slate-500 dark:text-[#98989D] block uppercase font-bold">
-                Ship Cost
+                {t('dashboard.ship_cost', 'Ship Cost')}
               </span>
               <strong className="text-lg font-sans text-slate-900 dark:text-white">
                 {fmtCurrency(stats.shippingOperations?.shippingCostTotal || 0)}
