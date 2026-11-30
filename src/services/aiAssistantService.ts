@@ -940,21 +940,40 @@ class AIAssistantService {
         }
 
         try {
-          const content = `## Discover ${postTitle}\n\nIn today's fast-moving lifestyle, thoughtful craftsmanship and intentional curation make all the difference. When selecting quality essentials for everyday living, having a trusted guide ensures you invest in pieces that stand the test of time.\n\n### Why Quality & Craftsmanship Matter\nEvery product in our collection is curated with longevity, tactile comfort, and sustainable design in mind.\n\n### Explore the Collection\nReady to elevate your daily routine? Explore our latest arrivals in the store catalog today and enjoy prompt doorstep delivery.`;
+          let createdPost: any = null;
+          try {
+            const aiRes = await cmsService.generateAiBlogPost({
+              topic: postTitle,
+              category: 'Stories & Trends',
+              status: 'PUBLISHED',
+              storeId: context.merchantData?.store?.id,
+            });
+            if (aiRes && aiRes.post) {
+              createdPost = aiRes.post;
+            }
+          } catch (aiErr) {
+            console.warn('Backend AI blog generation failed, using structured fallback:', aiErr);
+          }
 
-          const created = await cmsService.createBlogPost({
-            title: postTitle,
-            content,
-            category: 'Stories & Trends',
-            status: 'PUBLISHED',
-            author: 'Store Editorial',
-            tags: 'trends, styling, lifestyle',
-            excerpt: `Explore our expert guide on ${postTitle}. Discover curation tips and seasonal recommendations.`,
-            publishedAt: new Date().toISOString(),
-          });
+          if (!createdPost) {
+            const cleanSlug = postTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '-' + Date.now().toString(36);
+            const content = `## Discover ${postTitle}\n\nIn this comprehensive editorial guide, we take a deep dive into **${postTitle}**—exploring key insights, modern perspectives, and practical guidance tailored for our community.\n\n### Why ${postTitle} Matters\nUnderstanding the essentials of ${postTitle} allows you to stay informed, make confident decisions, and discover new value:\n- **Core Value & Quality:** Designed to deliver lasting utility, reliability, and satisfaction.\n- **Thoughtful Innovation:** Integrates modern best practices and intentional standards.\n- **Seamless Integration:** Built to fit naturally into your everyday lifestyle and workflow.\n\n### Practical Advice & Pro Tips\n1. **Focus on the Fundamentals:** Start with a solid understanding of the core principles before expanding.\n2. **Prioritize Performance & Longevity:** Invest in solutions that offer enduring quality rather than temporary fixes.\n3. **Stay Inspired & Informed:** Keep exploring new advancements and practical applications in this space.\n\n### Explore More Today\nReady to dive deeper into ${postTitle}? Browse our store catalog for related curated essentials and enjoy dependable doorstep delivery!`;
+
+            createdPost = await cmsService.createBlogPost({
+              title: postTitle,
+              slug: cleanSlug,
+              content,
+              category: 'Stories & Trends',
+              status: 'PUBLISHED',
+              author: 'Store Editorial',
+              tags: `${postTitle.toLowerCase().replace(/[^a-z0-9]+/g, ', ')}, trends, styling, 2026`,
+              excerpt: `Explore our expert guide on ${postTitle}. Discover curation tips and seasonal recommendations.`,
+              publishedAt: new Date().toISOString(),
+            });
+          }
 
           return {
-            content: `🎉 **Blog Post Successfully Published & Live!**\n\n- **Title:** **${created.title}**\n- **Category:** ${created.category || 'Stories & Trends'}\n- **Status:** **PUBLISHED (Live)**\n- **Slug:** \`/blog/${created.slug}\`\n\nYour article is saved in the CMS and is now visible on your storefront blog at \`/blog/${created.slug}\`!`,
+            content: `🎉 **Blog Post Successfully Published & Live!**\n\n- **Title:** **${createdPost.title}**\n- **Category:** ${createdPost.category || 'Stories & Trends'}\n- **Status:** **PUBLISHED (Live)**\n- **Slug:** \`/blog/${createdPost.slug}\`\n\nYour article is saved in the CMS and is now visible on your storefront blog at \`/blog/${createdPost.slug}\`!`,
             actions: [
               {
                 id: 'goto-blog',

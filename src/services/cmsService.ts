@@ -6297,6 +6297,20 @@ export const cmsService = {
     return response.data;
   },
 
+  async generateAiBlogPost(payload: {
+    topic: string;
+    category?: string;
+    status?: 'PUBLISHED' | 'DRAFT';
+    storeId?: string;
+  }): Promise<{ success: boolean; post: BlogPost; article: any }> {
+    const response = await apiClient.post<{ success: boolean; post: BlogPost; article: any }>(
+      '/ai/generate-blog',
+      payload,
+      { timeout: 60000 }
+    );
+    return response.data;
+  },
+
   async updateBlogPost(id: string, payload: Partial<BlogPostInput>): Promise<BlogPost> {
     const response = await apiClient.put<BlogPost>(`/blogs/${id}`, payload);
     return response.data;
