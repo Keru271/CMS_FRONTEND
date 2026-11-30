@@ -3523,6 +3523,15 @@ export const cmsService = {
           footerShowSocial: response.data.footerShowSocial !== false,
           footerShowNewsletter: response.data.footerShowNewsletter !== false,
           footerShowPaymentBadges: response.data.footerShowPaymentBadges !== false,
+          notificationBannerEnabled: Boolean(response.data.notificationBannerEnabled),
+          notificationBannerType: response.data.notificationBannerType || 'MODAL',
+          notificationBannerTitle: response.data.notificationBannerTitle || '',
+          notificationBannerMessage: response.data.notificationBannerMessage || '',
+          notificationBannerButtonText: response.data.notificationBannerButtonText || '',
+          notificationBannerButtonLink: response.data.notificationBannerButtonLink || '',
+          notificationBannerBadge: response.data.notificationBannerBadge || '',
+          notificationBannerTheme: response.data.notificationBannerTheme || 'indigo',
+          reviewsEnabled: response.data.reviewsEnabled !== false,
         };
       }
     } catch (err) {
@@ -3562,6 +3571,15 @@ export const cmsService = {
       footerShowSocial: true,
       footerShowNewsletter: true,
       footerShowPaymentBadges: true,
+      notificationBannerEnabled: false,
+      notificationBannerType: 'MODAL',
+      notificationBannerTitle: '',
+      notificationBannerMessage: '',
+      notificationBannerButtonText: '',
+      notificationBannerButtonLink: '',
+      notificationBannerBadge: '',
+      notificationBannerTheme: 'indigo',
+      reviewsEnabled: true,
     };
 
     _inMemoryThemeConfig = defaultTheme;

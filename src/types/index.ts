@@ -579,6 +579,15 @@ export interface ThemeConfigData {
   headerAnnouncement: string;
   headerShowSearch: boolean;
   headerShowCurrency: boolean;
+  notificationBannerEnabled?: boolean | null;
+  notificationBannerType?: 'BANNER' | 'MODAL' | 'BOTH' | string | null;
+  notificationBannerTitle?: string | null;
+  notificationBannerMessage?: string | null;
+  notificationBannerButtonText?: string | null;
+  notificationBannerButtonLink?: string | null;
+  notificationBannerBadge?: string | null;
+  notificationBannerTheme?: string | null;
+  reviewsEnabled?: boolean | null;
   footerStyle: string;
   footerCopyright: string;
   footerShowSocial: boolean;

@@ -163,7 +163,7 @@ export default function BlogManagementPage() {
         category: category || 'Guides',
         status: 'DRAFT',
       });
-      const generatedPost = result.post || result.data;
+      const generatedPost = result.post || (result as any).data;
       if (generatedPost?.content) {
         setContent(generatedPost.content);
         if (!excerpt && generatedPost.excerpt) {
