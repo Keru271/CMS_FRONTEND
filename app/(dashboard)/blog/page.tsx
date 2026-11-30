@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { BlogPost, BlogPostInput, CMSProduct } from '@/src/types';
 import { cmsService } from '@/src/services/cmsService';
+import DragDropUpload from '@/src/components/ui/DragDropUpload';
 
 
 
@@ -255,7 +256,7 @@ To achieve the best outcome with ${cleanTitle}, focus on consistency, informed d
     setContent('');
     setExcerpt('');
     setAuthor('Store Editorial');
-    setFeaturedImage('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&q=80');
+    setFeaturedImage('');
     setCategory('Stories & Trends');
     setTags('trends, style, guide');
     setStatus('PUBLISHED');
@@ -914,25 +915,15 @@ To achieve the best outcome with ${cleanTitle}, focus on consistency, informed d
               {/* Featured Image URL & Tags */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
-                    Featured Image URL
-                  </label>
-                  <input
-                    type="text"
-                    value={featuredImage}
-                    onChange={(e) => setFeaturedImage(e.target.value)}
-                    placeholder="https://images.unsplash.com/..."
-                    className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none text-slate-900 dark:text-white"
+                  <DragDropUpload
+                    label="Featured Image"
+                    currentUrl={featuredImage}
+                    onUploadComplete={(url) => setFeaturedImage(url)}
+                    folder="blogs"
+                    fileType="BLOG_FEATURED"
+                    previewShape="rectangle"
+                    hint="Drag & drop a cover image, browse files, or paste a direct image URL."
                   />
-                  {featuredImage && (
-                    <div className="mt-2 h-24 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700">
-                      <img
-                        src={featuredImage}
-                        alt="Preview"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  )}
                 </div>
 
                 <div>
