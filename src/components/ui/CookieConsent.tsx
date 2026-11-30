@@ -88,23 +88,7 @@ export function CookieConsent() {
 
   return (
     <>
-      {/* ─── Persistent Re-open Trigger (bottom-left) ─── */}
-      {!isOpen && !showPreferences && (
-        <button
-          type="button"
-          onClick={() => setShowPreferences(true)}
-          title="Cookie & Privacy Preferences"
-          aria-label="Cookie & Privacy Preferences"
-          className="fixed bottom-4 left-4 z-40 px-3.5 py-2 rounded-full bg-slate-900 dark:bg-[#1E1E1E] text-slate-100 dark:text-white border border-slate-700 dark:border-[#333] shadow-xl hover:border-[#00E5FF] hover:scale-105 transition-all flex items-center gap-2 text-xs group cursor-pointer"
-        >
-          <Cookie className="w-4 h-4 text-[#00E5FF] group-hover:rotate-12 transition-transform shrink-0" />
-          <span className="font-semibold text-xs text-slate-200 dark:text-slate-100 group-hover:text-[#00E5FF] transition-colors">
-            Cookies
-          </span>
-        </button>
-      )}
-
-      {/* ─── Main Consent Banner ─── */}
+      {/* ─── Main Consent Banner (shown on first visit until user decides) ─── */}
       {isOpen && !showPreferences && (
         <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-md w-[calc(100vw-2rem)] animate-in fade-in slide-in-from-bottom-5 duration-300">
           <div className="p-5 sm:p-6 rounded-2xl bg-slate-900 dark:bg-[#191a1b] text-white border border-slate-700 dark:border-[#333] shadow-2xl space-y-4">

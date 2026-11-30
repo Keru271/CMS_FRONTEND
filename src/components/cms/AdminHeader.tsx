@@ -147,7 +147,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             <div className="absolute top-full left-0 mt-2 w-72 bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2">
               <div className="p-2 border-b border-slate-200 dark:border-[#2C2C2E] flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-[#98989D] uppercase tracking-wider">
-                  Select Active Store
+                  {t('header.select_active_store', 'Select Active Store')}
                 </span>
                 <button
                   onClick={() => {
@@ -157,7 +157,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                   className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>+ Add Store</span>
+                  <span>{t('header.create_store', 'Create Store')}</span>
                 </button>
               </div>
 
@@ -166,7 +166,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                 <div className="p-2">
                   <input
                     type="text"
-                    placeholder="Search stores..."
+                    placeholder={t('header.search_stores', 'Search stores...')}
                     value={storeFilterQuery}
                     onChange={(e) => setStoreFilterQuery(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E] rounded-xl px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 dark:focus:border-[#00E5FF]"
@@ -201,7 +201,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                               : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
                             }`}
                         >
-                          {isPending ? 'Pending' : 'Live'}
+                          {isPending ? t('header.stage_pending', 'Pending') : t('header.stage_live', 'Live')}
                         </span>
                         {isSelected && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />}
                       </div>
@@ -219,7 +219,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                   className="flex items-center justify-center gap-1.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#2C2C2E] text-xs text-slate-600 dark:text-[#98989D] hover:text-slate-900 dark:hover:text-white hover:border-sky-500 dark:hover:border-[#00E5FF] transition-all"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Open Live Storefront</span>
+                  <span>{t('header.open_storefront', 'Open Live Storefront')}</span>
                 </a>
               </div>
             </div>
@@ -231,7 +231,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <span className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-              Pending
+              {t('header.stage_pending', 'Pending')}
             </span>
             <button
               onClick={() => setIsGoLiveModalOpen(true)}
@@ -239,7 +239,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
               title="Inspect Launch Readiness Checklist & Go Live"
             >
               <Rocket className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Go Live</span>
+              <span className="hidden sm:inline">{t('header.go_live', 'Go Live')}</span>
             </button>
           </div>
         ) : (
@@ -250,7 +250,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
               title="Store is LIVE. Click to inspect readiness checklist or pause."
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-              <span className="hidden md:inline">Stage: </span><span>Live</span>
+              <span className="hidden md:inline">{t('header.stage', 'Stage')}: </span><span>{t('header.stage_live', 'Live')}</span>
             </button>
           </div>
         )}
@@ -263,7 +263,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             title="Store is currently in Maintenance Mode. Click to configure."
           >
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-            <span>Maintenance Mode</span>
+            <span>{t('header.maintenance_mode', 'Maintenance Mode')}</span>
           </button>
         )}
       </div>
@@ -280,7 +280,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           <div className="flex items-center gap-1.5 truncate">
             <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors shrink-0" />
             <span className="truncate text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200">
-              Search...
+              {t('header.search_short', 'Search...')}
             </span>
           </div>
           <div className="flex items-center gap-0.5 shrink-0">
@@ -307,10 +307,10 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           <button
             onClick={onAddProduct}
             className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#00E5FF] dark:hover:bg-[#00b4cc] text-white dark:text-[#121212] font-bold text-xs transition-all shadow-xs cursor-pointer shrink-0"
-            title="Add Product"
+            title={t('header.add_product', 'Add Product')}
           >
             <Plus className="w-4 h-4 shrink-0" />
-            <span className="hidden xl:inline">Add Product</span>
+            <span className="hidden xl:inline">{t('header.add_product', 'Add Product')}</span>
           </button>
         )}
 
@@ -322,7 +322,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           <button
             onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
             className="p-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#1E1E1E] border border-slate-300 dark:border-[#2C2C2E] text-slate-700 dark:text-[#98989D] hover:text-slate-900 dark:hover:text-white transition-all text-xs font-medium flex items-center gap-1 cursor-pointer shadow-2xs"
-            title="Language"
+            title={t('header.language', 'Language')}
           >
             <Globe className="w-4 h-4 shrink-0" />
             <span className="hidden 2xl:inline uppercase text-[11px] font-bold">
@@ -333,7 +333,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           {isLangMenuOpen && (
             <div className="absolute right-0 top-full mt-2 w-44 bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl shadow-2xl p-1.5 z-50 animate-in fade-in">
               <div className="px-2.5 py-1 text-[10px] font-bold uppercase text-slate-500 dark:text-[#98989D] tracking-wider border-b border-slate-200 dark:border-[#2C2C2E]">
-                Language
+                {t('header.language', 'Language')}
               </div>
               <div className="max-h-48 overflow-y-auto space-y-0.5 py-1">
                 {languages.map((lang) => (
@@ -361,18 +361,18 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         <button
           onClick={toggleTheme}
           className="p-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#1E1E1E] border border-slate-300 dark:border-[#2C2C2E] text-slate-700 dark:text-[#98989D] hover:text-slate-900 dark:hover:text-white transition-all text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-2xs shrink-0"
-          title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          title={isDark ? t('header.light_mode', 'Light') : t('header.dark_mode', 'Dark')}
           aria-label="Toggle Theme Mode"
         >
           {isDark ? (
             <>
               <Sun className="w-4 h-4 text-amber-400 shrink-0" />
-              <span className="hidden 2xl:inline text-[11px] font-semibold">Light</span>
+              <span className="hidden 2xl:inline text-[11px] font-semibold">{t('header.light_mode', 'Light')}</span>
             </>
           ) : (
             <>
               <Moon className="w-4 h-4 text-sky-600 dark:text-[#00E5FF] shrink-0" />
-              <span className="hidden 2xl:inline text-[11px] font-semibold">Dark</span>
+              <span className="hidden 2xl:inline text-[11px] font-semibold">{t('header.dark_mode', 'Dark')}</span>
             </>
           )}
         </button>
@@ -415,7 +415,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                   }}
                   className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#252525] hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                 >
-                  Store Settings
+                  {t('header.store_settings', 'Store Settings')}
                 </button>
                 <button
                   onClick={() => {
@@ -424,7 +424,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                   }}
                   className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-[#98989D] hover:bg-slate-50 dark:hover:bg-[#252525] hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                 >
-                  Subscription & Plan
+                  {t('header.subscription_plan', 'Subscription & Plan')}
                 </button>
               </div>
 
@@ -438,7 +438,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                     className="w-full text-left px-3 py-2 rounded-xl text-xs text-rose-600 dark:text-[#FF453A] hover:bg-rose-50 dark:hover:bg-[#3A1C1C] transition-colors flex items-center gap-2 cursor-pointer font-semibold"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
+                    <span>{t('nav.logout', 'Sign Out')}</span>
                   </button>
                 </div>
               )}

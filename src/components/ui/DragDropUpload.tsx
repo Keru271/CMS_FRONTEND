@@ -66,22 +66,36 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
         return;
       }
 
-      // Show instant local preview
+      // Show instant local preview & process upload
       const reader = new FileReader();
-      reader.onload = (e) => setLocalPreview(e.target?.result as string);
-      reader.readAsDataURL(file);
+      reader.onload = async (e) => {
+        const dataUrl = e.target?.result as string;
+        setLocalPreview(dataUrl);
 
-      setIsUploading(true);
-      try {
-        const result = await cmsService.uploadMedia(file, folder, fileType);
-        setUploadedUrl(result.url);
-        onUploadComplete(result.url);
-      } catch (err: any) {
-        setError(err?.message || 'Upload failed. Please try again.');
-        setLocalPreview(null);
-      } finally {
-        setIsUploading(false);
-      }
+        setIsUploading(true);
+        try {
+          const result = await cmsService.uploadMedia(file, folder, fileType);
+          const effectiveUrl =
+            fileType === 'FAVICON' && dataUrl && (!result.url || result.url.includes('onrender.com'))
+              ? dataUrl
+              : result.url;
+          setUploadedUrl(effectiveUrl);
+          onUploadComplete(effectiveUrl);
+        } catch (err: any) {
+          // If server upload fails for favicon, persist with dataUrl to protect against server/network issues
+          if (fileType === 'FAVICON' && dataUrl) {
+            setUploadedUrl(dataUrl);
+            onUploadComplete(dataUrl);
+            setError(null);
+          } else {
+            setError(err?.message || 'Upload failed. Please try again.');
+            setLocalPreview(null);
+          }
+        } finally {
+          setIsUploading(false);
+        }
+      };
+      reader.readAsDataURL(file);
     },
     [accept, folder, fileType, maxSizeMB, onUploadComplete],
   );

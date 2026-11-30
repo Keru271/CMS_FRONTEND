@@ -23,22 +23,30 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-let _inMemoryLanguage: SupportedLanguage = 'en';
+const STORAGE_KEY = 'cms_language';
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<SupportedLanguage>(_inMemoryLanguage);
+  const [language, setLanguageState] = useState<SupportedLanguage>('en');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    if (_inMemoryLanguage && translations[_inMemoryLanguage]) {
-      setLanguageState(_inMemoryLanguage);
-    }
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null;
+      if (saved && translations[saved]) {
+        setLanguageState(saved);
+        if (typeof document !== 'undefined') {
+          document.documentElement.lang = saved;
+        }
+      }
+    } catch {}
   }, []);
 
   const setLanguage = useCallback((lang: SupportedLanguage) => {
-    _inMemoryLanguage = lang;
     setLanguageState(lang);
+    try {
+      localStorage.setItem(STORAGE_KEY, lang);
+    } catch {}
     if (typeof document !== 'undefined') {
       document.documentElement.lang = lang;
     }

@@ -381,7 +381,7 @@ export const UserPreferencesStudio: React.FC = () => {
       {/* Main Studio Card with Clean Subtabs (Light Mode) */}
       <div className="bg-white border border-slate-200/90 rounded-2xl md:rounded-3xl shadow-sm overflow-hidden">
         {/* Navigation Tabs Bar */}
-        <div className="flex border-b border-slate-200 bg-slate-50/80 px-3 overflow-x-auto gap-1.5 pt-2">
+        <div className="flex items-end border-b border-slate-200 bg-slate-50/80 px-3 overflow-x-auto overflow-y-hidden no-scrollbar gap-1.5 pt-2">
           {[
             { id: 'profile', label: 'User Profile', icon: User },
             { id: 'localization', label: 'Language & Regional', icon: Globe },
@@ -396,8 +396,8 @@ export const UserPreferencesStudio: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-2 px-4.5 py-3 text-xs font-sans transition-all whitespace-nowrap cursor-pointer rounded-t-xl ${isActive
-                  ? 'bg-white text-slate-900 border-t border-x border-slate-200 font-bold shadow-xs -mb-px'
+                className={`flex items-center gap-2 px-4.5 py-2.5 text-xs font-sans transition-all whitespace-nowrap cursor-pointer rounded-t-xl shrink-0 ${isActive
+                  ? 'bg-white text-slate-900 border-t border-x border-slate-200 font-bold shadow-xs relative z-10 -mb-[1px] pb-3'
                   : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 font-medium'
                   }`}
               >

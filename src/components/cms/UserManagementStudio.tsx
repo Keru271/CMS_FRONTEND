@@ -804,20 +804,21 @@ export const UserManagementStudio: React.FC = () => {
           role="dialog"
           aria-modal="true"
           data-modal="true"
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsAddModalOpen(false);
           }}
         >
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
-            <div className="p-6 bg-slate-900 text-white flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white">
+          <div className="bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
+            {/* Clean Light-Mode Header per design.md */}
+            <div className="p-6 border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between bg-white dark:bg-[#1E1E1E]">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
                   <UserPlus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-lg">Add Staff Member</h3>
-                  <p className="text-xs text-slate-400">
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white">Add Staff Member</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Grant store access with pre-configured role presets or custom permissions.
                   </p>
                 </div>
@@ -825,186 +826,190 @@ export const UserManagementStudio: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] dark:hover:text-slate-200 transition-colors"
+                aria-label="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <form
               onSubmit={handleSubmitAddMember}
-              className="p-6 space-y-6 max-h-[80vh] overflow-y-auto"
+              className="flex flex-col flex-1 overflow-hidden"
             >
-              {/* Member Details */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Scrollable Form Body */}
+              <div className="p-6 space-y-6 overflow-y-auto flex-1 scrollbar-thin">
+                {/* Member Details */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Staff Member Full Name <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={addForm.name}
+                      onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
+                      placeholder="e.g. Alex Morgan"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Work Email Address <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={addForm.email}
+                      onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
+                      placeholder="alex@omnistore.com"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-mono font-medium text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* Initial Password */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Staff Member Full Name <span className="text-rose-500">*</span>
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                      <span>Initial Login Password</span>
+                    </label>
+                    <span className="text-[10px] text-slate-400 font-mono">Min 6 characters</span>
+                  </div>
                   <input
                     type="text"
                     required
-                    value={addForm.name}
-                    onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
-                    placeholder="e.g. Alex Morgan"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-card text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    value={addForm.password}
+                    onChange={(e) => setAddForm({ ...addForm, password: e.target.value })}
+                    placeholder="Staff@12345"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Work Email Address <span className="text-rose-500">*</span>
+                {/* Role Preset Selector */}
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    Select Role & Access Level Preset
                   </label>
-                  <input
-                    type="email"
-                    required
-                    value={addForm.email}
-                    onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
-                    placeholder="alex@omnistore.com"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-card text-xs font-mono font-bold text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-              </div>
-
-              {/* Initial Password */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Initial Login Password</span>
-                  </label>
-                  <span className="text-[10px] text-slate-400 font-mono">Min 6 characters</span>
-                </div>
-                <input
-                  type="text"
-                  required
-                  value={addForm.password}
-                  onChange={(e) => setAddForm({ ...addForm, password: e.target.value })}
-                  placeholder="Staff@12345"
-                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-card text-xs font-mono font-bold text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              {/* Role Preset Selector */}
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                  Select Role & Access Level Preset
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {ROLE_PRESETS.map((preset) => {
-                    const Icon = preset.icon;
-                    const isSelected = addForm.role === preset.role;
-                    return (
-                      <div
-                        key={preset.role}
-                        onClick={() => handleSelectRolePreset(preset.role)}
-                        className={`p-4 rounded-2xl border cursor-pointer transition-all space-y-1.5 ${
-                          isSelected
-                            ? 'bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-500 shadow-sm ring-2 ring-indigo-500/20'
-                            : 'bg-white dark:bg-card border-slate-200 dark:border-border hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-extrabold text-xs text-slate-900 dark:text-foreground flex items-center gap-2">
-                            <Icon
-                              className={`w-4 h-4 ${isSelected ? 'text-indigo-600' : 'text-slate-500'}`}
-                            />
-                            <span>{preset.title}</span>
-                          </span>
-                          {isSelected && <Check className="w-4 h-4 text-indigo-600 shrink-0" />}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {ROLE_PRESETS.map((preset) => {
+                      const Icon = preset.icon;
+                      const isSelected = addForm.role === preset.role;
+                      return (
+                        <div
+                          key={preset.role}
+                          onClick={() => handleSelectRolePreset(preset.role)}
+                          className={`p-4 rounded-xl border cursor-pointer transition-all space-y-1.5 ${
+                            isSelected
+                              ? 'bg-indigo-50/60 dark:bg-indigo-950/40 border-indigo-500 dark:border-indigo-500 shadow-xs ring-1 ring-indigo-500/30'
+                              : 'bg-white dark:bg-[#1E1E1E] border-slate-200 dark:border-[#2C2C2E] hover:border-slate-300 dark:hover:border-slate-600'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-xs text-slate-900 dark:text-foreground flex items-center gap-2">
+                              <Icon
+                                className={`w-4 h-4 ${isSelected ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'}`}
+                              />
+                              <span>{preset.title}</span>
+                            </span>
+                            {isSelected && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />}
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{preset.desc}</p>
                         </div>
-                        <p className="text-[11px] text-slate-500 leading-relaxed">{preset.desc}</p>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Granular Permission Checkboxes */}
+                <div className="p-5 rounded-xl bg-slate-50/80 dark:bg-accent/40 border border-slate-200/80 dark:border-[#2C2C2E] space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-foreground flex items-center gap-2">
+                      <Shield className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                      <span>Granular Access Permissions</span>
+                    </h4>
+                    <span className="text-[10px] text-slate-400 font-mono">Role: {addForm.role}</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {[
+                      { key: 'canManageProducts', label: 'Catalog & Products', icon: Package },
+                      {
+                        key: 'canManageInventory',
+                        label: 'Stock & Inventory Quantities',
+                        icon: Boxes,
+                      },
+                      { key: 'canManageOrders', label: 'Orders & Shipments', icon: Truck },
+                      {
+                        key: 'canManageCustomers',
+                        label: 'Customer Directory & Profiles',
+                        icon: Users,
+                      },
+                      { key: 'canManageThemes', label: 'Themes, Pages & Navigation', icon: Palette },
+                      { key: 'canManageSettings', label: 'Store Settings & Tax', icon: Settings },
+                      {
+                        key: 'canManagePayments',
+                        label: 'Payment Gateways & Payouts',
+                        icon: DollarSign,
+                      },
+                      {
+                        key: 'canManageAnalytics',
+                        label: 'Analytics & Sales Reports',
+                        icon: BarChart3,
+                      },
+                      {
+                        key: 'canManage3DModels',
+                        label: '3D AI Modeling & AR Assets',
+                        icon: Sparkles,
+                      },
+                      {
+                        key: 'canManageAiPageBuilder',
+                        label: 'Page Builder AI (Block & Page Generation)',
+                        icon: Wand2,
+                      },
+                    ].map((perm) => {
+                      const Icon = perm.icon;
+                      const isChecked = (addForm as any)[perm.key];
+                      return (
+                        <label
+                          key={perm.key}
+                          className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                            isChecked
+                              ? 'bg-white dark:bg-[#1E1E1E] border-indigo-300 dark:border-indigo-600 text-indigo-900 dark:text-indigo-200 shadow-2xs'
+                              : 'bg-white/60 dark:bg-[#1E1E1E]/60 border-slate-200/80 dark:border-[#2C2C2E] opacity-70 text-slate-600 dark:text-slate-400 hover:opacity-100 hover:border-slate-300'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => setAddForm({ ...addForm, [perm.key]: e.target.checked })}
+                            className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
+                          />
+                          <Icon className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                          <span className="text-xs font-semibold">{perm.label}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              {/* Granular Permission Checkboxes */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-accent/40 border border-slate-200/80 dark:border-border space-y-4">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-black text-slate-900 dark:text-foreground flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-indigo-600" />
-                    <span>Granular Access Permissions</span>
-                  </h4>
-                  <span className="text-[10px] text-slate-400 font-mono">Role: {addForm.role}</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {[
-                    { key: 'canManageProducts', label: 'Catalog & Products', icon: Package },
-                    {
-                      key: 'canManageInventory',
-                      label: 'Stock & Inventory Quantities',
-                      icon: Boxes,
-                    },
-                    { key: 'canManageOrders', label: 'Orders & Shipments', icon: Truck },
-                    {
-                      key: 'canManageCustomers',
-                      label: 'Customer Directory & Profiles',
-                      icon: Users,
-                    },
-                    { key: 'canManageThemes', label: 'Themes, Pages & Navigation', icon: Palette },
-                    { key: 'canManageSettings', label: 'Store Settings & Tax', icon: Settings },
-                    {
-                      key: 'canManagePayments',
-                      label: 'Payment Gateways & Payouts',
-                      icon: DollarSign,
-                    },
-                    {
-                      key: 'canManageAnalytics',
-                      label: 'Analytics & Sales Reports',
-                      icon: BarChart3,
-                    },
-                    {
-                      key: 'canManage3DModels',
-                      label: '3D AI Modeling & AR Assets',
-                      icon: Sparkles,
-                    },
-                    {
-                      key: 'canManageAiPageBuilder',
-                      label: 'Page Builder AI (Block & Page Generation)',
-                      icon: Wand2,
-                    },
-                  ].map((perm) => {
-                    const Icon = perm.icon;
-                    const isChecked = (addForm as any)[perm.key];
-                    return (
-                      <label
-                        key={perm.key}
-                        className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
-                          isChecked
-                            ? 'bg-white dark:bg-card border-indigo-300 text-indigo-900 dark:text-indigo-200 shadow-xs'
-                            : 'bg-white/50 dark:bg-card/50 border-slate-200/60 opacity-60 text-slate-600'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={(e) => setAddForm({ ...addForm, [perm.key]: e.target.checked })}
-                          className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
-                        />
-                        <Icon className="w-4 h-4 text-indigo-600 shrink-0" />
-                        <span className="text-xs font-bold">{perm.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Modal Actions */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-border">
+              {/* Fixed Modal Actions Footer */}
+              <div className="p-4 sm:px-6 sm:py-4 border-t border-slate-100 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-[#1E1E1E] dark:hover:bg-[#252525] border border-slate-200 dark:border-[#2C2C2E] text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-6 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md flex items-center gap-2 disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shadow-indigo-200 dark:shadow-none flex items-center gap-2 disabled:opacity-50 transition-all cursor-pointer"
                 >
                   {isSaving ? (
                     <>
@@ -1030,118 +1035,127 @@ export const UserManagementStudio: React.FC = () => {
           role="dialog"
           aria-modal="true"
           data-modal="true"
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setIsAddModalOpen(false);
+            if (e.target === e.currentTarget) setIsEditModalOpen(false);
           }}
         >
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
-            <div className="p-6 bg-slate-900 text-white flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white">
+          <div className="bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
+            {/* Clean Light-Mode Header per design.md */}
+            <div className="p-6 border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between bg-white dark:bg-[#1E1E1E]">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
                   <Edit2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-lg">Edit Access: {editingMember.name}</h3>
-                  <span className="text-xs font-mono text-indigo-300">{editingMember.email}</span>
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white">Edit Access: {editingMember.name}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">{editingMember.email}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] dark:hover:text-slate-200 transition-colors"
+                aria-label="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <form
               onSubmit={handleSubmitEditMember}
-              className="p-6 space-y-6 max-h-[80vh] overflow-y-auto"
+              className="flex flex-col flex-1 overflow-hidden"
             >
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Role Title
-                  </label>
-                  <input
-                    type="text"
-                    value={editingMember.customRoleTitle || ''}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, customRoleTitle: e.target.value })
-                    }
-                    className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-card text-xs font-bold"
-                  />
+              <div className="p-6 space-y-6 overflow-y-auto flex-1 scrollbar-thin">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Role Title
+                    </label>
+                    <input
+                      type="text"
+                      value={editingMember.customRoleTitle || ''}
+                      onChange={(e) =>
+                        setEditingMember({ ...editingMember, customRoleTitle: e.target.value })
+                      }
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Account Status
+                    </label>
+                    <select
+                      value={editingMember.status}
+                      onChange={(e) => setEditingMember({ ...editingMember, status: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                    >
+                      <option value="ACTIVE">ACTIVE</option>
+                      <option value="INVITED">INVITED</option>
+                      <option value="SUSPENDED">SUSPENDED</option>
+                    </select>
+                  </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Account Status
-                  </label>
-                  <select
-                    value={editingMember.status}
-                    onChange={(e) => setEditingMember({ ...editingMember, status: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-card text-xs font-bold"
-                  >
-                    <option value="ACTIVE">ACTIVE</option>
-                    <option value="INVITED">INVITED</option>
-                    <option value="SUSPENDED">SUSPENDED</option>
-                  </select>
+                {/* Checkboxes */}
+                <div className="p-5 rounded-xl bg-slate-50/80 dark:bg-accent/40 border border-slate-200/80 dark:border-[#2C2C2E] space-y-3">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-foreground">
+                    Permissions
+                  </h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      { key: 'canManageProducts', label: 'Catalog Products' },
+                      { key: 'canManageInventory', label: 'Stock & Inventory' },
+                      { key: 'canManageOrders', label: 'Orders & Shipping' },
+                      { key: 'canManageCustomers', label: 'Customer Management' },
+                      { key: 'canManageThemes', label: 'Themes & Pages' },
+                      { key: 'canManageSettings', label: 'Store Settings' },
+                      { key: 'canManagePayments', label: 'Payments & Payouts' },
+                      { key: 'canManageAnalytics', label: 'Analytics Reports' },
+                      { key: 'canManage3DModels', label: '3D AI Modeling & AR' },
+                      { key: 'canManageAiPageBuilder', label: 'Page Builder AI (Block & Page Gen)' },
+                    ].map((p) => {
+                      const isChecked = (editingMember as any)[p.key];
+                      return (
+                        <label
+                          key={p.key}
+                          className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
+                            isChecked
+                              ? 'bg-white dark:bg-[#1E1E1E] border-indigo-300 dark:border-indigo-600 text-indigo-900 dark:text-indigo-200 shadow-2xs'
+                              : 'bg-white/60 dark:bg-[#1E1E1E]/60 border-slate-200/80 dark:border-[#2C2C2E] opacity-70 text-slate-600 dark:text-slate-400 hover:opacity-100 hover:border-slate-300'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) =>
+                              setEditingMember({ ...editingMember, [p.key]: e.target.checked })
+                            }
+                            className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
+                          />
+                          <span className="text-xs font-semibold">{p.label}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              {/* Checkboxes */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-accent/40 border border-slate-200/80 dark:border-border space-y-3">
-                <h4 className="text-xs font-black text-slate-900 dark:text-foreground">
-                  Permissions
-                </h4>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { key: 'canManageProducts', label: 'Catalog Products' },
-                    { key: 'canManageInventory', label: 'Stock & Inventory' },
-                    { key: 'canManageOrders', label: 'Orders & Shipping' },
-                    { key: 'canManageCustomers', label: 'Customer Management' },
-                    { key: 'canManageThemes', label: 'Themes & Pages' },
-                    { key: 'canManageSettings', label: 'Store Settings' },
-                    { key: 'canManagePayments', label: 'Payments & Payouts' },
-                    { key: 'canManageAnalytics', label: 'Analytics Reports' },
-                    { key: 'canManage3DModels', label: '3D AI Modeling & AR' },
-                    { key: 'canManageAiPageBuilder', label: 'Page Builder AI (Block & Page Gen)' },
-                  ].map((p) => {
-                    const isChecked = (editingMember as any)[p.key];
-                    return (
-                      <label
-                        key={p.key}
-                        className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-card border border-slate-200 dark:border-border text-xs font-bold cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={(e) =>
-                            setEditingMember({ ...editingMember, [p.key]: e.target.checked })
-                          }
-                          className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
-                        />
-                        <span>{p.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-border">
+              {/* Fixed Modal Actions Footer */}
+              <div className="p-4 sm:px-6 sm:py-4 border-t border-slate-100 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
                   disabled={isSaving}
-                  className="px-5 py-2.5 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-[#1E1E1E] dark:hover:bg-[#252525] border border-slate-200 dark:border-[#2C2C2E] text-slate-700 dark:text-slate-200 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-2xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-6 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shadow-indigo-200 dark:shadow-none flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
                 >
                   {isSaving ? (
                     <>
@@ -1160,16 +1174,17 @@ export const UserManagementStudio: React.FC = () => {
 
       {/* TRANSFER STORE OWNERSHIP MODAL */}
       {isTransferModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in">
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-8">
-            <div className="p-6 bg-amber-600 text-white flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-black/20 flex items-center justify-center text-white">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]">
+          <div className="bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
+            {/* Clean Light-Mode Header per design.md */}
+            <div className="p-6 border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between bg-white dark:bg-[#1E1E1E]">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                   <ArrowRightLeft className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-lg">Transfer Store Ownership</h3>
-                  <p className="text-xs text-amber-100">
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white">Transfer Store Ownership</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Hand over primary administrative ownership of this store.
                   </p>
                 </div>
@@ -1177,114 +1192,120 @@ export const UserManagementStudio: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsTransferModalOpen(false)}
-                className="p-2 rounded-xl hover:bg-white/10 text-white/80 hover:text-white"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] dark:hover:text-slate-200 transition-colors"
+                aria-label="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitTransferOwnership} className="p-6 space-y-5">
-              {/* Warning Alert */}
-              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs space-y-2">
-                <div className="flex items-center gap-2 font-extrabold">
-                  <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>Important Security Notice</span>
-                </div>
-                <p className="leading-relaxed">
-                  Transferring ownership grants the recipient full primary authority over{' '}
-                  <strong>{storeName}</strong>, billing subscriptions, domain configurations, and
-                  team members.
-                </p>
-              </div>
-
-              {/* Recipient Email */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                  New Owner's Email Address <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={transferTargetEmail}
-                  onChange={(e) => setTransferTargetEmail(e.target.value)}
-                  placeholder="new-owner@example.com"
-                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-card text-xs font-mono font-bold text-indigo-600 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </div>
-
-              {/* Quick Pick From Existing Members */}
-              {members.filter((m) => !m.isOwner).length > 0 && (
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500 block">
-                    Or select from existing team:
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {members
-                      .filter((m) => !m.isOwner)
-                      .map((m) => (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => setTransferTargetEmail(m.email)}
-                          className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold transition-all ${
-                            transferTargetEmail === m.email
-                              ? 'bg-amber-100 border-amber-400 text-amber-900'
-                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                          }`}
-                        >
-                          {m.name} ({m.email})
-                        </button>
-                      ))}
+            <form
+              onSubmit={handleSubmitTransferOwnership}
+              className="flex flex-col flex-1 overflow-hidden"
+            >
+              <div className="p-6 space-y-5 overflow-y-auto flex-1 scrollbar-thin">
+                {/* Warning Alert */}
+                <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs space-y-2">
+                  <div className="flex items-center gap-2 font-bold">
+                    <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>Important Security Notice</span>
                   </div>
-                </div>
-              )}
-
-              {/* Retain as Admin checkbox */}
-              <label className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-accent/40 border border-slate-200 dark:border-border cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={retainAsAdmin}
-                  onChange={(e) => setRetainAsAdmin(e.target.checked)}
-                  className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500"
-                />
-                <div className="space-y-0.5">
-                  <span className="text-xs font-extrabold text-slate-900 dark:text-foreground block">
-                    Keep previous owner as Store Administrator
-                  </span>
-                  <p className="text-[11px] text-slate-500">
-                    If unchecked, the current owner's access will be removed completely.
+                  <p className="leading-relaxed">
+                    Transferring ownership grants the recipient full primary authority over{' '}
+                    <strong className="font-semibold">{storeName}</strong>, billing subscriptions, domain configurations, and
+                    team members.
                   </p>
                 </div>
-              </label>
 
-              {/* Confirmation Input */}
-              <div className="space-y-1.5 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
-                <label className="block text-[11px] font-black text-rose-900 dark:text-rose-300">
-                  Type <strong className="font-mono">TRANSFER</strong> to confirm:
+                {/* Recipient Email */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    New Owner's Email Address <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={transferTargetEmail}
+                    onChange={(e) => setTransferTargetEmail(e.target.value)}
+                    placeholder="new-owner@example.com"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-mono font-medium text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                  />
+                </div>
+
+                {/* Quick Pick From Existing Members */}
+                {members.filter((m) => !m.isOwner).length > 0 && (
+                  <div className="space-y-1.5">
+                    <span className="text-[11px] font-semibold text-slate-500 block">
+                      Or select from existing team:
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {members
+                        .filter((m) => !m.isOwner)
+                        .map((m) => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => setTransferTargetEmail(m.email)}
+                            className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-all ${
+                              transferTargetEmail === m.email
+                                ? 'bg-amber-100 border-amber-400 text-amber-900 shadow-2xs'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300'
+                            }`}
+                          >
+                            {m.name} ({m.email})
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Retain as Admin checkbox */}
+                <label className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-accent/40 border border-slate-200/80 dark:border-[#2C2C2E] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={retainAsAdmin}
+                    onChange={(e) => setRetainAsAdmin(e.target.checked)}
+                    className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-slate-300"
+                  />
+                  <div className="space-y-0.5">
+                    <span className="text-xs font-bold text-slate-900 dark:text-foreground block">
+                      Keep previous owner as Store Administrator
+                    </span>
+                    <p className="text-[11px] text-slate-500">
+                      If unchecked, the current owner's access will be removed completely.
+                    </p>
+                  </div>
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={transferConfirmText}
-                  onChange={(e) => setTransferConfirmText(e.target.value)}
-                  placeholder="TRANSFER"
-                  className="w-full px-4 py-2 rounded-xl border border-rose-300 dark:border-rose-800 bg-white dark:bg-card text-xs font-mono font-bold text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500"
-                />
+
+                {/* Confirmation Input */}
+                <div className="space-y-1.5 p-4 rounded-xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
+                  <label className="block text-[11px] font-bold text-rose-900 dark:text-rose-300">
+                    Type <strong className="font-mono">TRANSFER</strong> to confirm:
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={transferConfirmText}
+                    onChange={(e) => setTransferConfirmText(e.target.value)}
+                    placeholder="TRANSFER"
+                    className="w-full px-4 py-2 rounded-xl border border-rose-300 dark:border-rose-800 bg-white dark:bg-card text-xs font-mono font-bold text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  />
+                </div>
               </div>
 
-              {/* Modal Actions */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-border">
+              {/* Fixed Modal Actions Footer */}
+              <div className="p-4 sm:px-6 sm:py-4 border-t border-slate-100 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsTransferModalOpen(false)}
-                  className="px-5 py-2.5 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold"
+                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-[#1E1E1E] dark:hover:bg-[#252525] border border-slate-200 dark:border-[#2C2C2E] text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving || transferConfirmText.trim().toUpperCase() !== 'TRANSFER'}
-                  className="px-6 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold shadow-md disabled:opacity-40 flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm shadow-amber-200 disabled:opacity-40 flex items-center gap-2 cursor-pointer transition-all"
                 >
                   {isSaving ? (
                     <>
@@ -1306,16 +1327,17 @@ export const UserManagementStudio: React.FC = () => {
 
       {/* STAFF LOGIN CREDENTIALS CREATED MODAL */}
       {createdCredentials && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div className="p-6 bg-emerald-600 text-white flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-white">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            {/* Clean Light-Mode Header per design.md */}
+            <div className="p-6 border-b border-slate-100 dark:border-[#2C2C2E] flex items-start justify-between bg-white dark:bg-[#1E1E1E]">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-lg">Staff Account Created!</h3>
-                  <p className="text-xs text-emerald-100">
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white">Staff Account Created</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Login credentials ready for the new user.
                   </p>
                 </div>
@@ -1323,49 +1345,50 @@ export const UserManagementStudio: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCreatedCredentials(null)}
-                className="p-2 rounded-xl hover:bg-white/10 text-white/80 hover:text-white"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] dark:hover:text-slate-200 transition-colors"
+                aria-label="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-6 space-y-4">
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                The user <strong>{createdCredentials.name}</strong> can now log in to the CMS
+                The user <strong className="text-slate-900 dark:text-white font-semibold">{createdCredentials.name}</strong> can now log in to the CMS
                 dashboard using the following credentials:
               </p>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-accent/40 border border-slate-200 dark:border-border space-y-3 font-mono text-xs">
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block font-sans">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200/80 dark:border-[#2C2C2E] space-y-3 text-xs">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-[#2C2C2E]">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-sans">
                     Role
                   </span>
-                  <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                  <span className="font-bold text-slate-900 dark:text-white font-sans text-xs">
                     {createdCredentials.role}
                   </span>
                 </div>
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block font-sans">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-[#2C2C2E]">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-sans">
                     Login Email
                   </span>
-                  <span className="font-bold text-slate-900 dark:text-foreground">
+                  <span className="font-mono font-semibold text-slate-900 dark:text-slate-200 select-all">
                     {createdCredentials.email}
                   </span>
                 </div>
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block font-sans">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-[#2C2C2E]">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-sans">
                     Password
                   </span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                  <span className="font-mono font-bold text-slate-900 dark:text-emerald-400 bg-white dark:bg-[#1E1E1E] px-2.5 py-1 rounded-md border border-slate-200 dark:border-emerald-800 text-xs tracking-wide select-all shadow-2xs">
                     {createdCredentials.password}
                   </span>
                 </div>
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block font-sans">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-sans">
                     CMS Portal URL
                   </span>
-                  <span className="text-slate-600 dark:text-slate-300 text-[11px]">
-                    http://localhost:3000/login
+                  <span className="font-mono text-slate-600 dark:text-slate-400 text-[11px]">
+                    {typeof window !== 'undefined' ? `${window.location.origin}/login` : 'http://localhost:3000/login'}
                   </span>
                 </div>
               </div>
@@ -1374,19 +1397,20 @@ export const UserManagementStudio: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
+                    const portalUrl = typeof window !== 'undefined' ? `${window.location.origin}/login` : 'http://localhost:3000/login';
                     navigator.clipboard.writeText(
-                      `OmniStore CMS Login Credentials:\nRole: ${createdCredentials.role}\nEmail: ${createdCredentials.email}\nPassword: ${createdCredentials.password}\nPortal: http://localhost:3000/login`,
+                      `OmniStore CMS Login Credentials:\nRole: ${createdCredentials.role}\nEmail: ${createdCredentials.email}\nPassword: ${createdCredentials.password}\nPortal: ${portalUrl}`,
                     );
                     showToast('Credentials copied to clipboard!', 'success');
                   }}
-                  className="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-accent hover:bg-slate-200 text-slate-800 dark:text-foreground text-xs font-bold transition-all"
+                  className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] hover:bg-slate-50 dark:hover:bg-[#252525] text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-xs"
                 >
                   Copy Credentials
                 </button>
                 <button
                   type="button"
                   onClick={() => setCreatedCredentials(null)}
-                  className="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-md"
+                  className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white dark:bg-[#00E5FF] dark:text-[#121212] text-xs font-bold transition-all shadow-xs"
                 >
                   Got It
                 </button>

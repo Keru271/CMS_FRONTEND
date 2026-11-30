@@ -2551,6 +2551,20 @@ export const ThemeManager: React.FC = () => {
                           className="w-4 h-4 rounded text-indigo-600"
                         />
                       </div>
+                      <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <div>
+                          <span className="text-xs font-bold text-slate-700">Storefront AI Assistant</span>
+                          <p className="text-[11px] text-slate-500">Show floating Gemini AI shopping assistant on your live storefront</p>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={themeConfig.storefrontAiEnabled ?? true}
+                          onChange={(e) =>
+                            handleConfigChange('storefrontAiEnabled', e.target.checked)
+                          }
+                          className="w-4 h-4 rounded text-slate-900 cursor-pointer"
+                        />
+                      </div>
                     </div>
                   </div>
                   <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-sm space-y-4">
