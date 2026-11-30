@@ -27,6 +27,8 @@ import {
   TrendingUp,
   ShieldCheck,
   Sliders,
+  X,
+  Lock,
 } from 'lucide-react';
 
 const loadRazorpayScript = (): Promise<boolean> => {
@@ -1231,29 +1233,24 @@ export const BillingStudio: React.FC = () => {
       {isRazorpayModalOpen && selectedPlanForPayment && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 space-y-0">
-            <div className="bg-slate-900 text-white p-6 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white font-bold text-lg">
-                  🔒
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-base text-white">Secure Checkout</span>
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">
-                      256-bit SSL
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-300">
-                    UPI • Debit / Credit Cards • NetBanking
-                  </p>
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white">
+              <div className="flex items-center gap-2.5">
+                <Lock className="w-5 h-5 text-indigo-600" />
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-bold text-slate-900">Secure Checkout</h2>
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">
+                    256-bit SSL
+                  </span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsRazorpayModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg transition-colors cursor-pointer"
+                aria-label="Close"
               >
-                ✕
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -1458,24 +1455,21 @@ export const BillingStudio: React.FC = () => {
       {isPaypalModalOpen && selectedPlanForPayment && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 space-y-0">
-            <div className="bg-slate-900 text-white p-6 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white font-bold text-lg">
-                  🅿️
-                </div>
-                <div>
-                  <span className="font-bold text-base text-white">PayPal International Checkout</span>
-                  <p className="text-xs text-slate-300">
-                    PayPal Wallet & Global Credit / Debit Cards
-                  </p>
-                </div>
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white">
+              <div className="flex items-center gap-2.5">
+                <CreditCard className="w-5 h-5 text-indigo-600" />
+                <h2 className="text-lg font-bold text-slate-900">
+                  PayPal International Checkout
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsPaypalModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg transition-colors cursor-pointer"
+                aria-label="Close"
               >
-                ✕
+                <X className="w-5 h-5" />
               </button>
             </div>
 

@@ -804,32 +804,27 @@ export const UserManagementStudio: React.FC = () => {
           role="dialog"
           aria-modal="true"
           data-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsAddModalOpen(false);
           }}
         >
-          <div className="bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
-            {/* Clean Light-Mode Header per design.md */}
-            <div className="p-6 border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between bg-white dark:bg-[#1E1E1E]">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-                  <UserPlus className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base text-slate-900 dark:text-white">Add Staff Member</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Grant store access with pre-configured role presets or custom permissions.
-                  </p>
-                </div>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="flex items-center gap-2.5">
+                <UserPlus className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Add Staff Member
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] dark:hover:text-slate-200 transition-colors"
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors"
                 aria-label="Close"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -842,7 +837,7 @@ export const UserManagementStudio: React.FC = () => {
                 {/* Member Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
                       Staff Member Full Name <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -851,12 +846,12 @@ export const UserManagementStudio: React.FC = () => {
                       value={addForm.name}
                       onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
                       placeholder="e.g. Alex Morgan"
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
                       Work Email Address <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -865,7 +860,7 @@ export const UserManagementStudio: React.FC = () => {
                       value={addForm.email}
                       onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
                       placeholder="alex@omnistore.com"
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-mono font-medium text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                     />
                   </div>
                 </div>
@@ -873,7 +868,7 @@ export const UserManagementStudio: React.FC = () => {
                 {/* Initial Password */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5 flex items-center gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                       <span>Initial Login Password</span>
                     </label>
@@ -885,13 +880,13 @@ export const UserManagementStudio: React.FC = () => {
                     value={addForm.password}
                     onChange={(e) => setAddForm({ ...addForm, password: e.target.value })}
                     placeholder="Staff@12345"
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                   />
                 </div>
 
                 {/* Role Preset Selector */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
                     Select Role & Access Level Preset
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1035,27 +1030,24 @@ export const UserManagementStudio: React.FC = () => {
           role="dialog"
           aria-modal="true"
           data-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsEditModalOpen(false);
           }}
         >
-          <div className="bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
-            {/* Clean Light-Mode Header per design.md */}
-            <div className="p-6 border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between bg-white dark:bg-[#1E1E1E]">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-                  <Edit2 className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base text-slate-900 dark:text-white">Edit Access: {editingMember.name}</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">{editingMember.email}</p>
-                </div>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="flex items-center gap-2.5">
+                <Edit2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Edit Access: {editingMember.name}
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] dark:hover:text-slate-200 transition-colors"
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -1069,7 +1061,7 @@ export const UserManagementStudio: React.FC = () => {
               <div className="p-6 space-y-6 overflow-y-auto flex-1 scrollbar-thin">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
                       Role Title
                     </label>
                     <input
@@ -1078,18 +1070,18 @@ export const UserManagementStudio: React.FC = () => {
                       onChange={(e) =>
                         setEditingMember({ ...editingMember, customRoleTitle: e.target.value })
                       }
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
                       Account Status
                     </label>
                     <select
                       value={editingMember.status}
                       onChange={(e) => setEditingMember({ ...editingMember, status: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2C2C2E] bg-slate-50/60 dark:bg-[#161616] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#1E1E1E] transition-all"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                     >
                       <option value="ACTIVE">ACTIVE</option>
                       <option value="INVITED">INVITED</option>
@@ -1174,25 +1166,20 @@ export const UserManagementStudio: React.FC = () => {
 
       {/* TRANSFER STORE OWNERSHIP MODAL */}
       {isTransferModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]">
-          <div className="bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
-            {/* Clean Light-Mode Header per design.md */}
-            <div className="p-6 border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between bg-white dark:bg-[#1E1E1E]">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                  <ArrowRightLeft className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base text-slate-900 dark:text-white">Transfer Store Ownership</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Hand over primary administrative ownership of this store.
-                  </p>
-                </div>
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in w-full h-full min-h-screen h-[100dvh]">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="flex items-center gap-2.5">
+                <ArrowRightLeft className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Transfer Store Ownership
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsTransferModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] dark:hover:text-slate-200 transition-colors"
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -1219,7 +1206,7 @@ export const UserManagementStudio: React.FC = () => {
 
                 {/* Recipient Email */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
                     New Owner's Email Address <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1327,25 +1314,20 @@ export const UserManagementStudio: React.FC = () => {
 
       {/* STAFF LOGIN CREDENTIALS CREATED MODAL */}
       {createdCredentials && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            {/* Clean Light-Mode Header per design.md */}
-            <div className="p-6 border-b border-slate-100 dark:border-[#2C2C2E] flex items-start justify-between bg-white dark:bg-[#1E1E1E]">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                  <CheckCircle2 className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base text-slate-900 dark:text-white">Staff Account Created</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Login credentials ready for the new user.
-                  </p>
-                </div>
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Staff Account Created
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setCreatedCredentials(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] dark:hover:text-slate-200 transition-colors"
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />

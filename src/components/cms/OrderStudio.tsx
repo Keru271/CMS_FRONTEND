@@ -631,29 +631,28 @@ export const OrderStudio: React.FC = () => {
             if (e.target === e.currentTarget) setIsDetailsOpen(false);
           }}
         >
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-2xl sm:rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
-            {/* Header */}
-            <div className="p-4 sm:p-6 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-black text-lg shrink-0">
-                  #
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-black text-base sm:text-lg text-white truncate">
-                      Order #{selectedOrder.orderNumber}
-                    </h3>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase shrink-0">
-                      {selectedOrder.orderStatus}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400">Placed on {selectedOrder.createdAt}</p>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Package className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white truncate">
+                    Order #{selectedOrder.orderNumber}
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 text-[10px] font-bold uppercase shrink-0">
+                    {selectedOrder.orderStatus}
+                  </span>
+                  <span className="text-xs text-slate-400">
+                    • Placed on {selectedOrder.createdAt}
+                  </span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsDetailsOpen(false)}
-                className="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white shrink-0"
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors shrink-0"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>

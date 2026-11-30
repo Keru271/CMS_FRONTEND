@@ -694,27 +694,22 @@ export const DiscountStudio: React.FC = () => {
             if (e.target === e.currentTarget) setIsModalOpen(false);
           }}
         >
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
-            <div className="p-6 bg-slate-900 text-white flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white">
-                  <Tag className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-black text-lg">
-                    {editingDiscount
-                      ? `Edit Promotion: ${editingDiscount.title}`
-                      : 'Create New Promotion'}
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Configure discount type, trigger method, min spend, targeting, and date limits.
-                  </p>
-                </div>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto max-h-[88vh] sm:max-h-[90vh] flex flex-col">
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="flex items-center gap-2.5">
+                <Tag className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  {editingDiscount
+                    ? `Edit Promotion: ${editingDiscount.title}`
+                    : 'Create New Promotion'}
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white"
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>

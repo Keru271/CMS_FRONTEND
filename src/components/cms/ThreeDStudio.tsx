@@ -1329,23 +1329,20 @@ export const ThreeDStudio: React.FC = () => {
       {/* ─── MODAL: TOP-UP CHECKOUT ────────────────────────────────────────── */}
       {isBuyModalOpen && selectedPack && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-3xl w-full max-w-sm shadow-xl overflow-hidden animate-in zoom-in-95">
-            <div className="p-5 bg-slate-900 text-white flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm shadow-xl overflow-hidden animate-in zoom-in-95">
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                  <Zap className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-sm">Top Up 3D Credits</h4>
-                  <p className="text-[11px] text-slate-300">Instant credit balance</p>
-                </div>
+                <Zap className="w-5 h-5 text-amber-500" />
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">Top Up 3D Credits</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsBuyModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white"
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors"
+                aria-label="Close"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -1426,23 +1423,20 @@ export const ThreeDStudio: React.FC = () => {
       {/* ─── MODAL: ATTACH TO STORE PRODUCT ─────────────────────────────────── */}
       {isAttachModalOpen && selectedModel && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-3xl w-full max-w-sm shadow-xl overflow-hidden animate-in zoom-in-95">
-            <div className="p-5 bg-slate-900 text-white flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm shadow-xl overflow-hidden animate-in zoom-in-95">
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
-                  <ShoppingBag className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-sm">Link 3D Model</h4>
-                  <p className="text-[11px] text-slate-300">Show on store product page</p>
-                </div>
+                <ShoppingBag className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">Link 3D Model</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAttachModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white"
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors"
+                aria-label="Close"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -1548,25 +1542,20 @@ export const ThreeDStudio: React.FC = () => {
       {/* ─── MODAL: AI MULTI-ANGLE ASSISTANT ────────────────────────────────── */}
       {isAiAngleModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 flex flex-col max-h-[90vh]">
-            <div className="p-5 bg-slate-900 text-white flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 flex flex-col max-h-[90vh]">
+            {/* Modal Header per design.md (light mode) */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-sm">AI Multi-Angle Assistant</h4>
-                  <p className="text-[11px] text-slate-300">
-                    Only have 1 photo? AI generates front, back, side & 3/4 views automatically.
-                  </p>
-                </div>
+                <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">AI Multi-Angle Assistant</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAiAngleModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white"
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors"
+                aria-label="Close"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
