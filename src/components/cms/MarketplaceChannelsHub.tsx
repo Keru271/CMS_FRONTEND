@@ -379,7 +379,7 @@ export const MarketplaceChannelsHub: React.FC = () => {
                   </td>
                   <td className="py-2.5 px-3 font-mono text-slate-500">{p.sku || '—'}</td>
                   <td className="py-2.5 px-3 font-semibold">₹{p.price}</td>
-                  <td className="py-2.5 px-3">{p.stock}</td>
+                  <td className="py-2.5 px-3">{p.inventory ?? p.stock ?? 0}</td>
                   <td className="py-2.5 px-3">
                     {connectedChannels.length === 0 ? (
                       <span className="text-slate-400">No channels connected</span>
