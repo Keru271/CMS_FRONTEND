@@ -282,10 +282,11 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
     }
   };
 
-  const primaryColor = theme?.themePrimaryColor || '#151413';
-  const accentColor = theme?.themeAccentColor || '#0f172a';
-  const bgColor = theme?.themeBackgroundColor || '#ffffff';
-  const textColor = theme?.themeTextColor || '#0f172a';
+  const sectionThemeProps = sections.find((s: any) => s?.props?.pageBgColor || s?.props?.themePrimaryColor)?.props || {};
+  const primaryColor = sectionThemeProps.themePrimaryColor || theme?.themePrimaryColor || '#151413';
+  const accentColor = sectionThemeProps.themeAccentColor || theme?.themeAccentColor || '#0f172a';
+  const bgColor = sectionThemeProps.pageBgColor || theme?.themeBackgroundColor || '#ffffff';
+  const textColor = sectionThemeProps.pageTextColor || theme?.themeTextColor || '#0f172a';
   const storeName = setup?.name || 'OmniStore';
   const currency = setup?.currency || 'USD';
   const currencySymbol = currency === 'INR' ? '₹' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : '$';
@@ -710,23 +711,34 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                     { text: p.quote1, author: p.author1 },
                     { text: p.quote2, author: p.author2 },
                   ].filter((q) => q.text);
+                  const testBg = p.bgColor || p.backgroundColor || '#f8fafc';
+                  const testText = p.textColor || '#0f172a';
+                  const cardBg = p.cardBgColor || '#ffffff';
+                  const fontCls = p.fontStyle === 'serif' ? 'font-serif' : '';
                   return (
-                    <section className="bg-slate-50 border-y border-slate-200 py-14 px-6">
+                    <section
+                      className={`border-y border-slate-200/70 py-14 px-6 transition-colors ${fontCls}`}
+                      style={{ backgroundColor: testBg, color: testText }}
+                    >
                       <div className="max-w-5xl mx-auto space-y-8">
                         <div className="text-center space-y-2">
-                          <h2 className="text-2xl font-extrabold text-slate-900">{p.title || 'Customer Reviews'}</h2>
-                          {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                          <h2 className="text-2xl font-extrabold">{p.title || 'Customer Reviews'}</h2>
+                          {p.subtitle && <p className="text-sm opacity-75">{p.subtitle}</p>}
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           {quotes.map((q, idx) => (
-                            <div key={idx} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                            <div
+                              key={idx}
+                              className="p-6 rounded-2xl border border-slate-200/70 shadow-2xs space-y-3"
+                              style={{ backgroundColor: cardBg, color: testText }}
+                            >
                               <div className="flex gap-1 text-amber-500">
                                 {[...Array(5)].map((_, s) => (
                                   <Star key={s} className="w-3.5 h-3.5 fill-current" />
                                 ))}
                               </div>
-                              <p className="text-sm text-slate-700 leading-relaxed">&ldquo;{q.text}&rdquo;</p>
-                              <p className="text-xs font-bold text-slate-900">{q.author}</p>
+                              <p className="text-sm opacity-85 leading-relaxed">&ldquo;{q.text}&rdquo;</p>
+                              <p className="text-xs font-bold">{q.author}</p>
                             </div>
                           ))}
                         </div>
@@ -777,27 +789,36 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                 }
 
                 if (sec.type === 'newsletter' || sec.type === 'NewsletterSignup') {
+                  const nlBg = p.bgColor || p.backgroundColor || '#0f172a';
+                  const nlText = p.textColor || '#ffffff';
+                  const btnBg = p.buttonBgColor || p.ctaBgColor || '#ffffff';
+                  const btnText = p.buttonTextColor || p.ctaTextColor || '#0f172a';
+                  const fontCls = p.fontStyle === 'serif' ? 'font-serif' : '';
                   return (
-                    <section className="py-14 px-6">
-                      <div className="max-w-3xl mx-auto rounded-3xl bg-slate-900 text-white p-8 md:p-12 text-center space-y-4">
+                    <section className={`py-14 px-6 ${fontCls}`}>
+                      <div
+                        className="max-w-3xl mx-auto rounded-3xl p-8 md:p-12 text-center space-y-4 transition-colors shadow-md"
+                        style={{ backgroundColor: nlBg, color: nlText }}
+                      >
                         <h2 className="text-2xl font-extrabold">{p.headline || 'Join Our Insider Circle'}</h2>
-                        <p className="text-xs md:text-sm text-slate-300 max-w-md mx-auto">
+                        <p className="text-xs md:text-sm opacity-80 max-w-md mx-auto">
                           {p.subtitle || 'Subscribe for private releases and exclusive member offers.'}
                         </p>
                         <div className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto pt-2" onClick={(e) => e.stopPropagation()}>
                           <input
                             type="email"
                             placeholder="you@example.com"
-                            className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-400 focus:outline-none"
+                            className="flex-1 px-4 py-2.5 rounded-xl bg-white/15 border border-white/25 text-xs placeholder:opacity-60 focus:outline-none"
                           />
                           <button
                             type="button"
-                            className="px-5 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs cursor-pointer hover:bg-slate-100"
+                            className="px-5 py-2.5 rounded-xl font-bold text-xs cursor-pointer hover:opacity-90 transition-opacity"
+                            style={{ backgroundColor: btnBg, color: btnText }}
                           >
                             {p.buttonText || 'Subscribe Now'}
                           </button>
                         </div>
-                        {p.disclaimer && <p className="text-[11px] text-slate-400">{p.disclaimer}</p>}
+                        {p.disclaimer && <p className="text-[11px] opacity-65">{p.disclaimer}</p>}
                       </div>
                     </section>
                   );
