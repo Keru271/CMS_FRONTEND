@@ -204,9 +204,12 @@ export interface AiEditProposal {
   proposalId: string;
   action: 'edit_file' | 'create_file';
   targetFile: string;
+  pageSlug?: string;
+  targetSectionId?: string;
   description: string;
   diffSummary: string[];
   modifiedCode: string;
+  updatedSections?: SectionBlock[];
   confidence: number;
   aiModel: string;
   userPrompt: string;
@@ -291,10 +294,21 @@ export const websiteService = {
   /**
    * Generate an AI code modification proposal for user review (Gemini Flash / Pro)
    */
-  async generateAiEdit(prompt: string, pageSlug: string): Promise<AiEditProposal> {
+  async generateAiEdit(
+    prompt: string,
+    pageSlug: string,
+    options?: {
+      selectedSection?: { id: string; type: string; name?: string; props?: Record<string, any> } | null;
+      currentSections?: SectionBlock[];
+      history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+    }
+  ): Promise<AiEditProposal> {
     const response = await apiClient.post<{ success: boolean; proposal: AiEditProposal }>('/website/ai/prompt', {
       prompt,
       pageSlug,
+      selectedSection: options?.selectedSection || null,
+      currentSections: options?.currentSections,
+      history: options?.history,
     });
     return response.data.proposal;
   },
@@ -302,8 +316,8 @@ export const websiteService = {
   /**
    * Commit and apply an approved AI proposal to GitHub & trigger Netlify preview build
    */
-  async applyAiEdit(proposal: AiEditProposal): Promise<{ success: boolean; commitSha: string; editLog: WebsiteEditLog }> {
-    const response = await apiClient.post<{ success: boolean; commitSha: string; editLog: WebsiteEditLog }>('/website/ai/apply', proposal);
+  async applyAiEdit(proposal: AiEditProposal): Promise<{ success: boolean; commitSha: string; deployStatus?: string; editLog: WebsiteEditLog }> {
+    const response = await apiClient.post<{ success: boolean; commitSha: string; deployStatus?: string; editLog: WebsiteEditLog }>('/website/ai/apply', proposal);
     return response.data;
   },
 

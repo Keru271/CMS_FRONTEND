@@ -12,6 +12,10 @@ import {
   RefreshCw,
   ShieldCheck,
   Truck,
+  ArrowUp,
+  ArrowDown,
+  EyeOff,
+  Wand2,
 } from 'lucide-react';
 import { cmsService } from '@/src/services/cmsService';
 import { websiteService, SectionBlock } from '@/src/services/websiteService';
@@ -138,6 +142,22 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
       setLoading(false);
       if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'PREVIEW_READY', pageSlug: slugToLoad }, '*');
+      }
+    }
+  };
+
+  const postSectionAction = (action: 'ask_ai' | 'up' | 'down' | 'hide', section: any) => {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+      if (action === 'ask_ai') {
+        window.parent.postMessage(
+          { type: 'ASK_AI_SECTION', sectionId: section.id, sectionName: section.name || section.type },
+          '*'
+        );
+      } else {
+        window.parent.postMessage(
+          { type: 'SECTION_QUICK_ACTION', sectionId: section.id, action },
+          '*'
+        );
       }
     }
   };
@@ -348,22 +368,22 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
             </section>
           )}
 
-        {sections.filter((s) => s.isVisible !== false).length === 0 && activeSlug !== '/products' && activeSlug !== '/cart' ? (
+        {sections.filter((s: any) => s.isVisible !== false && s.visible !== false).length === 0 && activeSlug !== '/products' && activeSlug !== '/cart' ? (
           <section className="max-w-4xl mx-auto px-6 py-20 text-center space-y-4">
             <Sparkles className="w-10 h-10 text-slate-300 mx-auto" />
             <h2 className="text-xl font-bold text-slate-900">No Sections Configured for {activeSlug}</h2>
-            <p className="text-sm text-slate-500">Add sections from the right panel and click Save &amp; Deploy to preview them instantly.</p>
+            <p className="text-sm text-slate-500">Add sections from the Design tab or ask AI to generate your page layout.</p>
           </section>
         ) : (
           sections
-            .filter((s) => s.isVisible !== false)
+            .filter((s: any) => s.isVisible !== false && s.visible !== false)
             .map((sec) => {
               const p = sec.props || {};
               const isSelected = isEmbedded && selectedSectionId === sec.id;
               const wrapperClass = `cursor-pointer transition-all relative group ${
                 isSelected
                   ? 'ring-2 ring-inset ring-indigo-500'
-                  : 'hover:ring-2 hover:ring-inset hover:ring-slate-900/20'
+                  : 'hover:ring-2 hover:ring-inset hover:ring-indigo-400/50'
               }`;
 
               const renderInnerSection = () => {
@@ -648,10 +668,56 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                   onClick={() => selectSectionInEditor(sec.id)}
                   className={wrapperClass}
                 >
+                  {isEmbedded && !isSelected && (
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute top-2 left-2.5 z-30 px-2 py-0.5 rounded-full bg-slate-900/85 text-white text-[10px] font-semibold shadow-sm pointer-events-none flex items-center gap-1">
+                      <span>{sec.name}</span>
+                      <span className="text-slate-300 font-normal">&middot; Click to inspect</span>
+                    </div>
+                  )}
                   {isSelected && (
-                    <div className="absolute top-2.5 left-2.5 z-30 px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold shadow-md flex items-center gap-1.5 pointer-events-none">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
-                      <span>Editing: {sec.name}</span>
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute top-2.5 left-2.5 right-2.5 z-30 flex items-center justify-between gap-2 pointer-events-none"
+                    >
+                      <div className="pointer-events-auto px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold shadow-md flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                        <span>{sec.name}</span>
+                      </div>
+                      <div className="pointer-events-auto flex items-center gap-1 bg-white/95 backdrop-blur border border-slate-200 rounded-full px-1.5 py-0.5 shadow-lg text-slate-700">
+                        <button
+                          type="button"
+                          onClick={() => postSectionAction('ask_ai', sec)}
+                          className="px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                          title="Edit this section with AI"
+                        >
+                          <Wand2 className="w-3 h-3" />
+                          <span>Ask AI</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => postSectionAction('up', sec)}
+                          className="p-1 rounded-full hover:bg-slate-100 text-slate-600 cursor-pointer"
+                          title="Move section up"
+                        >
+                          <ArrowUp className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => postSectionAction('down', sec)}
+                          className="p-1 rounded-full hover:bg-slate-100 text-slate-600 cursor-pointer"
+                          title="Move section down"
+                        >
+                          <ArrowDown className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => postSectionAction('hide', sec)}
+                          className="p-1 rounded-full hover:bg-rose-50 text-slate-500 hover:text-rose-600 cursor-pointer"
+                          title="Hide section"
+                        >
+                          <EyeOff className="w-3 h-3" />
+                        </button>
+                      </div>
                     </div>
                   )}
                   {renderInnerSection()}

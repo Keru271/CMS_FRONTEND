@@ -45,6 +45,9 @@ import {
   ChevronDown,
   ChevronUp,
   FileText,
+  Wand2,
+  MessageSquare,
+  PanelLeft,
 } from 'lucide-react';
 import {
   websiteService,
@@ -62,6 +65,7 @@ import { PageSeoModal } from './PageSeoModal';
 import { RobotsSitemapModal } from './RobotsSitemapModal';
 import { DedicatedBackendModal } from './DedicatedBackendModal';
 import { MiordrTemplatePickerModal } from './MiordrTemplatePickerModal';
+import { LovableCodeView } from './LovableCodeView';
 import { cmsService } from '@/src/services/cmsService';
 
 export function WebsiteBuilderStudio() {
@@ -103,8 +107,10 @@ export function WebsiteBuilderStudio() {
   const [showBackendModal, setShowBackendModal] = useState(false);
   const [showTemplatePickerModal, setShowTemplatePickerModal] = useState(false);
 
-  // Studio Right Panel Tabs: 'sections' (Phase 3) | 'ai' (Phase 2) | 'history'
-  const [activeRightTab, setActiveRightTab] = useState<'sections' | 'ai' | 'history'>('sections');
+  // Studio Left Panel Tabs (Lovable-style workbench): 'ai' | 'sections' | 'history'
+  const [activeRightTab, setActiveRightTab] = useState<'sections' | 'ai' | 'history'>('ai');
+  const [stageView, setStageView] = useState<'preview' | 'code'>('preview');
+  const [showPagesDrawer, setShowPagesDrawer] = useState(false);
 
   // Phase 3: Visual Section State
   const [sections, setSections] = useState<SectionBlock[]>([]);
@@ -119,14 +125,26 @@ export function WebsiteBuilderStudio() {
   const [sectionCategoryFilter, setSectionCategoryFilter] = useState('all');
   const [sectionSearchQuery, setSectionSearchQuery] = useState('');
 
-  // Phase 2: AI Editor State
+  // Phase 2: Lovable-Style Conversational AI Editor State
   const [aiPrompt, setAiPrompt] = useState('');
   const [isGeneratingProposal, setIsGeneratingProposal] = useState(false);
   const [activeProposal, setActiveProposal] = useState<AiEditProposal | null>(null);
   const [isApplyingProposal, setIsApplyingProposal] = useState(false);
   const [proposalSuccessMsg, setProposalSuccessMsg] = useState('');
+  const [chatMessages, setChatMessages] = useState<
+    Array<{
+      id: string;
+      role: 'user' | 'assistant';
+      content: string;
+      pageSlug?: string;
+      targetSectionName?: string;
+      proposal?: AiEditProposal;
+      applied?: boolean;
+    }>
+  >([]);
   const [historyList, setHistoryList] = useState<WebsiteEditLog[]>([]);
   const [revertingId, setRevertingId] = useState<string | null>(null);
+  const preAiSectionsBackupRef = useRef<SectionBlock[] | null>(null);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -264,7 +282,7 @@ export function WebsiteBuilderStudio() {
     }
   }, [selectedSectionId]);
 
-  // Listen to postMessage from preview iframe (section clicks, navigation & ready handshake)
+  // Listen to postMessage from preview iframe (section clicks, quick actions, navigation & ready handshake)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.data?.type === 'SELECT_SECTION' || event.data?.type === 'SECTION_CLICKED') {
@@ -272,6 +290,19 @@ export function WebsiteBuilderStudio() {
         if (targetId) {
           setSelectedSectionId(targetId);
           setActiveRightTab('sections');
+        }
+      } else if (event.data?.type === 'ASK_AI_SECTION') {
+        const targetId = event.data.sectionId;
+        if (targetId) {
+          setSelectedSectionId(targetId);
+          setActiveRightTab('ai');
+        }
+      } else if (event.data?.type === 'SECTION_QUICK_ACTION' && event.data.sectionId) {
+        const idx = sections.findIndex((s) => s.id === event.data.sectionId);
+        if (idx >= 0) {
+          if (event.data.action === 'up') handleMoveSection(idx, 'up');
+          else if (event.data.action === 'down') handleMoveSection(idx, 'down');
+          else if (event.data.action === 'hide') handleToggleVisibility(event.data.sectionId);
         }
       } else if (event.data?.type === 'PREVIEW_READY') {
         syncPreviewLive(false);
@@ -560,11 +591,11 @@ export function WebsiteBuilderStudio() {
       const result = await websiteService.saveSections(activePageSlug, sections);
       if (result.success) {
         setSavedSectionsSnapshot(JSON.stringify(sections));
-        setSaveSectionsMsg(`Saved ${result.sectionCount} sections! Live preview & GitHub synced.`);
+        setSaveSectionsMsg(`Saved ${result.sections?.length ?? sections.length} sections! Live preview & Netlify synced.`);
         if (website && !website.netlifyId?.startsWith('net_')) {
           setWebsite({
             ...website,
-            lastDeployStatus: 'building',
+            lastDeployStatus: result.deployStatus || 'success',
             lastDeployAt: new Date().toISOString(),
           });
         }
@@ -579,45 +610,120 @@ export function WebsiteBuilderStudio() {
     }
   };
 
-  // AI Proposal Handlers
+  // Lovable-style Conversational AI Proposal Handlers
   const handleGenerateAiProposal = async (promptToUse?: string) => {
-    const text = promptToUse || aiPrompt;
-    if (!text.trim()) return;
+    const text = (promptToUse || aiPrompt).trim();
+    if (!text) return;
+
+    const currentSelected = sections.find((s) => s.id === selectedSectionId) || null;
+    const userMsgId = `u_${Date.now()}`;
+    setChatMessages((prev) => [
+      ...prev,
+      {
+        id: userMsgId,
+        role: 'user',
+        content: text,
+        pageSlug: activePageSlug,
+        targetSectionName: currentSelected?.name,
+      },
+    ]);
+    if (!promptToUse) setAiPrompt('');
+
     try {
       setIsGeneratingProposal(true);
       setProposalSuccessMsg('');
-      const proposal = await websiteService.generateAiEdit(text, activePageSlug);
+      if (!preAiSectionsBackupRef.current) {
+        preAiSectionsBackupRef.current = JSON.parse(JSON.stringify(sections));
+      }
+
+      const proposal = await websiteService.generateAiEdit(text, activePageSlug, {
+        selectedSection: currentSelected
+          ? { id: currentSelected.id, type: currentSelected.type, name: currentSelected.name, props: currentSelected.props }
+          : null,
+        currentSections: sections,
+        history: chatMessages.slice(-6).map((m) => ({ role: m.role, content: m.content })),
+      });
+
       setActiveProposal(proposal);
+
+      // Immediately live-inject updated sections into Instant Preview (zero-localhost Lovable feedback!)
+      if (Array.isArray(proposal.updatedSections) && proposal.updatedSections.length > 0) {
+        const normalized = proposal.updatedSections.map((s: any) => ({
+          ...s,
+          isVisible: s.isVisible !== undefined ? s.isVisible : s.visible !== false,
+        }));
+        setSections(normalized);
+        if (proposal.targetSectionId) {
+          setSelectedSectionId(proposal.targetSectionId);
+        }
+      }
+
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `a_${Date.now()}`,
+          role: 'assistant',
+          content: proposal.description,
+          pageSlug: activePageSlug,
+          targetSectionName: currentSelected?.name,
+          proposal,
+        },
+      ]);
     } catch (err: any) {
-      alert(err.response?.data?.message || err.message || 'Failed to generate AI proposal');
+      const msg = err.response?.data?.message || err.message || 'Failed to generate AI proposal';
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `err_${Date.now()}`,
+          role: 'assistant',
+          content: `Could not generate changes: ${msg}`,
+        },
+      ]);
     } finally {
       setIsGeneratingProposal(false);
     }
   };
 
-  const handleApplyProposal = async () => {
-    if (!activeProposal) return;
+  const handleDiscardAiProposal = () => {
+    if (preAiSectionsBackupRef.current) {
+      setSections(preAiSectionsBackupRef.current);
+      preAiSectionsBackupRef.current = null;
+    }
+    setActiveProposal(null);
+  };
+
+  const handleApplyProposal = async (proposalToApply?: AiEditProposal) => {
+    const targetProposal = proposalToApply || activeProposal;
+    if (!targetProposal) return;
     try {
       setIsApplyingProposal(true);
-      const result = await websiteService.applyAiEdit(activeProposal);
+      const result = await websiteService.applyAiEdit({
+        ...targetProposal,
+        pageSlug: targetProposal.pageSlug || activePageSlug,
+        updatedSections: targetProposal.updatedSections || sections,
+      });
       if (result.success) {
-        setProposalSuccessMsg(`Applied commit ${result.commitSha} to ${activeProposal.targetFile}! Netlify deploy triggered.`);
+        preAiSectionsBackupRef.current = null;
+        setSavedSectionsSnapshot(JSON.stringify(targetProposal.updatedSections || sections));
+        setProposalSuccessMsg(`Saved commit ${result.commitSha.slice(0, 7)} to ${targetProposal.targetFile}`);
         if (website) {
           setWebsite({
             ...website,
             aiEditsUsed: website.aiEditsUsed + 1,
-            lastDeployStatus: 'building',
+            lastDeployStatus: result.deployStatus || 'success',
             lastDeployAt: new Date().toISOString(),
           });
         }
         setHistoryList((prev) => [result.editLog, ...prev]);
+        setChatMessages((prev) =>
+          prev.map((m) =>
+            m.proposal?.proposalId === targetProposal.proposalId ? { ...m, applied: true } : m
+          )
+        );
         setActiveProposal(null);
-        setAiPrompt('');
         setTimeout(() => {
-          setWebsite((prev) => (prev ? { ...prev, lastDeployStatus: 'success' } : null));
           setProposalSuccessMsg('');
-          setIframeKey((k) => k + 1);
-        }, 3500);
+        }, 4000);
       }
     } catch (err: any) {
       alert(err.response?.data?.message || err.message || 'Failed to apply AI edit');
@@ -1004,9 +1110,10 @@ export function WebsiteBuilderStudio() {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-slate-50 text-slate-900 font-sans">
-      {/* TOP STATUS BAR */}
-      <div className="h-14 px-4 bg-white border-b border-slate-200 flex items-center justify-between shrink-0 shadow-2xs">
-        <div className="flex items-center gap-3">
+      {/* LOVABLE-STYLE TOP COMMAND BAR */}
+      <header className="h-14 px-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 shadow-2xs z-20">
+        {/* Left: Brand / Project / Page Route Selector */}
+        <div className="flex items-center gap-2 min-w-0">
           <a
             href="/dashboard"
             onClick={(e) => {
@@ -1015,102 +1122,102 @@ export function WebsiteBuilderStudio() {
                 window.close();
               }
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-semibold transition-colors cursor-pointer mr-1"
-            title="Return to Dashboard / Close Tab"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+            title="Return to Dashboard"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Dashboard</span>
+            <span className="hidden xl:inline">Dashboard</span>
           </a>
 
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                website.lastDeployStatus === 'success' && !isSimulatedSite
-                  ? 'bg-emerald-500 shadow-xs'
-                  : website.lastDeployStatus === 'failed' || isSimulatedSite
-                  ? 'bg-rose-500'
-                  : 'bg-amber-500 animate-ping'
-              }`}
-            />
-            <span className="text-xs font-semibold text-slate-700">
-              {website.lastDeployStatus === 'success' && !isSimulatedSite
-                ? 'Live on Netlify'
-                : website.lastDeployStatus === 'failed' || isSimulatedSite
-                ? 'Deploy Required'
-                : 'Deploying...'}
-            </span>
-          </div>
-
-          <div className="h-4 w-px bg-slate-200 hidden sm:block" />
-
-          {/* Miordr Template & Base Version Picker Button */}
+          {/* Lovable-style Project Identity Badge */}
           <button
             onClick={() => setShowTemplatePickerModal(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold transition-colors group cursor-pointer"
-            title="Browse Miordr Business Templates & Platform Updates"
+            className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold transition-colors cursor-pointer shrink-0 shadow-2xs"
+            title="Switch Storefront Template"
           >
-            <Sparkles className="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-900" />
-            <span className="font-semibold capitalize">{website.themeSlug}</span>
-            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-200 border border-slate-300 text-slate-800">
-              Miordr
+            <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-2xs shrink-0">
+              <Sparkles className="w-3.5 h-3.5" />
             </span>
+            <div className="text-left hidden sm:block">
+              <div className="font-bold text-slate-900 leading-tight max-w-[140px] truncate">
+                {storeInfo?.name || 'OmniStore'}
+              </div>
+              <div className="text-[10px] text-slate-500 capitalize leading-tight">
+                {website.themeSlug}
+              </div>
+            </div>
           </button>
 
-          {/* Subdomain & Custom domain interactive button */}
-          <button
-            onClick={() => setShowDnsModal(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-mono transition-colors group cursor-pointer"
-            title="Manage Domain & DNS Records"
-          >
-            <Globe className="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-900" />
-            <span>{website.customDomain || website.subdomain}</span>
-            {website.customDomain ? (
-              <span
-                className={`px-1.5 py-0.2 rounded text-[9px] font-bold border ${
-                  website.domainStatus === 'active'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'
-                }`}
-              >
-                {website.domainStatus === 'active' ? 'SSL ✅' : 'DNS ⏳'}
-              </span>
-            ) : (
-              <span className="px-1.5 py-0.2 rounded bg-slate-200 text-slate-600 text-[9px]">
-                + Connect Domain
-              </span>
-            )}
-          </button>
-
-          {/* Backend Tier Button */}
-          <button
-            onClick={() => setShowBackendModal(true)}
-            className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border hidden lg:inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200"
-            title="Inspect Storefront Backend & 99.99% Dedicated SLA"
-          >
-            <Server className="w-3 h-3 text-slate-500" />
-            <span>{website.backendTier === 'dedicated' ? '⚡ Dedicated Backend (99.99%)' : 'Shared API'}</span>
-          </button>
-
-          {/* Storefront AI Show/Hide Toggle */}
-          <button
-            type="button"
-            onClick={handleToggleStorefrontAi}
-            className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border hidden sm:inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-              isStorefrontAiActive
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 shadow-2xs'
-                : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
-            }`}
-            title={isStorefrontAiActive ? 'Storefront AI is visible on your live store. Click to hide.' : 'Storefront AI is hidden. Click to show.'}
-          >
-            <Sparkles className={`w-3 h-3 ${isStorefrontAiActive ? 'text-emerald-600' : 'text-slate-400'}`} />
-            <span>Storefront AI: {isStorefrontAiActive ? 'Visible' : 'Hidden'}</span>
-          </button>
+          {/* Collapsible Pages Drawer Toggle + Route Dropdown */}
+          <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl p-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowPagesDrawer((v) => !v)}
+              className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                showPagesDrawer ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+              }`}
+              title="Toggle Pages Drawer"
+            >
+              <PanelLeft className="w-3.5 h-3.5" />
+            </button>
+            <select
+              aria-label="Active page route"
+              value={activePageSlug}
+              onChange={(e) => {
+                setActivePageSlug(e.target.value);
+                setActiveProposal(null);
+              }}
+              className="bg-transparent text-xs font-semibold text-slate-800 px-1.5 py-1 focus:outline-none cursor-pointer max-w-[130px]"
+            >
+              {website.pages.map((p) => (
+                <option key={p.id} value={p.slug}>
+                  {p.title} ({p.slug})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => setShowPageWizard(true)}
+              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 cursor-pointer transition-colors"
+              title="Create New Page"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
-        {/* Center: Viewport Toggles + Zero-Localhost Preview Privilege & Mode */}
+        {/* Center: Preview / Code Switcher + Device Viewport + Preview Privilege */}
         <div className="flex items-center gap-2">
-          {/* Viewport Toggles */}
-          <div className="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5">
+          {/* Preview | Code Toggle */}
+          <div className="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setStageView('preview')}
+              className={`px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+                stageView === 'preview'
+                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>Preview</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setStageView('code')}
+              className={`px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+                stageView === 'code'
+                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Code2 className="w-3.5 h-3.5" />
+              <span>Code</span>
+            </button>
+          </div>
+
+          {/* Viewport Switcher */}
+          <div className="hidden md:flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5">
             <button
               onClick={() => setViewportMode('desktop')}
               className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
@@ -1118,7 +1225,7 @@ export function WebsiteBuilderStudio() {
               }`}
               title="Desktop view"
             >
-              <Laptop className="w-4 h-4" />
+              <Laptop className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setViewportMode('tablet')}
@@ -1127,7 +1234,7 @@ export function WebsiteBuilderStudio() {
               }`}
               title="Tablet view (768px)"
             >
-              <Tablet className="w-4 h-4" />
+              <Tablet className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setViewportMode('mobile')}
@@ -1136,7 +1243,7 @@ export function WebsiteBuilderStudio() {
               }`}
               title="Mobile view (375px)"
             >
-              <Smartphone className="w-4 h-4" />
+              <Smartphone className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -1144,9 +1251,9 @@ export function WebsiteBuilderStudio() {
           <button
             type="button"
             onClick={handleTogglePreviewPrivilege}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+            className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
               previewPrivilegeEnabled
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                 : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
             }`}
             title={
@@ -1156,16 +1263,17 @@ export function WebsiteBuilderStudio() {
             }
           >
             {previewPrivilegeEnabled ? <Eye className="w-3 h-3 text-emerald-600" /> : <EyeOff className="w-3 h-3 text-slate-400" />}
-            <span>Preview Privilege: {previewPrivilegeEnabled ? 'On' : 'Off'}</span>
+            <span>Privilege: {previewPrivilegeEnabled ? 'On' : 'Off'}</span>
           </button>
 
-          {/* Preview Mode Switcher (Built-in vs Netlify Live - zero localhost) */}
+          {/* Instant Preview / Netlify Live Switcher */}
           {previewPrivilegeEnabled && (
             <div className="hidden lg:flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-[11px] font-semibold">
               <button
                 type="button"
                 onClick={() => {
                   setPreviewMode('instant');
+                  setStageView('preview');
                   setIframeKey((k) => k + 1);
                 }}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
@@ -1173,14 +1281,15 @@ export function WebsiteBuilderStudio() {
                     ? 'bg-white text-slate-900 shadow-2xs font-bold'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
-                title="Live storefront preview rendered directly inside CMS without localhost"
+                title="Zero-localhost instant storefront preview"
               >
-                Instant Preview
+                Instant
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setPreviewMode('netlify');
+                  setStageView('preview');
                   setIframeKey((k) => k + 1);
                 }}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
@@ -1188,49 +1297,85 @@ export function WebsiteBuilderStudio() {
                     ? 'bg-white text-slate-900 shadow-2xs font-bold'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
-                title="Preview live deployed Netlify URL"
+                title="Live Netlify hosted site"
               >
-                Netlify Live
+                Live URL
               </button>
             </div>
           )}
         </div>
 
-        {/* Right Action buttons */}
-        <div className="flex items-center gap-2">
+        {/* Right: Domain / Storefront AI / Status / Publish CTA */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setShowDnsModal(true)}
+            className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-mono transition-colors cursor-pointer"
+            title="Manage Domain & DNS Records"
+          >
+            <Globe className="w-3.5 h-3.5 text-slate-600" />
+            <span className="max-w-[150px] truncate">{website.customDomain || website.subdomain}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleStorefrontAi}
+            className={`hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              isStorefrontAiActive
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+            }`}
+            title="Show or hide Storefront AI assistant on your live store"
+          >
+            <Sparkles className={`w-3 h-3 ${isStorefrontAiActive ? 'text-emerald-600' : 'text-slate-400'}`} />
+            <span>AI: {isStorefrontAiActive ? 'On' : 'Off'}</span>
+          </button>
+
           <button
             onClick={() => setIframeKey((k) => k + 1)}
-            className="p-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-xs border border-slate-200 transition-colors cursor-pointer"
+            className="p-1.5 bg-white hover:bg-slate-100 text-slate-600 rounded-xl border border-slate-200 transition-colors cursor-pointer"
             title="Refresh preview"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
 
+          {/* Primary Lovable Publish CTA */}
           <button
             onClick={handleTriggerDeploy}
             disabled={isDeployTriggering}
-            className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors border border-slate-200 disabled:opacity-50 cursor-pointer"
+            className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+            title="Publish latest storefront bundle to Netlify"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isDeployTriggering ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">{isSimulatedSite ? 'Deploy to Netlify' : 'Redeploy'}</span>
+            {isDeployTriggering ? (
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  website.lastDeployStatus === 'success' && !isSimulatedSite
+                    ? 'bg-emerald-300'
+                    : 'bg-amber-300'
+                }`}
+              />
+            )}
+            <span>{isDeployTriggering ? 'Publishing...' : 'Publish'}</span>
           </button>
 
           <a
             href={previewIframeUrl}
             target="_blank"
             rel="noreferrer"
-            className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+            className="p-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl border border-slate-900 transition-colors cursor-pointer"
+            title="Open live preview in new tab"
           >
-            <span>View Live</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
-      </div>
+      </header>
 
-      {/* WORKSPACE MAIN BODY: LEFT DRAWER + CANVAS + RIGHT DRAWER */}
+      {/* WORKSPACE MAIN BODY: LOVABLE WORKBENCH (LEFT CHAT/DESIGN RAIL + MAIN PREVIEW/CODE STAGE + COLLAPSIBLE PAGES DRAWER) */}
       <div className="flex-1 flex overflow-hidden">
-        {/* LEFT PANEL: PAGE TREE & GIT DETAILS */}
-        <div className="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0">
+        {/* COLLAPSIBLE PAGES TREE DRAWER (order-2 when open, between workbench and stage) */}
+        {showPagesDrawer && (
+          <div className="w-60 order-2 bg-white border-r border-slate-200 flex flex-col shrink-0">
           <div className="p-3 border-b border-slate-200 flex items-center justify-between">
             <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
               Pages ({website.pages.length})
@@ -1332,9 +1477,10 @@ export function WebsiteBuilderStudio() {
             </a>
           </div>
         </div>
+        )}
 
-        {/* CENTER PREVIEW CANVAS */}
-        <div className="flex-1 bg-slate-100/70 flex flex-col items-center justify-center p-4 overflow-hidden relative gap-2">
+        {/* MAIN STAGE: PREVIEW OR CODE VIEWPORT (order-3) */}
+        <div className="flex-1 order-3 bg-slate-100/80 flex flex-col items-center justify-center p-4 overflow-hidden relative gap-2.5">
           {deployError && !showPreviewBlockedOverlay && (
             <div className="w-full px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
@@ -1349,8 +1495,19 @@ export function WebsiteBuilderStudio() {
               </button>
             </div>
           )}
+
+          {stageView === 'code' ? (
+            <LovableCodeView
+              activePageSlug={activePageSlug}
+              pageTitle={website.pages.find((p) => p.slug === activePageSlug)?.title || 'Page'}
+              sections={sections}
+              activeProposal={activeProposal}
+              repoFullName={website.repoFullName}
+              repoUrl={website.repoUrl}
+            />
+          ) : (
           <div
-            className={`flex-1 min-h-0 bg-white rounded-2xl shadow-md overflow-hidden transition-all duration-300 border border-slate-200 flex flex-col ${
+            className={`flex-1 min-h-0 bg-white rounded-2xl shadow-lg overflow-hidden transition-all duration-300 border border-slate-200/90 flex flex-col ${
               viewportMode === 'desktop'
                 ? 'w-full'
                 : viewportMode === 'tablet'
@@ -1358,6 +1515,26 @@ export function WebsiteBuilderStudio() {
                 : 'w-[375px]'
             }`}
           >
+            {/* Lovable-style Browser Chrome Bar */}
+            <div className="h-9 px-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+              </div>
+              <div className="flex-1 max-w-md mx-auto bg-white border border-slate-200 rounded-lg px-2.5 py-0.5 text-[11px] font-mono text-slate-600 flex items-center justify-between gap-2 truncate">
+                <span className="truncate">
+                  {(website.customDomain || website.subdomain)}{activePageSlug === '/' ? '' : activePageSlug}
+                </span>
+                <span className={`text-[9px] font-sans font-bold uppercase px-1.5 py-0.2 rounded ${isInstantPreviewActive ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                  {isInstantPreviewActive ? 'Instant' : 'Live'}
+                </span>
+              </div>
+              <div className="text-[10px] text-slate-400 font-medium hidden sm:block">
+                {selectedSection ? `Editing: ${selectedSection.name}` : 'Click any section'}
+              </div>
+            </div>
+
             {showPreviewBlockedOverlay ? (
               <div className="flex-1 flex items-center justify-center p-8 bg-slate-50/60">
                 <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 text-center shadow-xs space-y-4">
@@ -1402,7 +1579,7 @@ export function WebsiteBuilderStudio() {
                       className="w-full sm:w-auto px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isDeployTriggering ? 'animate-spin' : ''}`} />
-                      <span>{isDeployTriggering ? 'Deploying...' : 'Deploy to Netlify Now'}</span>
+                      <span>{isDeployTriggering ? 'Deploying...' : 'Publish to Netlify Now'}</span>
                     </button>
                     <button
                       onClick={() => setForcePreviewIframe(true)}
@@ -1424,41 +1601,42 @@ export function WebsiteBuilderStudio() {
               />
             )}
           </div>
+          )}
         </div>
 
-        {/* RIGHT PANEL: VISUAL SECTIONS + GEMINI AI + AUDIT LOG */}
-        <div className="w-[420px] bg-white border-l border-slate-200 flex flex-col shrink-0">
-          {/* Right Header Tabs */}
+        {/* LEFT LOVABLE WORKBENCH RAIL: AI CHAT + VISUAL DESIGN + HISTORY (order-1) */}
+        <div className="w-[410px] order-1 bg-white border-r border-slate-200 flex flex-col shrink-0">
+          {/* Workbench Segmented Tabs */}
           <div className="h-12 px-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center bg-slate-200/60 p-0.5 rounded-xl w-full gap-0.5">
+              <button
+                onClick={() => setActiveRightTab('ai')}
+                className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeRightTab === 'ai'
+                    ? 'bg-white text-slate-900 font-bold shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Wand2 className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Chat</span>
+              </button>
               <button
                 onClick={() => setActiveRightTab('sections')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   activeRightTab === 'sections'
-                    ? 'bg-white text-slate-900 font-bold border border-slate-300 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 font-bold shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5 text-slate-700" />
-                <span>Sections ({sections.length})</span>
-              </button>
-              <button
-                onClick={() => setActiveRightTab('ai')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  activeRightTab === 'ai'
-                    ? 'bg-white text-slate-900 font-bold border border-slate-300 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>Gemini AI</span>
+                <span>Design ({sections.length})</span>
               </button>
               <button
                 onClick={() => setActiveRightTab('history')}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
+                className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   activeRightTab === 'history'
-                    ? 'bg-white text-slate-900 font-bold border border-slate-300 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 font-bold shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <History className="w-3.5 h-3.5 text-slate-700" />
@@ -1816,161 +1994,212 @@ export function WebsiteBuilderStudio() {
             </div>
           )}
 
-          {/* TAB 2: GEMINI AI ASSISTANT */}
+          {/* TAB 2: LOVABLE-STYLE CONVERSATIONAL AI ASSISTANT */}
           {activeRightTab === 'ai' && (
-            <div className="flex-1 p-4 overflow-y-auto space-y-4 text-xs bg-slate-50/30">
-              {/* Context & Quota Card */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-2xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-slate-500">Targeting Component</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-mono border border-slate-200">
-                    {activePageSlug === '/' ? 'HomePage.tsx' : `${activePageSlug.replace('/', '')}Page.tsx`}
+            <div className="flex-1 flex flex-col overflow-hidden text-xs bg-slate-50/40">
+              {/* Target Context & Quota Strip */}
+              <div className="px-3.5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-[10px] border border-slate-200 shrink-0">
+                    {activePageSlug}
                   </span>
+                  {selectedSection ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold truncate">
+                      <span>Target: {selectedSection.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSectionId(null)}
+                        className="hover:text-indigo-950 cursor-pointer"
+                        title="Target entire page instead"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-slate-400 truncate">Whole page context</span>
+                  )}
                 </div>
-                <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
-                  <span className="text-slate-500">Monthly AI Edits Used:</span>
-                  <span className="text-slate-900 font-bold">{website.aiEditsUsed} edits</span>
-                </div>
-                {website.themeSource === 'miordr' && (
-                  <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-[10px] text-slate-700 flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />
-                    <span>Niche vocabulary & patterns active for {website.themeSlug}</span>
+                <span className="text-[10px] font-semibold text-slate-500 shrink-0">
+                  {website.aiEditsUsed} edits
+                </span>
+              </div>
+
+              {/* Conversational Stream */}
+              <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+                {chatMessages.length === 0 && (
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xs">
+                    <div className="flex items-center gap-2">
+                      <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shrink-0">
+                        <Wand2 className="w-3.5 h-3.5" />
+                      </span>
+                      <div>
+                        <h4 className="font-bold text-slate-900 text-xs">Build with Lovable AI</h4>
+                        <p className="text-[11px] text-slate-500">
+                          Describe a change or click any section in Preview to target it.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5 pt-1">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                        Try a prompt
+                      </span>
+                      {getQuickSeeds().map((seed, i) => (
+                        <button
+                          key={i}
+                          onClick={() => handleGenerateAiProposal(seed)}
+                          className="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/60 text-slate-700 hover:text-indigo-900 text-[11px] border border-slate-200 hover:border-indigo-200 transition-colors flex items-center justify-between gap-2 group cursor-pointer"
+                        >
+                          <span className="truncate">{seed}</span>
+                          <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-indigo-600 shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {chatMessages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
+                  >
+                    {msg.role === 'user' ? (
+                      <div className="max-w-[88%] rounded-2xl rounded-tr-sm bg-slate-900 text-white px-3.5 py-2.5 text-xs shadow-xs space-y-1">
+                        {msg.targetSectionName && (
+                          <span className="inline-block px-1.5 py-0.2 rounded bg-white/15 text-[9px] font-semibold">
+                            @{msg.targetSectionName}
+                          </span>
+                        )}
+                        <p className="leading-relaxed">{msg.content}</p>
+                      </div>
+                    ) : (
+                      <div className="w-full rounded-2xl rounded-tl-sm bg-white border border-slate-200 p-3.5 space-y-2.5 shadow-2xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>OmniStore AI</span>
+                          </span>
+                          {msg.proposal && (
+                            <span className="text-[10px] font-mono text-slate-400">
+                              {msg.proposal.targetFile}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-slate-700 leading-relaxed">{msg.content}</p>
+
+                        {msg.proposal && (
+                          <>
+                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+                              {msg.proposal.diffSummary.map((item, idx) => (
+                                <div key={idx} className="flex items-start gap-1.5 text-[11px] text-slate-700">
+                                  <Check className="w-3 h-3 text-emerald-600 mt-0.5 shrink-0" />
+                                  <span>{item}</span>
+                                </div>
+                              ))}
+                            </div>
+
+                            <div className="flex items-center gap-1.5 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveProposal(msg.proposal || null);
+                                  setStageView('code');
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] flex items-center gap-1 cursor-pointer"
+                              >
+                                <Code2 className="w-3 h-3" />
+                                <span>Code</span>
+                              </button>
+
+                              {!msg.applied && activeProposal?.proposalId === msg.proposal.proposalId ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={handleDiscardAiProposal}
+                                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] cursor-pointer"
+                                  >
+                                    Restore
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApplyProposal(msg.proposal)}
+                                    disabled={isApplyingProposal}
+                                    className="flex-1 py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+                                  >
+                                    {isApplyingProposal ? (
+                                      <RefreshCw className="w-3 h-3 animate-spin" />
+                                    ) : (
+                                      <Check className="w-3 h-3" />
+                                    )}
+                                    <span>{isApplyingProposal ? 'Saving...' : 'Apply & Publish'}</span>
+                                  </button>
+                                </>
+                              ) : msg.applied ? (
+                                <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                  <CheckCircle2 className="w-3 h-3" /> Committed
+                                </span>
+                              ) : null}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                {isGeneratingProposal && (
+                  <div className="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-2.5 text-slate-600 shadow-2xs">
+                    <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
+                    <span className="text-xs font-medium">Updating preview and generating code...</span>
+                  </div>
+                )}
+
+                {proposalSuccessMsg && (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="font-medium">{proposalSuccessMsg}</span>
                   </div>
                 )}
               </div>
 
-              {/* Prompt Input Box */}
-              <div className="space-y-2">
-                <label className="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
-                  <Bot className="w-3.5 h-3.5 text-slate-700" /> What would you like to change?
-                </label>
+              {/* Pinned Bottom Prompt Composer */}
+              <div className="p-3 bg-white border-t border-slate-200 shrink-0 space-y-2">
                 <div className="relative">
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
-                    placeholder="e.g. 'Make the hero background video full-width and change CTA button to gold'"
-                    className="w-full p-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-2xs resize-none"
+                    placeholder={
+                      selectedSection
+                        ? `Ask AI to edit "${selectedSection.name}"...`
+                        : 'Ask AI to edit layout, copy, or add a section...'
+                    }
+                    className="w-full p-2.5 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || !e.shiftKey)) {
+                        e.preventDefault();
                         handleGenerateAiProposal();
                       }
                     }}
                   />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-slate-400">Press Ctrl+Enter to submit</span>
                   <button
+                    type="button"
                     onClick={() => handleGenerateAiProposal()}
                     disabled={isGeneratingProposal || !aiPrompt.trim()}
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                    className="absolute right-2 bottom-2 p-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 cursor-pointer transition-colors shadow-xs"
+                    title="Send prompt (Enter)"
                   >
-                    {isGeneratingProposal ? (
-                      <>
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                        <span>Generating Diff...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Generate Diff</span>
-                      </>
-                    )}
+                    <Send className="w-3.5 h-3.5" />
                   </button>
                 </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400 px-0.5">
+                  <span>Enter to apply live &middot; Shift+Enter for new line</span>
+                  {selectedSection && (
+                    <span className="text-indigo-600 font-semibold truncate max-w-[140px]">
+                      @{selectedSection.name}
+                    </span>
+                  )}
+                </div>
               </div>
-
-              {/* Quick Prompt Seeds */}
-              {!activeProposal && (
-                <div className="space-y-2 pt-2">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    Quick Suggestions
-                  </span>
-                  <div className="space-y-1.5">
-                    {getQuickSeeds().map((seed, i) => (
-                      <button
-                        key={i}
-                        onClick={() => {
-                          setAiPrompt(seed);
-                          handleGenerateAiProposal(seed);
-                        }}
-                        className="w-full text-left p-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-[11px] border border-slate-200 transition-colors flex items-center justify-between group shadow-2xs cursor-pointer"
-                      >
-                        <span className="truncate">{seed}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-800 transition-colors shrink-0" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Success Banner */}
-              {proposalSuccessMsg && (
-                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="font-medium">{proposalSuccessMsg}</span>
-                </div>
-              )}
-
-              {/* Active AI Proposal Inspection Card */}
-              {activeProposal && (
-                <div className="bg-white border-2 border-slate-900 rounded-2xl p-4 space-y-3.5 shadow-md">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-amber-500" /> {activeProposal.aiModel}
-                    </span>
-                    <span className="text-[11px] text-emerald-700 font-bold">
-                      {Math.round(activeProposal.confidence * 100)}% Confidence
-                    </span>
-                  </div>
-
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-xs">{activeProposal.description}</h4>
-                    <span className="text-[10px] font-mono text-slate-500 mt-0.5 block">
-                      Target: {activeProposal.targetFile}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
-                      Proposed Changes:
-                    </span>
-                    {activeProposal.diffSummary.map((item, idx) => (
-                      <div key={idx} className="flex items-start gap-1.5 text-[11px] text-slate-700">
-                        <Check className="w-3 h-3 text-emerald-600 mt-0.5 shrink-0" />
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-2">
-                    <button
-                      onClick={() => setActiveProposal(null)}
-                      className="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors cursor-pointer"
-                    >
-                      Discard
-                    </button>
-                    <button
-                      onClick={handleApplyProposal}
-                      disabled={isApplyingProposal}
-                      className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition-all shadow-xs flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
-                    >
-                      {isApplyingProposal ? (
-                        <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          <span>Committing...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Approve & Deploy</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
