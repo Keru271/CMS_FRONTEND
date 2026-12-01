@@ -224,6 +224,8 @@ export interface StoreWebsiteResponse {
   };
   isPlanGated: boolean;
   plan: string;
+  isSimulated?: boolean;
+  deployError?: string;
 }
 
 export const websiteService = {
@@ -263,7 +265,17 @@ export const websiteService = {
   /**
    * Trigger a fresh build & deployment on Netlify
    */
-  async triggerDeploy(): Promise<{ success: boolean; lastDeployStatus: string; lastDeployId: string; isSimulated: boolean }> {
+  async triggerDeploy(): Promise<{
+    success: boolean;
+    lastDeployStatus: string;
+    lastDeployId: string;
+    lastDeployAt?: string;
+    netlifyDeployUrl?: string;
+    repoFullName?: string;
+    repoUrl?: string;
+    isSimulated: boolean;
+    error?: string;
+  }> {
     const response = await apiClient.post('/website/deploy');
     return response.data;
   },

@@ -81,9 +81,10 @@ export function WebsiteBuilderStudio() {
 
   // Builder Studio view state
   const [viewportMode, setViewportMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  const [previewTarget, setPreviewTarget] = useState<'local' | 'live'>('local');
   const [activePageSlug, setActivePageSlug] = useState('/');
   const [isDeployTriggering, setIsDeployTriggering] = useState(false);
+  const [deployError, setDeployError] = useState<string | null>(null);
+  const [forcePreviewIframe, setForcePreviewIframe] = useState(false);
   const [showAddPageModal, setShowAddPageModal] = useState(false);
   const [newPageTitle, setNewPageTitle] = useState('');
   const [newPageSlug, setNewPageSlug] = useState('');
@@ -145,6 +146,7 @@ export function WebsiteBuilderStudio() {
         setWebsite(res.website);
         setStoreInfo(res.store);
         setIsPlanGated(res.isPlanGated);
+        setDeployError(res.deployError || null);
         if (res.website?.editHistory) {
           setHistoryList(res.website.editHistory);
         }
@@ -221,22 +223,48 @@ export function WebsiteBuilderStudio() {
     }
   };
 
+  // Poll real Netlify deploy status while a build is active
+  useEffect(() => {
+    if (!website || website.lastDeployStatus !== 'building' || website.netlifyId?.startsWith('net_')) {
+      return;
+    }
+    const timer = setInterval(async () => {
+      try {
+        const res = await websiteService.getStoreWebsite();
+        if (res?.website) {
+          setWebsite(res.website);
+          setDeployError(res.deployError || null);
+          if (res.website.lastDeployStatus !== 'building') {
+            setIsDeployTriggering(false);
+            setIframeKey((k) => k + 1);
+          }
+        }
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [website?.id, website?.lastDeployStatus, website?.netlifyId]);
+
   // Handle template selection and site provisioning
   const handleProvisionWebsite = async (theme: WebsiteTheme) => {
     try {
       setSelectedTheme(theme);
       setIsDeploying(true);
+      setDeployError(null);
 
       setDeployStepMessage(`Forking ${theme.source === 'miordr' ? 'Miordr template' : 'theme'} from ${theme.repoFullName}...`);
-      await new Promise((r) => setTimeout(r, 900));
+      await new Promise((r) => setTimeout(r, 700));
 
       setDeployStepMessage('Configuring Netlify deployment and injecting environment variables...');
-      await new Promise((r) => setTimeout(r, 900));
-
-      setDeployStepMessage('Setting up store routes and DNS aliases...');
       const createdWebsite = await websiteService.createStoreWebsite(theme.slug);
 
-      setDeployStepMessage('Storefront successfully provisioned on Netlify!');
+      if (createdWebsite.deployError) {
+        setDeployError(createdWebsite.deployError);
+        setDeployStepMessage('Website record created, but Netlify deployment needs attention.');
+      } else {
+        setDeployStepMessage('Storefront provisioned and Netlify build started!');
+      }
       await new Promise((r) => setTimeout(r, 700));
 
       setWebsite(createdWebsite.website);
@@ -252,21 +280,28 @@ export function WebsiteBuilderStudio() {
   const handleTriggerDeploy = async () => {
     try {
       setIsDeployTriggering(true);
+      setDeployError(null);
       const res = await websiteService.triggerDeploy();
-      if (res.success && website) {
+      if (website) {
         setWebsite({
           ...website,
-          lastDeployStatus: 'building',
-          lastDeployAt: new Date().toISOString(),
+          lastDeployStatus: res.lastDeployStatus || (res.success ? 'building' : 'failed'),
+          lastDeployId: res.lastDeployId || website.lastDeployId,
+          lastDeployAt: res.lastDeployAt || new Date().toISOString(),
+          netlifyDeployUrl: res.netlifyDeployUrl || website.netlifyDeployUrl,
+          repoFullName: res.repoFullName || website.repoFullName,
+          repoUrl: res.repoUrl || website.repoUrl,
         });
-        setTimeout(() => {
-          setWebsite((prev) => (prev ? { ...prev, lastDeployStatus: 'success' } : null));
-          setIsDeployTriggering(false);
-          setIframeKey((k) => k + 1);
-        }, 3000);
       }
+      if (!res.success || res.isSimulated) {
+        setDeployError(res.error || 'Netlify deployment could not be started.');
+        setIsDeployTriggering(false);
+        return;
+      }
+      setIframeKey((k) => k + 1);
+      setIsDeployTriggering(false);
     } catch (err: any) {
-      alert(err.message || 'Deploy trigger failed');
+      setDeployError(err.response?.data?.message || err.message || 'Deploy trigger failed');
       setIsDeployTriggering(false);
     }
   };
@@ -841,11 +876,13 @@ export function WebsiteBuilderStudio() {
   }
 
   // 3. Website Builder Studio View (Active Website provisioned)
-  const localBaseUrl = 'http://localhost:3002';
-  const liveBaseUrl = website.netlifyDeployUrl || `https://${website.subdomain}`;
-  const previewIframeUrl = previewTarget === 'local'
-    ? `${localBaseUrl}${activePageSlug === '/' ? '' : activePageSlug}`
-    : `${liveBaseUrl}${activePageSlug === '/' ? '' : activePageSlug}`;
+  const liveBaseUrl =
+    website.customDomain && website.domainStatus === 'active'
+      ? `https://${website.customDomain}`
+      : website.netlifyDeployUrl || `https://${website.subdomain}`;
+  const previewIframeUrl = `${liveBaseUrl.replace(/\/+$/, '')}${activePageSlug === '/' ? '' : activePageSlug}`;
+  const isSimulatedSite = Boolean(website.netlifyId?.startsWith('net_') || website.repoFullName?.startsWith('omnistore-org/'));
+  const showPreviewBlockedOverlay = !forcePreviewIframe && (isSimulatedSite || website.lastDeployStatus === 'failed');
 
   const getQuickSeeds = () => {
     if (website.themeSlug === 'miordr-bridal-collection') {
@@ -903,13 +940,19 @@ export function WebsiteBuilderStudio() {
           <div className="flex items-center gap-2">
             <span
               className={`w-2.5 h-2.5 rounded-full ${
-                website.lastDeployStatus === 'success'
+                website.lastDeployStatus === 'success' && !isSimulatedSite
                   ? 'bg-emerald-500 shadow-xs'
+                  : website.lastDeployStatus === 'failed' || isSimulatedSite
+                  ? 'bg-rose-500'
                   : 'bg-amber-500 animate-ping'
               }`}
             />
             <span className="text-xs font-semibold text-slate-700">
-              {website.lastDeployStatus === 'success' ? 'Live on Netlify' : 'Deploying...'}
+              {website.lastDeployStatus === 'success' && !isSimulatedSite
+                ? 'Live on Netlify'
+                : website.lastDeployStatus === 'failed' || isSimulatedSite
+                ? 'Deploy Required'
+                : 'Deploying...'}
             </span>
           </div>
 
@@ -979,7 +1022,7 @@ export function WebsiteBuilderStudio() {
           </button>
         </div>
 
-        {/* Center: Viewport Toggles + Preview Target */}
+        {/* Center: Viewport Toggles */}
         <div className="flex items-center gap-2">
           {/* Viewport Toggles */}
           <div className="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5">
@@ -1011,34 +1054,6 @@ export function WebsiteBuilderStudio() {
               <Smartphone className="w-4 h-4" />
             </button>
           </div>
-
-          {/* Preview Source Toggle: Local :3002 vs Live Netlify */}
-          <div className="hidden md:flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-[11px] font-semibold">
-            <button
-              type="button"
-              onClick={() => setPreviewTarget('local')}
-              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                previewTarget === 'local'
-                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-              title="Preview local template (http://localhost:3002)"
-            >
-              Local (:3002)
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreviewTarget('live')}
-              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                previewTarget === 'live'
-                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-              title="Preview live Netlify site"
-            >
-              Live Netlify
-            </button>
-          </div>
         </div>
 
         {/* Right Action buttons */}
@@ -1057,16 +1072,16 @@ export function WebsiteBuilderStudio() {
             className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors border border-slate-200 disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isDeployTriggering ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">Redeploy</span>
+            <span className="hidden sm:inline">{isSimulatedSite ? 'Deploy to Netlify' : 'Redeploy'}</span>
           </button>
 
           <a
-            href={previewTarget === 'local' ? `http://localhost:3002${activePageSlug === '/' ? '' : activePageSlug}` : (website.netlifyDeployUrl || `https://${website.subdomain}`)}
+            href={previewIframeUrl}
             target="_blank"
             rel="noreferrer"
             className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
           >
-            <span>{previewTarget === 'local' ? 'Open Storefront' : 'View Live'}</span>
+            <span>View Live</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -1179,9 +1194,23 @@ export function WebsiteBuilderStudio() {
         </div>
 
         {/* CENTER PREVIEW CANVAS */}
-        <div className="flex-1 bg-slate-100/70 flex items-center justify-center p-4 overflow-hidden relative">
+        <div className="flex-1 bg-slate-100/70 flex flex-col items-center justify-center p-4 overflow-hidden relative gap-2">
+          {deployError && !showPreviewBlockedOverlay && (
+            <div className="w-full px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+                <span className="truncate">{deployError}</span>
+              </div>
+              <button
+                onClick={() => setDeployError(null)}
+                className="text-amber-600 hover:text-amber-900 shrink-0 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
           <div
-            className={`h-full bg-white rounded-2xl shadow-md overflow-hidden transition-all duration-300 border border-slate-200 ${
+            className={`flex-1 min-h-0 bg-white rounded-2xl shadow-md overflow-hidden transition-all duration-300 border border-slate-200 flex flex-col ${
               viewportMode === 'desktop'
                 ? 'w-full'
                 : viewportMode === 'tablet'
@@ -1189,13 +1218,58 @@ export function WebsiteBuilderStudio() {
                 : 'w-[375px]'
             }`}
           >
-            <iframe
-              key={iframeKey}
-              ref={iframeRef}
-              src={previewIframeUrl}
-              title="Storefront Live Preview"
-              className="w-full h-full border-0 bg-white"
-            />
+            {showPreviewBlockedOverlay ? (
+              <div className="flex-1 flex items-center justify-center p-8 bg-slate-50/60">
+                <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 text-center shadow-xs space-y-4">
+                  <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
+                    <AlertCircle className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-base font-bold text-slate-900">
+                      {isSimulatedSite ? 'Live Netlify Site Not Provisioned Yet' : 'Netlify Deployment Failed'}
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {deployError ||
+                        'Your storefront has not been deployed to a live Netlify URL yet, so the live preview cannot load.'}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left space-y-1 text-[11px] text-slate-600">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-700">Target URL:</span>
+                      <span className="font-mono truncate text-slate-500">{previewIframeUrl}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-700">GitHub Repo:</span>
+                      <span className="font-mono truncate text-slate-500">{website.repoFullName}</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1">
+                    <button
+                      onClick={handleTriggerDeploy}
+                      disabled={isDeployTriggering}
+                      className="w-full sm:w-auto px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isDeployTriggering ? 'animate-spin' : ''}`} />
+                      <span>{isDeployTriggering ? 'Deploying...' : 'Deploy to Netlify Now'}</span>
+                    </button>
+                    <button
+                      onClick={() => setForcePreviewIframe(true)}
+                      className="w-full sm:w-auto px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Load URL Anyway
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <iframe
+                key={iframeKey}
+                ref={iframeRef}
+                src={previewIframeUrl}
+                title="Storefront Live Preview"
+                className="w-full h-full border-0 bg-white flex-1"
+              />
+            )}
           </div>
         </div>
 
