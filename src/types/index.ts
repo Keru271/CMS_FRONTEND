@@ -2091,6 +2091,24 @@ export interface FormFieldValidation {
   min?: number;
   max?: number;
   pattern?: string;
+  patternMessage?: string;
+}
+
+export type FormRuleType =
+  | 'one_per_person'
+  | 'unique_field'
+  | 'field_regex'
+  | 'field_blocklist'
+  | 'max_submissions';
+
+export interface FormSubmissionRule {
+  id: string;
+  name: string;
+  type: FormRuleType;
+  enabled: boolean;
+  fieldName?: string;
+  value?: string;
+  errorMessage?: string;
 }
 
 export interface FormConditionalRule {
@@ -2136,6 +2154,8 @@ export interface FormSettings {
   theme?: FormThemeConfig;
   closedMessage?: string;
   captchaEnabled?: boolean;
+  oneSubmissionPerPerson?: boolean;
+  customRules?: FormSubmissionRule[];
 }
 
 export interface CMSForm {

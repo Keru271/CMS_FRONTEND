@@ -188,7 +188,71 @@ export const PublicFormRenderer: React.FC<Props> = ({
           newErrors[key] = `Cannot exceed ${field.validation.max}.`;
         }
       }
+
+      // Regex validation (configured pattern or default for name/phone/email)
+      if (val !== undefined && val !== null && String(val).trim() !== '') {
+        let patternToCheck = field.validation?.pattern;
+        let patternMessage = field.validation?.patternMessage;
+
+        if (patternToCheck === undefined) {
+          if (field.type === 'email') {
+            patternToCheck = '^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$';
+            patternMessage = patternMessage || 'Please enter a valid email address.';
+          } else if (field.type === 'phone') {
+            patternToCheck = '^\\+?[0-9\\s\\-().]{7,20}$';
+            patternMessage = patternMessage || 'Please enter a valid phone number (7-20 digits).';
+          } else if (
+            field.type === 'text' &&
+            (/name/i.test(field.label || '') || /name/i.test(field.name || ''))
+          ) {
+            patternToCheck = "^[A-Za-z][A-Za-z\\s.'-]{1,79}$";
+            patternMessage =
+              patternMessage || 'Please enter a valid name (letters and spaces only, 2-80 characters).';
+          }
+        }
+
+        if (patternToCheck && patternToCheck.trim()) {
+          try {
+            const rx = new RegExp(patternToCheck);
+            if (!rx.test(String(val).trim())) {
+              newErrors[key] =
+                patternMessage || `Invalid format for ${field.label || 'this field'}.`;
+            }
+          } catch {
+            // Ignore malformed custom regex
+          }
+        }
+      }
     });
+
+    // Enforce client-side custom field rules (field_regex / field_blocklist)
+    const customRules = (settings as any)?.customRules || [];
+    for (const rule of customRules) {
+      if (!rule?.enabled || !rule.fieldName) continue;
+      const val = formData[rule.fieldName];
+      if (val === undefined || val === null || String(val).trim() === '') continue;
+      const strVal = String(val).trim();
+
+      if (rule.type === 'field_regex' && rule.value) {
+        try {
+          if (!new RegExp(rule.value).test(strVal)) {
+            newErrors[rule.fieldName] =
+              rule.errorMessage || `Does not satisfy rule: ${rule.name}`;
+          }
+        } catch {
+          // Ignore invalid regex
+        }
+      } else if (rule.type === 'field_blocklist' && rule.value) {
+        const blocked = String(rule.value)
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean);
+        if (blocked.some((term) => strVal.toLowerCase().includes(term))) {
+          newErrors[rule.fieldName] =
+            rule.errorMessage || `Blocked value in ${rule.fieldName} (${rule.name}).`;
+        }
+      }
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;

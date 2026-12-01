@@ -41,6 +41,7 @@ import {
   Loader2,
   ChevronRight,
   Layers,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   CMSForm,
@@ -49,6 +50,8 @@ import {
   FormSettings as IFormSettings,
   FormCategory,
   FormStatus,
+  FormSubmissionRule,
+  FormRuleType,
 } from '@/src/types';
 import { cmsService } from '@/src/services/cmsService';
 import { PublicFormRenderer } from './PublicFormRenderer';
@@ -58,6 +61,47 @@ import { FormSubmissionsStudio } from './FormSubmissionsStudio';
 interface Props {
   formId?: string;
   onBack?: () => void;
+}
+
+const DEFAULT_REGEX_PRESETS: Record<'name' | 'phone' | 'email', { pattern: string; message: string }> = {
+  name: {
+    pattern: "^[A-Za-z][A-Za-z\\s.'-]{1,79}$",
+    message: 'Please enter a valid name (letters and spaces only, 2-80 characters).',
+  },
+  phone: {
+    pattern: '^\\+?[0-9\\s\\-().]{7,20}$',
+    message: 'Please enter a valid phone number (7-20 digits).',
+  },
+  email: {
+    pattern: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$',
+    message: 'Please enter a valid email address.',
+  },
+};
+
+function getDefaultRegexForField(field: Pick<FormField, 'type' | 'label' | 'name'>) {
+  if (field.type === 'email') return DEFAULT_REGEX_PRESETS.email;
+  if (field.type === 'phone') return DEFAULT_REGEX_PRESETS.phone;
+  if (
+    field.type === 'text' &&
+    (/name/i.test(field.label || '') || /name/i.test(field.name || ''))
+  ) {
+    return DEFAULT_REGEX_PRESETS.name;
+  }
+  return null;
+}
+
+function withDefaultFieldValidation(field: FormField): FormField {
+  if (field.validation?.pattern !== undefined) return field;
+  const preset = getDefaultRegexForField(field);
+  if (!preset) return field;
+  return {
+    ...field,
+    validation: {
+      ...(field.validation || {}),
+      pattern: preset.pattern,
+      patternMessage: field.validation?.patternMessage || preset.message,
+    },
+  };
 }
 
 const FIELD_PALETTE: {
@@ -93,6 +137,10 @@ const FIELD_PALETTE: {
       placeholder: 'user@example.com',
       required: true,
       width: 'half',
+      validation: {
+        pattern: DEFAULT_REGEX_PRESETS.email.pattern,
+        patternMessage: DEFAULT_REGEX_PRESETS.email.message,
+      },
     },
   },
   {
@@ -106,6 +154,10 @@ const FIELD_PALETTE: {
       placeholder: '+1 (555) 000-0000',
       required: false,
       width: 'half',
+      validation: {
+        pattern: DEFAULT_REGEX_PRESETS.phone.pattern,
+        patternMessage: DEFAULT_REGEX_PRESETS.phone.message,
+      },
     },
   },
   {
@@ -287,6 +339,19 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
   const [inspectorTab, setInspectorTab] = useState<'field' | 'form'>('field');
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [saveSuccessMessage, setSaveSuccessMessage] = useState(false);
+  const [newRule, setNewRule] = useState<{
+    name: string;
+    type: FormRuleType;
+    fieldName: string;
+    value: string;
+    errorMessage: string;
+  }>({
+    name: '',
+    type: 'one_per_person',
+    fieldName: '',
+    value: '',
+    errorMessage: '',
+  });
 
   // Form State
   const [title, setTitle] = useState('Untitled Form');
@@ -323,8 +388,9 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
             setDescription(loaded.description || '');
             setCategory(loaded.category || 'GENERAL');
             setStatus(loaded.status || 'PUBLISHED');
-            const parsedFields =
-              loaded.fields || (loaded.fieldsJson ? JSON.parse(loaded.fieldsJson) : []);
+            const parsedFields = (
+              loaded.fields || (loaded.fieldsJson ? JSON.parse(loaded.fieldsJson) : [])
+            ).map(withDefaultFieldValidation);
             setFields(parsedFields);
             if (parsedFields.length > 0) setSelectedFieldId(parsedFields[0].id);
             const parsedSettings =
@@ -346,6 +412,10 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
               placeholder: 'e.g. John Doe',
               required: true,
               width: 'half',
+              validation: {
+                pattern: DEFAULT_REGEX_PRESETS.name.pattern,
+                patternMessage: DEFAULT_REGEX_PRESETS.name.message,
+              },
             },
             {
               id: 'field_email_' + (Date.now() + 1),
@@ -355,6 +425,10 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
               placeholder: 'john@example.com',
               required: true,
               width: 'half',
+              validation: {
+                pattern: DEFAULT_REGEX_PRESETS.email.pattern,
+                patternMessage: DEFAULT_REGEX_PRESETS.email.message,
+              },
             },
             {
               id: 'field_msg_' + (Date.now() + 2),
@@ -388,7 +462,7 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
     const newId = `field_${type}_${Date.now()}`;
     const newName = `${type}_${Math.random().toString(36).substring(2, 7)}`;
 
-    const newField: FormField = {
+    const newField: FormField = withDefaultFieldValidation({
       id: newId,
       type,
       name: newName,
@@ -397,10 +471,13 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
       description: pal?.defaultConfig.description || '',
       required: pal?.defaultConfig.required ?? false,
       width: pal?.defaultConfig.width || 'full',
+      validation: pal?.defaultConfig.validation
+        ? { ...pal.defaultConfig.validation }
+        : undefined,
       options: pal?.defaultConfig.options
         ? JSON.parse(JSON.stringify(pal.defaultConfig.options))
         : undefined,
-    };
+    });
 
     setFields((prev) => [...prev, newField]);
     setSelectedFieldId(newId);
@@ -1128,6 +1205,115 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
                       </div>
                     )}
 
+                    {/* Regex & Validation Rules Editor */}
+                    {(selectedField.type === 'text' ||
+                      selectedField.type === 'email' ||
+                      selectedField.type === 'phone' ||
+                      selectedField.type === 'textarea' ||
+                      selectedField.type === 'number') && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                            <Code2 className="w-3.5 h-3.5 text-blue-600" />
+                            Regex Validation Rule
+                          </span>
+                          <div className="flex items-center gap-1">
+                            {(['name', 'phone', 'email'] as const).map((presetKey) => (
+                              <button
+                                key={presetKey}
+                                type="button"
+                                onClick={() =>
+                                  updateSelectedField({
+                                    validation: {
+                                      ...(selectedField.validation || {}),
+                                      pattern: DEFAULT_REGEX_PRESETS[presetKey].pattern,
+                                      patternMessage: DEFAULT_REGEX_PRESETS[presetKey].message,
+                                    },
+                                  })
+                                }
+                                className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 hover:text-blue-600 text-[10px] font-semibold capitalize transition cursor-pointer"
+                              >
+                                {presetKey}
+                              </button>
+                            ))}
+                            {selectedField.validation?.pattern && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateSelectedField({
+                                    validation: {
+                                      ...(selectedField.validation || {}),
+                                      pattern: '',
+                                      patternMessage: '',
+                                    },
+                                  })
+                                }
+                                className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 hover:bg-rose-100 text-[10px] font-semibold transition cursor-pointer"
+                              >
+                                Clear
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                            Regex Pattern
+                          </label>
+                          <input
+                            type="text"
+                            value={selectedField.validation?.pattern || ''}
+                            onChange={(e) =>
+                              updateSelectedField({
+                                validation: {
+                                  ...(selectedField.validation || {}),
+                                  pattern: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="e.g. ^[A-Za-z\s]{2,50}$"
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                          {selectedField.validation?.pattern && (() => {
+                            try {
+                              new RegExp(selectedField.validation.pattern);
+                              return (
+                                <p className="text-[10px] text-emerald-600 mt-1">
+                                  Valid regular expression
+                                </p>
+                              );
+                            } catch {
+                              return (
+                                <p className="text-[10px] text-rose-600 mt-1">
+                                  Invalid regular expression syntax
+                                </p>
+                              );
+                            }
+                          })()}
+                        </div>
+
+                        <div>
+                          <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                            Custom Regex Error Message
+                          </label>
+                          <input
+                            type="text"
+                            value={selectedField.validation?.patternMessage || ''}
+                            onChange={(e) =>
+                              updateSelectedField({
+                                validation: {
+                                  ...(selectedField.validation || {}),
+                                  patternMessage: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="Message shown when input does not match regex..."
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] text-slate-900 dark:text-white focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+
                     {/* Choice Options Editor (for select, radio, checkbox) */}
                     {(selectedField.type === 'select' ||
                       selectedField.type === 'radio' ||
@@ -1337,6 +1523,200 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
                     <option value="flat">Flat Light</option>
                     <option value="glass">Glassmorphism</option>
                   </select>
+                </div>
+
+                {/* Form Submission & Access Rules */}
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                  <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
+                    <ShieldCheck className="w-4 h-4 text-blue-600" />
+                    <span>Form Submission Rules</span>
+                  </div>
+
+                  {/* Built-in: Only 1 submission per person */}
+                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings.oneSubmissionPerPerson)}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          oneSubmissionPerPerson: e.target.checked,
+                        }))
+                      }
+                      className="w-4 h-4 mt-0.5 rounded text-blue-600 focus:ring-blue-500"
+                    />
+                    <div>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200 block">
+                        Only 1 submission per person
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        Prevents duplicate submissions from the same email, phone, or IP address.
+                      </span>
+                    </div>
+                  </label>
+
+                  {/* Existing Custom Rules */}
+                  {(settings.customRules || []).length > 0 && (
+                    <div className="space-y-2">
+                      {(settings.customRules || []).map((rule) => (
+                        <div
+                          key={rule.id}
+                          className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                              <input
+                                type="checkbox"
+                                checked={rule.enabled}
+                                onChange={(e) =>
+                                  setSettings((prev) => ({
+                                    ...prev,
+                                    customRules: (prev.customRules || []).map((r) =>
+                                      r.id === rule.id ? { ...r, enabled: e.target.checked } : r
+                                    ),
+                                  }))
+                                }
+                                className="w-3.5 h-3.5 rounded text-blue-600"
+                              />
+                              <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                                {rule.name}
+                              </span>
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSettings((prev) => ({
+                                  ...prev,
+                                  customRules: (prev.customRules || []).filter((r) => r.id !== rule.id),
+                                }))
+                              }
+                              className="p-1 text-slate-400 hover:text-rose-600 rounded"
+                              title="Delete Rule"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <div className="text-[10px] text-slate-500 pl-5">
+                            {rule.type === 'one_per_person' && 'Limit: 1 submission per person'}
+                            {rule.type === 'unique_field' && `Unique field: ${rule.fieldName || 'any'}`}
+                            {rule.type === 'field_regex' && `Regex on ${rule.fieldName || 'field'}: ${rule.value}`}
+                            {rule.type === 'field_blocklist' && `Blocklist on ${rule.fieldName || 'field'}: ${rule.value}`}
+                            {rule.type === 'max_submissions' && `Max total submissions: ${rule.value}`}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Create New Custom Rule */}
+                  <div className="p-2.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 space-y-2">
+                    <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
+                      + Create Custom Rule
+                    </span>
+                    <input
+                      type="text"
+                      value={newRule.name}
+                      onChange={(e) => setNewRule((prev) => ({ ...prev, name: e.target.value }))}
+                      placeholder="Rule name (e.g. Only 1 entry per person)"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-[11px]"
+                    />
+                    <select
+                      value={newRule.type}
+                      onChange={(e) =>
+                        setNewRule((prev) => ({ ...prev, type: e.target.value as FormRuleType }))
+                      }
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-[11px]"
+                    >
+                      <option value="one_per_person">Only 1 submission per person</option>
+                      <option value="unique_field">Unique value per field (no duplicates)</option>
+                      <option value="field_regex">Field must match Regex pattern</option>
+                      <option value="field_blocklist">Block specific words / domains</option>
+                      <option value="max_submissions">Maximum total form submissions</option>
+                    </select>
+
+                    {(newRule.type === 'unique_field' ||
+                      newRule.type === 'field_regex' ||
+                      newRule.type === 'field_blocklist') && (
+                      <select
+                        value={newRule.fieldName}
+                        onChange={(e) =>
+                          setNewRule((prev) => ({ ...prev, fieldName: e.target.value }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-[11px]"
+                      >
+                        <option value="">Select target field...</option>
+                        {fields
+                          .filter((f) => f.type !== 'heading' && f.type !== 'divider' && f.type !== 'paragraph')
+                          .map((f) => (
+                            <option key={f.id} value={f.name}>
+                              {f.label} ({f.name})
+                            </option>
+                          ))}
+                      </select>
+                    )}
+
+                    {(newRule.type === 'field_regex' ||
+                      newRule.type === 'field_blocklist' ||
+                      newRule.type === 'max_submissions') && (
+                      <input
+                        type="text"
+                        value={newRule.value}
+                        onChange={(e) => setNewRule((prev) => ({ ...prev, value: e.target.value }))}
+                        placeholder={
+                          newRule.type === 'max_submissions'
+                            ? 'Max submissions count (e.g. 100)'
+                            : newRule.type === 'field_regex'
+                              ? 'Regex pattern (e.g. @company\\.com$)'
+                              : 'Comma-separated blocked terms (e.g. spam, test)'
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-[11px]"
+                      />
+                    )}
+
+                    <input
+                      type="text"
+                      value={newRule.errorMessage}
+                      onChange={(e) =>
+                        setNewRule((prev) => ({ ...prev, errorMessage: e.target.value }))
+                      }
+                      placeholder="Error message if violated (optional)"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-[11px]"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const ruleName =
+                          newRule.name.trim() ||
+                          (newRule.type === 'one_per_person'
+                            ? 'Only 1 submission per person'
+                            : `Custom ${newRule.type} rule`);
+                        const created: FormSubmissionRule = {
+                          id: `rule_${Date.now()}`,
+                          name: ruleName,
+                          type: newRule.type,
+                          enabled: true,
+                          fieldName: newRule.fieldName || undefined,
+                          value: newRule.value.trim() || undefined,
+                          errorMessage: newRule.errorMessage.trim() || undefined,
+                        };
+                        setSettings((prev) => ({
+                          ...prev,
+                          customRules: [...(prev.customRules || []), created],
+                        }));
+                        setNewRule({
+                          name: '',
+                          type: 'one_per_person',
+                          fieldName: '',
+                          value: '',
+                          errorMessage: '',
+                        });
+                      }}
+                      className="w-full py-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[11px] flex items-center justify-center gap-1 transition cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Rule
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
