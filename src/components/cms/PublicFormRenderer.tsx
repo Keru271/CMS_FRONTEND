@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CMSForm, FormField } from '@/src/types';
 import { cmsService } from '@/src/services/cmsService';
+import { normalizeGoogleFormUrl } from '@/src/utils/googleForm';
 
 interface Props {
   form: CMSForm;
@@ -301,6 +302,53 @@ export const PublicFormRenderer: React.FC<Props> = ({
       setSubmitting(false);
     }
   };
+
+  const googleFormEmbedUrl = normalizeGoogleFormUrl(settings.googleFormUrl);
+  if (googleFormEmbedUrl) {
+    const iframeHeight = settings.googleFormHeight && settings.googleFormHeight >= 250
+      ? settings.googleFormHeight
+      : 640;
+    return (
+      <div
+        className={`${getCardStyleClass()} ${getBorderRadiusClass()} p-4 sm:p-6 max-w-3xl mx-auto transition-all ${className}`}
+      >
+        {(form.title || form.description) && (
+          <div className="mb-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              {form.title && (
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                  {form.title}
+                </h2>
+              )}
+              {form.description && (
+                <p className="text-xs text-slate-500 mt-0.5">{form.description}</p>
+              )}
+            </div>
+            <a
+              href={googleFormEmbedUrl.replace(/[?&]embedded=true/, '')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1 shrink-0"
+            >
+              Open in Google Forms <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        )}
+        <iframe
+          src={googleFormEmbedUrl}
+          title={form.title || 'Google Form'}
+          width="100%"
+          height={iframeHeight}
+          className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white"
+          frameBorder={0}
+          marginHeight={0}
+          marginWidth={0}
+        >
+          Loading Google Form...
+        </iframe>
+      </div>
+    );
+  }
 
   if (submitted) {
     return (

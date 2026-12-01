@@ -70,6 +70,7 @@ import DragDropUpload from '@/src/components/ui/DragDropUpload';
 import { PublicFormRenderer } from './PublicFormRenderer';
 import { AiPageBuilderModal } from './AiPageBuilderModal';
 import { AiBlockGeneratorModal } from './AiBlockGeneratorModal';
+import { normalizeGoogleFormUrl } from '@/src/utils/googleForm';
 
 function InstagramIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -2785,26 +2786,57 @@ function BlockInspector({
                 </a>
               </div>
             </div>
-          ) : (
+          ) : !data.googleFormUrl ? (
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start gap-2 shadow-2xs">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
-              <div className="space-y-1">
-                <p>
-                  No form selected. Choose an existing form created in Form Builder above, or create a
-                  new one.
-                </p>
-                <a
-                  href="/forms/builder"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-indigo-600 font-bold hover:underline"
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>Create New Form</span>
-                </a>
-              </div>
+              <span>Select a CMS Form above or paste a Google Form URL below.</span>
             </div>
-          )}
+          ) : null}
+
+          <div className="pt-2 border-t border-slate-200 space-y-2">
+            <Field label="Or Integrate a Google Form (URL or &lt;iframe&gt;)">
+              <input
+                type="text"
+                className={inputCls}
+                value={data.googleFormUrl || ''}
+                onChange={(e) =>
+                  onUpdate({
+                    ...data,
+                    googleFormUrl: e.target.value,
+                  })
+                }
+                placeholder="https://docs.google.com/forms/d/e/.../viewform"
+              />
+            </Field>
+            {data.googleFormUrl && (
+              <>
+                <p
+                  className={`text-[10px] font-semibold ${
+                    normalizeGoogleFormUrl(data.googleFormUrl) ? 'text-emerald-600' : 'text-rose-600'
+                  }`}
+                >
+                  {normalizeGoogleFormUrl(data.googleFormUrl)
+                    ? 'Valid Google Form URL ready to embed'
+                    : 'Enter a valid Google Forms URL (docs.google.com/forms/... or forms.gle/...)'}
+                </p>
+                <Field label="Google Form Height (px)">
+                  <input
+                    type="number"
+                    min={300}
+                    max={2000}
+                    className={inputCls}
+                    value={data.googleFormHeight || 640}
+                    onChange={(e) =>
+                      onUpdate({
+                        ...data,
+                        googleFormHeight: Number(e.target.value) || 640,
+                      })
+                    }
+                  />
+                </Field>
+              </>
+            )}
+          </div>
 
           <Field label="Section Heading (Optional Override)">
             <input
@@ -3695,8 +3727,40 @@ function BlockPreviewInner({
       </div>
     );
 
-  // ── CUSTOM FORM (EMBED FORM BUILDER FORM) ──
+  // ── CUSTOM FORM (EMBED FORM BUILDER FORM OR GOOGLE FORM) ──
   if (type === 'custom_form') {
+    const directGoogleFormUrl = normalizeGoogleFormUrl(data.googleFormUrl);
+    if (directGoogleFormUrl) {
+      return (
+        <div className="py-4">
+          {(data.heading || data.subtitle) && (
+            <div className="mb-6 text-center space-y-1">
+              {data.heading && (
+                <h3 className="text-2xl font-black text-slate-900">{data.heading}</h3>
+              )}
+              {data.subtitle && (
+                <p className="text-xs text-slate-500 max-w-md mx-auto">{data.subtitle}</p>
+              )}
+            </div>
+          )}
+          <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm max-w-3xl mx-auto">
+            <iframe
+              src={directGoogleFormUrl}
+              title={data.heading || 'Google Form'}
+              width="100%"
+              height={data.googleFormHeight && data.googleFormHeight >= 250 ? data.googleFormHeight : 640}
+              className="w-full rounded-xl border border-slate-100 bg-white"
+              frameBorder={0}
+              marginHeight={0}
+              marginWidth={0}
+            >
+              Loading Google Form...
+            </iframe>
+          </div>
+        </div>
+      );
+    }
+
     const selectedForm = availableForms?.find(
       (f) => f.id === data.formId || (data.formSlug && f.slug === data.formSlug),
     );

@@ -31,6 +31,7 @@ import {
   Edit3,
   CircleHelp,
 } from 'lucide-react';
+import { normalizeGoogleFormUrl } from '@/src/utils/googleForm';
 
 export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
   mincom: [
@@ -1574,6 +1575,48 @@ export const HomepageSectionsCustomizer: React.FC<Props> = ({
                     ))}
                   </select>
                 </div>
+                <div className="space-y-1">
+                  <label className="block font-semibold text-xs text-slate-400">
+                    Or Integrate a Google Form (URL or &lt;iframe&gt;)
+                  </label>
+                  <input
+                    type="text"
+                    value={selectedSection.config.googleFormUrl || ''}
+                    onChange={(e) => handleUpdateConfig('googleFormUrl', e.target.value)}
+                    placeholder="https://docs.google.com/forms/d/e/.../viewform"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-accent text-slate-900 dark:text-slate-100 text-xs"
+                  />
+                  {selectedSection.config.googleFormUrl && (
+                    <p
+                      className={`text-[10px] font-semibold ${
+                        normalizeGoogleFormUrl(selectedSection.config.googleFormUrl)
+                          ? 'text-emerald-600'
+                          : 'text-rose-600'
+                      }`}
+                    >
+                      {normalizeGoogleFormUrl(selectedSection.config.googleFormUrl)
+                        ? 'Valid Google Form URL connected'
+                        : 'Enter a valid Google Forms URL (docs.google.com/forms/... or forms.gle/...)'}
+                    </p>
+                  )}
+                </div>
+                {selectedSection.config.googleFormUrl && (
+                  <div className="space-y-1">
+                    <label className="block font-semibold text-xs text-slate-400">
+                      Google Form Height (px)
+                    </label>
+                    <input
+                      type="number"
+                      min={300}
+                      max={2000}
+                      value={selectedSection.config.googleFormHeight || 640}
+                      onChange={(e) =>
+                        handleUpdateConfig('googleFormHeight', Number(e.target.value) || 640)
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-accent text-slate-900 dark:text-slate-100 text-xs"
+                    />
+                  </div>
+                )}
                 <div className="space-y-1">
                   <label className="block font-semibold text-xs text-slate-400">Form Section Heading</label>
                   <input

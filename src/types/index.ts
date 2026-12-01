@@ -2156,6 +2156,8 @@ export interface FormSettings {
   captchaEnabled?: boolean;
   oneSubmissionPerPerson?: boolean;
   customRules?: FormSubmissionRule[];
+  googleFormUrl?: string;
+  googleFormHeight?: number;
 }
 
 export interface CMSForm {

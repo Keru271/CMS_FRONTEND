@@ -58,6 +58,7 @@ import { cmsService } from '@/src/services/cmsService';
 import { PublicFormRenderer } from './PublicFormRenderer';
 import { EmbedShareModal } from './EmbedShareModal';
 import { FormSubmissionsStudio } from './FormSubmissionsStudio';
+import { normalizeGoogleFormUrl } from '@/src/utils/googleForm';
 
 interface Props {
   formId?: string;
@@ -1578,6 +1579,76 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
                     <option value="flat">Flat Light</option>
                     <option value="glass">Glassmorphism</option>
                   </select>
+                </div>
+
+                {/* Google Form Integration */}
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <ExternalLink className="w-3.5 h-3.5 text-indigo-600" />
+                      Google Form Integration
+                    </span>
+                    {settings.googleFormUrl && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            googleFormUrl: '',
+                          }))
+                        }
+                        className="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Disconnect
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Paste a Google Form link or embed &lt;iframe&gt; snippet to render your Google Form wherever this form is placed.
+                  </p>
+                  <input
+                    type="text"
+                    value={settings.googleFormUrl || ''}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        googleFormUrl: e.target.value,
+                      }))
+                    }
+                    placeholder="https://docs.google.com/forms/d/e/.../viewform"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  {settings.googleFormUrl && (
+                    normalizeGoogleFormUrl(settings.googleFormUrl) ? (
+                      <p className="text-[10px] text-emerald-600 font-medium">
+                        Valid Google Form URL connected
+                      </p>
+                    ) : (
+                      <p className="text-[10px] text-rose-600 font-medium">
+                        Please enter a valid Google Forms URL (docs.google.com/forms/... or forms.gle/...)
+                      </p>
+                    )
+                  )}
+                  {settings.googleFormUrl && (
+                    <div>
+                      <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                        Embed Height (px)
+                      </label>
+                      <input
+                        type="number"
+                        min={300}
+                        max={2000}
+                        value={settings.googleFormHeight || 640}
+                        onChange={(e) =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            googleFormHeight: Number(e.target.value) || 640,
+                          }))
+                        }
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Form Submission & Access Rules */}
