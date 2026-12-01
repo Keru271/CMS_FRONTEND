@@ -42,6 +42,7 @@ import {
   ChevronRight,
   Layers,
   ShieldCheck,
+  GripVertical,
 } from 'lucide-react';
 import {
   CMSForm,
@@ -339,6 +340,10 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
   const [inspectorTab, setInspectorTab] = useState<'field' | 'form'>('field');
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [saveSuccessMessage, setSaveSuccessMessage] = useState(false);
+  const [draggedPaletteType, setDraggedPaletteType] = useState<FormFieldType | null>(null);
+  const [draggedFieldIndex, setDraggedFieldIndex] = useState<number | null>(null);
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
+  const [isCanvasDragOver, setIsCanvasDragOver] = useState(false);
   const [newRule, setNewRule] = useState<{
     name: string;
     type: FormRuleType;
@@ -456,8 +461,8 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
     return fields.find((f) => f.id === selectedFieldId) || null;
   }, [fields, selectedFieldId]);
 
-  // Add field to canvas
-  const handleAddField = (type: FormFieldType) => {
+  // Add field to canvas (optionally at a specific index via drag-and-drop)
+  const handleAddField = (type: FormFieldType, insertIndex?: number) => {
     const pal = FIELD_PALETTE.find((p) => p.type === type);
     const newId = `field_${type}_${Date.now()}`;
     const newName = `${type}_${Math.random().toString(36).substring(2, 7)}`;
@@ -479,9 +484,34 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
         : undefined,
     });
 
-    setFields((prev) => [...prev, newField]);
+    setFields((prev) => {
+      if (insertIndex !== undefined && insertIndex >= 0 && insertIndex <= prev.length) {
+        const copy = [...prev];
+        copy.splice(insertIndex, 0, newField);
+        return copy;
+      }
+      return [...prev, newField];
+    });
     setSelectedFieldId(newId);
     setInspectorTab('field');
+  };
+
+  // Reorder field via drag-and-drop
+  const reorderField = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
+    setFields((prev) => {
+      const copy = [...prev];
+      const [moved] = copy.splice(fromIndex, 1);
+      copy.splice(toIndex, 0, moved);
+      return copy;
+    });
+  };
+
+  const resetDragState = () => {
+    setDraggedPaletteType(null);
+    setDraggedFieldIndex(null);
+    setDropTargetIndex(null);
+    setIsCanvasDragOver(false);
   };
 
   // Update selected field properties
@@ -800,117 +830,52 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
 
             {/* Component Groups */}
             <div className="space-y-4">
-              {/* Standard Inputs */}
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 block mb-1.5 uppercase">
-                  Standard Fields
-                </span>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {FIELD_PALETTE.filter((p) => p.category === 'input').map((pal) => {
-                    const Icon = pal.icon;
-                    return (
-                      <button
-                        key={pal.type}
-                        onClick={() => handleAddField(pal.type)}
-                        className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-blue-50 dark:hover:bg-blue-950/30 hover:border-blue-200 dark:hover:border-blue-900 text-left transition group"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 group-hover:text-blue-600 group-hover:bg-blue-100/50 flex items-center justify-center flex-shrink-0 shadow-2xs">
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block truncate group-hover:text-blue-600">
-                            {pal.label}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+              {(
+                [
+                  { id: 'input', title: 'Standard Fields' },
+                  { id: 'choice', title: 'Choice Selectors' },
+                  { id: 'advanced', title: 'Specialized & Media' },
+                  { id: 'layout', title: 'Layout & Headers' },
+                ] as const
+              ).map((group) => (
+                <div key={group.id}>
+                  <span className="text-[11px] font-semibold text-slate-400 block mb-1.5 uppercase">
+                    {group.title}
+                  </span>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {FIELD_PALETTE.filter((p) => p.category === group.id).map((pal) => {
+                      const Icon = pal.icon;
+                      return (
+                        <button
+                          key={pal.type}
+                          type="button"
+                          draggable
+                          onDragStart={(e) => {
+                            setDraggedPaletteType(pal.type);
+                            setDraggedFieldIndex(null);
+                            e.dataTransfer.effectAllowed = 'copy';
+                            e.dataTransfer.setData('application/x-form-palette-type', pal.type);
+                          }}
+                          onDragEnd={resetDragState}
+                          onClick={() => handleAddField(pal.type)}
+                          title="Click or drag onto canvas to add"
+                          className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-blue-50 dark:hover:bg-blue-950/30 hover:border-blue-200 dark:hover:border-blue-900 text-left transition group cursor-grab active:cursor-grabbing"
+                        >
+                          <div className="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 group-hover:text-blue-600 group-hover:bg-blue-100/50 flex items-center justify-center flex-shrink-0 shadow-2xs">
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block truncate group-hover:text-blue-600">
+                              {pal.label}
+                            </span>
+                          </div>
+                          <GripVertical className="w-3.5 h-3.5 text-slate-300 group-hover:text-blue-400 flex-shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-
-              {/* Choice Fields */}
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 block mb-1.5 uppercase">
-                  Choice Selectors
-                </span>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {FIELD_PALETTE.filter((p) => p.category === 'choice').map((pal) => {
-                    const Icon = pal.icon;
-                    return (
-                      <button
-                        key={pal.type}
-                        onClick={() => handleAddField(pal.type)}
-                        className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-blue-50 dark:hover:bg-blue-950/30 hover:border-blue-200 dark:hover:border-blue-900 text-left transition group"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 group-hover:text-blue-600 group-hover:bg-blue-100/50 flex items-center justify-center flex-shrink-0 shadow-2xs">
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block truncate group-hover:text-blue-600">
-                            {pal.label}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Advanced & Date Fields */}
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 block mb-1.5 uppercase">
-                  Specialized & Media
-                </span>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {FIELD_PALETTE.filter((p) => p.category === 'advanced').map((pal) => {
-                    const Icon = pal.icon;
-                    return (
-                      <button
-                        key={pal.type}
-                        onClick={() => handleAddField(pal.type)}
-                        className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-blue-50 dark:hover:bg-blue-950/30 hover:border-blue-200 dark:hover:border-blue-900 text-left transition group"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 group-hover:text-blue-600 group-hover:bg-blue-100/50 flex items-center justify-center flex-shrink-0 shadow-2xs">
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block truncate group-hover:text-blue-600">
-                            {pal.label}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Layout Helpers */}
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 block mb-1.5 uppercase">
-                  Layout & Headers
-                </span>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {FIELD_PALETTE.filter((p) => p.category === 'layout').map((pal) => {
-                    const Icon = pal.icon;
-                    return (
-                      <button
-                        key={pal.type}
-                        onClick={() => handleAddField(pal.type)}
-                        className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-blue-50 dark:hover:bg-blue-950/30 hover:border-blue-200 dark:hover:border-blue-900 text-left transition group"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 group-hover:text-blue-600 group-hover:bg-blue-100/50 flex items-center justify-center flex-shrink-0 shadow-2xs">
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block truncate group-hover:text-blue-600">
-                            {pal.label}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
@@ -937,15 +902,36 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
                   </p>
                 </div>
 
-                {/* Fields List */}
+                {/* Fields List (Drag & Drop Enabled) */}
                 {fields.length === 0 ? (
-                  <div className="p-12 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-white/40 dark:bg-slate-900/40">
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsCanvasDragOver(true);
+                    }}
+                    onDragLeave={() => setIsCanvasDragOver(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const paletteType =
+                        (e.dataTransfer.getData('application/x-form-palette-type') as FormFieldType) ||
+                        draggedPaletteType;
+                      if (paletteType) {
+                        handleAddField(paletteType);
+                      }
+                      resetDragState();
+                    }}
+                    className={`p-12 text-center border-2 border-dashed rounded-2xl transition-colors ${
+                      isCanvasDragOver
+                        ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30'
+                        : 'border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40'
+                    }`}
+                  >
                     <Plus className="w-8 h-8 text-slate-400 mx-auto mb-2" />
                     <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                       Your form is empty
                     </h4>
                     <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
-                      Click components from the left palette to build your custom form.
+                      Click or drag components from the left palette and drop them here to build your form.
                     </p>
                   </div>
                 ) : (
@@ -954,23 +940,63 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
                       const isSelected = selectedFieldId === field.id;
                       const pal = FIELD_PALETTE.find((p) => p.type === field.type);
                       const Icon = pal?.icon || Type;
+                      const isDropTarget = dropTargetIndex === idx;
+                      const isBeingDragged = draggedFieldIndex === idx;
 
                       return (
                         <div
                           key={field.id}
+                          draggable
+                          onDragStart={(e) => {
+                            setDraggedFieldIndex(idx);
+                            setDraggedPaletteType(null);
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', String(idx));
+                          }}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = draggedPaletteType ? 'copy' : 'move';
+                            if (dropTargetIndex !== idx) {
+                              setDropTargetIndex(idx);
+                            }
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const paletteType =
+                              (e.dataTransfer.getData('application/x-form-palette-type') as FormFieldType) ||
+                              draggedPaletteType;
+                            if (paletteType) {
+                              handleAddField(paletteType, idx);
+                            } else if (draggedFieldIndex !== null) {
+                              reorderField(draggedFieldIndex, idx);
+                            }
+                            resetDragState();
+                          }}
+                          onDragEnd={resetDragState}
                           onClick={() => {
                             setSelectedFieldId(field.id);
                             setInspectorTab('field');
                           }}
                           className={`p-4 rounded-xl border bg-white dark:bg-slate-900 transition-all cursor-pointer relative group ${
-                            isSelected
-                              ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-md'
-                              : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 shadow-2xs'
+                            isBeingDragged ? 'opacity-40 scale-[0.99]' : ''
+                          } ${
+                            isDropTarget
+                              ? 'border-blue-500 border-t-4 ring-2 ring-blue-500/20 shadow-md'
+                              : isSelected
+                                ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-md'
+                                : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 shadow-2xs'
                           }`}
                         >
                           {/* Field Header Actions */}
                           <div className="flex items-center justify-between gap-2 mb-2">
                             <div className="flex items-center gap-2">
+                              <span
+                                className="text-slate-300 hover:text-slate-500 cursor-grab active:cursor-grabbing"
+                                title="Drag to reorder"
+                              >
+                                <GripVertical className="w-4 h-4" />
+                              </span>
                               <div className="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
                                 <Icon className="w-3.5 h-3.5" />
                               </div>
@@ -1058,6 +1084,35 @@ export const FormBuilderStudio: React.FC<Props> = ({ formId, onBack }) => {
                         </div>
                       );
                     })}
+
+                    {/* Bottom Drop Zone for appending via Drag & Drop */}
+                    <div
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setIsCanvasDragOver(true);
+                        setDropTargetIndex(null);
+                      }}
+                      onDragLeave={() => setIsCanvasDragOver(false)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const paletteType =
+                          (e.dataTransfer.getData('application/x-form-palette-type') as FormFieldType) ||
+                          draggedPaletteType;
+                        if (paletteType) {
+                          handleAddField(paletteType);
+                        } else if (draggedFieldIndex !== null) {
+                          reorderField(draggedFieldIndex, fields.length - 1);
+                        }
+                        resetDragState();
+                      }}
+                      className={`py-3 px-4 rounded-xl border-2 border-dashed text-center text-xs transition-colors ${
+                        isCanvasDragOver
+                          ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30 text-blue-600 font-semibold'
+                          : 'border-slate-200/80 dark:border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      Drag and drop a field here to add to the end
+                    </div>
                   </div>
                 )}
 
