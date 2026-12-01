@@ -303,13 +303,17 @@ export const websiteService = {
       history?: Array<{ role: 'user' | 'assistant'; content: string }>;
     }
   ): Promise<AiEditProposal> {
-    const response = await apiClient.post<{ success: boolean; proposal: AiEditProposal }>('/website/ai/prompt', {
-      prompt,
-      pageSlug,
-      selectedSection: options?.selectedSection || null,
-      currentSections: options?.currentSections,
-      history: options?.history,
-    });
+    const response = await apiClient.post<{ success: boolean; proposal: AiEditProposal }>(
+      '/website/ai/prompt',
+      {
+        prompt,
+        pageSlug,
+        selectedSection: options?.selectedSection || null,
+        currentSections: options?.currentSections,
+        history: options?.history,
+      },
+      { timeout: 90000 }
+    );
     return response.data.proposal;
   },
 
