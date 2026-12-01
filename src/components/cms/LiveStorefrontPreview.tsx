@@ -81,6 +81,17 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
       document.head.appendChild(scriptEl);
     }
     scriptEl.textContent = schemaText;
+
+    const favUrl = setup?.favicon || theme?.favicon;
+    if (favUrl) {
+      let iconEl = document.head.querySelector('link[rel="icon"]') as HTMLLinkElement | null;
+      if (!iconEl) {
+        iconEl = document.createElement('link');
+        iconEl.rel = 'icon';
+        document.head.appendChild(iconEl);
+      }
+      iconEl.href = favUrl;
+    }
   }, [setup, theme]);
 
   useEffect(() => {
