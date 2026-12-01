@@ -57,6 +57,7 @@ export type CMSView =
   | 'dashboard'
   | 'website'
   | 'apps'
+  | 'channels'
   | 'commerce-engine'
   | 'ai-builder'
   | 'ai-page-builder'
@@ -722,6 +723,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           label: t('nav.apps_integrations', 'Apps & Integrations'),
           sublabel: 'Mailgun, Wati, Mailbox',
           icon: AppWindow,
+          badge: 'New',
+        },
+        {
+          id: 'channels',
+          path: '/channels',
+          label: t('nav.marketplace_channels', 'Selling Channels'),
+          sublabel: 'Amazon, Flipkart, Meesho',
+          icon: Globe,
           badge: 'New',
         },
         {

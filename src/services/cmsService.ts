@@ -8906,6 +8906,56 @@ export const cmsService = {
     }
   },
 
+  // ── Multi-Channel Selling Platforms (Amazon, Flipkart, Meesho, Custom) ──
+  async getChannelsOverview(): Promise<{
+    success: boolean;
+    channels: any[];
+    products: any[];
+    stats: { connectedCount: number; totalProducts: number; channelOrdersCount: number };
+    logs: any[];
+  }> {
+    const res = await apiClient.get('/channels/overview');
+    return res.data;
+  },
+
+  async connectChannel(payload: {
+    slug: string;
+    credentials: Record<string, any>;
+    autoSyncInventory?: boolean;
+    autoImportOrders?: boolean;
+  }): Promise<{ success: boolean; message: string }> {
+    const res = await apiClient.post('/channels/connect', payload);
+    return res.data;
+  },
+
+  async disconnectChannel(slug: string): Promise<{ success: boolean; message: string }> {
+    const res = await apiClient.delete(`/channels/${slug}/disconnect`);
+    return res.data;
+  },
+
+  async syncChannelCatalog(
+    slug: string,
+    productIds?: string[]
+  ): Promise<{ success: boolean; syncedCount: number; message: string }> {
+    const res = await apiClient.post(`/channels/${slug}/sync-catalog`, { productIds });
+    return res.data;
+  },
+
+  async importChannelOrder(
+    slug: string,
+    payload?: {
+      externalOrderId?: string;
+      customerName?: string;
+      customerEmail?: string;
+      totalAmount?: number;
+      productId?: string;
+      quantity?: number;
+    }
+  ): Promise<{ success: boolean; order: any; message: string }> {
+    const res = await apiClient.post(`/channels/${slug}/import-orders`, payload || {});
+    return res.data;
+  },
+
   // ── AI Website Builder & Vercel Deployment ──────────────────────────
   async planAiWebsite(payload: AiWebsitePlanInput): Promise<{ success: boolean; plan: AiWebsitePlan }> {
     const res = await apiClient.post('/ai/website-builder/plan', payload);
