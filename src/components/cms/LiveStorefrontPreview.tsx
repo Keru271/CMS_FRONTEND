@@ -43,6 +43,10 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
   const [liveSyncPulse, setLiveSyncPulse] = useState(false);
   const [storefrontAiVisible, setStorefrontAiVisible] = useState<boolean | null>(null);
   const [isEmbedded, setIsEmbedded] = useState(false);
+  const [visualTool, setVisualTool] = useState<'none' | 'select' | 'text' | 'style' | 'color'>('none');
+  const [hoveredBox, setHoveredBox] = useState<{ top: number; left: number; width: number; height: number; tag: string } | null>(null);
+  const [selectedBox, setSelectedBox] = useState<{ top: number; left: number; width: number; height: number; tag: string } | null>(null);
+  const selectedElementRef = React.useRef<HTMLElement | null>(null);
   const activeSlugRef = React.useRef(activeSlug);
 
   useEffect(() => {
@@ -105,6 +109,44 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
         setLiveSyncPulse(true);
         if (pulseTimer) clearTimeout(pulseTimer);
         pulseTimer = setTimeout(() => setLiveSyncPulse(false), 1600);
+      } else if (event.data?.type === 'SET_VISUAL_TOOL') {
+        const nextTool = event.data.tool || 'none';
+        setVisualTool(nextTool);
+        if (nextTool === 'none') {
+          setHoveredBox(null);
+          setSelectedBox(null);
+          selectedElementRef.current = null;
+        }
+      } else if (event.data?.type === 'APPLY_ELEMENT_EDIT') {
+        const el = selectedElementRef.current;
+        if (el) {
+          if (typeof event.data.text === 'string') {
+            el.innerText = event.data.text;
+          }
+          if (event.data.color) {
+            el.style.color = event.data.color;
+          }
+          if (event.data.bgColor) {
+            el.style.backgroundColor = event.data.bgColor;
+          }
+          if (event.data.fontSize) {
+            el.style.fontSize = event.data.fontSize;
+          }
+          if (event.data.textAlign) {
+            el.style.textAlign = event.data.textAlign;
+          }
+          const rect = el.getBoundingClientRect();
+          setSelectedBox({
+            top: rect.top,
+            left: rect.left,
+            width: rect.width,
+            height: rect.height,
+            tag: el.tagName.toLowerCase(),
+          });
+          setLiveSyncPulse(true);
+          if (pulseTimer) clearTimeout(pulseTimer);
+          pulseTimer = setTimeout(() => setLiveSyncPulse(false), 1600);
+        }
       }
     };
 
@@ -166,6 +208,77 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
     setSelectedSectionId(sectionId);
     if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'SELECT_SECTION', sectionId }, '*');
+    }
+  };
+
+  const resolveInspectableTarget = (rawTarget: EventTarget | null): HTMLElement | null => {
+    if (!(rawTarget instanceof HTMLElement)) return null;
+    if (rawTarget.closest('[data-inspector-ui="true"]')) return null;
+    const match = rawTarget.closest('h1, h2, h3, h4, p, span, button, a, img, section, [data-preview-section-id], div');
+    return match instanceof HTMLElement ? match : rawTarget;
+  };
+
+  const handleMainMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!isEmbedded || visualTool === 'none') return;
+    const target = resolveInspectableTarget(e.target);
+    if (!target) {
+      setHoveredBox(null);
+      return;
+    }
+    const rect = target.getBoundingClientRect();
+    setHoveredBox({
+      top: rect.top,
+      left: rect.left,
+      width: rect.width,
+      height: rect.height,
+      tag: target.tagName.toLowerCase(),
+    });
+  };
+
+  const handleMainClickCapture = (e: React.MouseEvent<HTMLElement>) => {
+    if (!isEmbedded || visualTool === 'none') return;
+    const target = resolveInspectableTarget(e.target);
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    selectedElementRef.current = target;
+    const rect = target.getBoundingClientRect();
+    const tagName = target.tagName.toLowerCase();
+    setSelectedBox({
+      top: rect.top,
+      left: rect.left,
+      width: rect.width,
+      height: rect.height,
+      tag: tagName,
+    });
+
+    const sectionEl = target.closest('[data-preview-section-id]');
+    const sectionId = sectionEl?.getAttribute('data-preview-section-id') || null;
+    if (sectionId) {
+      setSelectedSectionId(sectionId);
+    }
+
+    const computed = window.getComputedStyle(target);
+    const hasOnlyText = target.children.length === 0 || ['h1', 'h2', 'h3', 'h4', 'p', 'button', 'a', 'span'].includes(tagName);
+    const text = hasOnlyText ? (target.innerText || '').trim() : '';
+
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+      window.parent.postMessage(
+        {
+          type: 'ELEMENT_SELECTED',
+          element: {
+            tagName,
+            text,
+            sectionId,
+            color: computed.color,
+            bgColor: computed.backgroundColor,
+            fontSize: computed.fontSize,
+            textAlign: computed.textAlign,
+          },
+        },
+        '*'
+      );
     }
   };
 
@@ -303,7 +416,12 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
       </header>
 
       {/* MAIN CONTENT */}
-      <main className="flex-1">
+      <main
+        className={`flex-1 ${isEmbedded && visualTool !== 'none' ? 'cursor-crosshair' : ''}`}
+        onMouseMove={handleMainMouseMove}
+        onMouseLeave={() => setHoveredBox(null)}
+        onClickCapture={handleMainClickCapture}
+      >
         {activeSlug === '/cart' && (
           <section className="max-w-3xl mx-auto px-6 pt-16 pb-8 text-center space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto text-slate-700">
@@ -768,6 +886,41 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
         >
           <Sparkles className="w-3.5 h-3.5 text-amber-400" />
           <span>Storefront AI</span>
+        </div>
+      )}
+
+      {/* VISUAL ELEMENT INSPECTOR OVERLAYS */}
+      {isEmbedded && visualTool !== 'none' && hoveredBox && (
+        <div
+          data-inspector-ui="true"
+          className="fixed pointer-events-none z-50 border border-dashed border-blue-500 bg-blue-500/5 transition-all duration-75"
+          style={{
+            top: hoveredBox.top,
+            left: hoveredBox.left,
+            width: hoveredBox.width,
+            height: hoveredBox.height,
+          }}
+        >
+          <span className="absolute -top-5 left-0 px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-mono font-bold uppercase shadow-xs">
+            &lt;{hoveredBox.tag}&gt;
+          </span>
+        </div>
+      )}
+
+      {isEmbedded && visualTool !== 'none' && selectedBox && (
+        <div
+          data-inspector-ui="true"
+          className="fixed pointer-events-none z-50 border-2 border-blue-600 rounded-xs transition-all duration-75"
+          style={{
+            top: selectedBox.top,
+            left: selectedBox.left,
+            width: selectedBox.width,
+            height: selectedBox.height,
+          }}
+        >
+          <span className="absolute -top-5 right-0 px-1.5 py-0.5 rounded bg-blue-700 text-white text-[9px] font-mono font-bold uppercase shadow-xs">
+            Selected &lt;{selectedBox.tag}&gt;
+          </span>
         </div>
       )}
     </div>

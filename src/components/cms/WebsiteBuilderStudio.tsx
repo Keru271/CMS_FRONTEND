@@ -48,7 +48,17 @@ import {
   Wand2,
   MessageSquare,
   PanelLeft,
+  Menu,
+  Bookmark,
+  ThumbsUp,
+  ThumbsDown,
+  MoreHorizontal,
 } from 'lucide-react';
+import {
+  FloatingVisualDock,
+  VisualToolMode,
+  SelectedElementPayload,
+} from './FloatingVisualDock';
 import {
   websiteService,
   WebsiteTheme,
@@ -107,10 +117,14 @@ export function WebsiteBuilderStudio() {
   const [showBackendModal, setShowBackendModal] = useState(false);
   const [showTemplatePickerModal, setShowTemplatePickerModal] = useState(false);
 
-  // Studio Left Panel Tabs (Lovable-style workbench): 'ai' | 'sections' | 'history'
+  // Lovable Workbench State
   const [activeRightTab, setActiveRightTab] = useState<'sections' | 'ai' | 'history'>('ai');
   const [stageView, setStageView] = useState<'preview' | 'code'>('preview');
   const [showPagesDrawer, setShowPagesDrawer] = useState(false);
+  const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
+  const [visualTool, setVisualTool] = useState<VisualToolMode>('none');
+  const [selectedElement, setSelectedElement] = useState<SelectedElementPayload | null>(null);
+  const [expandedProposalIds, setExpandedProposalIds] = useState<Record<string, boolean>>({});
 
   // Phase 3: Visual Section State
   const [sections, setSections] = useState<SectionBlock[]>([]);
@@ -304,8 +318,17 @@ export function WebsiteBuilderStudio() {
           else if (event.data.action === 'down') handleMoveSection(idx, 'down');
           else if (event.data.action === 'hide') handleToggleVisibility(event.data.sectionId);
         }
+      } else if (event.data?.type === 'ELEMENT_SELECTED' && event.data.element) {
+        const el = event.data.element as SelectedElementPayload;
+        setSelectedElement(el);
+        if (el.sectionId) {
+          setSelectedSectionId(el.sectionId);
+        }
       } else if (event.data?.type === 'PREVIEW_READY') {
         syncPreviewLive(false);
+        if (visualTool !== 'none' && iframeRef.current?.contentWindow) {
+          iframeRef.current.contentWindow.postMessage({ type: 'SET_VISUAL_TOOL', tool: visualTool }, '*');
+        }
       } else if (event.data?.type === 'NAVIGATE_PAGE' && event.data.pageSlug) {
         const nextSlug = String(event.data.pageSlug);
         if (nextSlug !== activePageSlug) {
@@ -317,6 +340,68 @@ export function WebsiteBuilderStudio() {
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
   });
+
+  const handleChangeVisualTool = (tool: VisualToolMode) => {
+    setVisualTool(tool);
+    if (tool === 'none') {
+      setSelectedElement(null);
+    }
+    iframeRef.current?.contentWindow?.postMessage({ type: 'SET_VISUAL_TOOL', tool }, '*');
+  };
+
+  const handleUpdateElement = (
+    patch: { text?: string; color?: string; bgColor?: string; fontSize?: string; textAlign?: string },
+    commitSummary?: string
+  ) => {
+    iframeRef.current?.contentWindow?.postMessage({ type: 'APPLY_ELEMENT_EDIT', ...patch }, '*');
+
+    // If text matches a known section prop, also keep sections JSON in sync
+    if (typeof patch.text === 'string' && selectedElement?.sectionId) {
+      const sec = sections.find((s) => s.id === selectedElement.sectionId);
+      if (sec) {
+        const tag = selectedElement.tagName;
+        const propKey =
+          sec.type === 'hero'
+            ? tag === 'h1'
+              ? 'headline'
+              : tag === 'p'
+              ? 'subheadline'
+              : tag === 'button' || tag === 'a'
+              ? 'ctaText'
+              : null
+            : tag === 'h2' || tag === 'h3'
+            ? 'title'
+            : tag === 'p'
+            ? 'subtitle' in (sec.props || {})
+              ? 'subtitle'
+              : 'bodyText' in (sec.props || {})
+              ? 'bodyText'
+              : null
+            : null;
+        if (propKey) {
+          handleUpdateSectionProp(sec.id, propKey, patch.text);
+        }
+      }
+    }
+
+    if (commitSummary) {
+      const targetFile =
+        activePageSlug === '/'
+          ? 'components/HomePage.tsx'
+          : `components/${activePageSlug.replace('/', '')}Page.tsx`;
+      setChatMessages((prev) => [
+        ...prev,
+        { id: `vu_${Date.now()}`, role: 'user', content: 'Visual edit' },
+        {
+          id: `va_${Date.now() + 1}`,
+          role: 'assistant',
+          content: `${commitSummary} in ${targetFile}.`,
+          pageSlug: activePageSlug,
+          targetSectionName: 'Fast Visual Edit',
+        },
+      ]);
+    }
+  };
 
   const handleToggleStorefrontAi = async () => {
     const nextState = !isStorefrontAiActive;
@@ -1110,55 +1195,129 @@ export function WebsiteBuilderStudio() {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-slate-50 text-slate-900 font-sans">
-      {/* LOVABLE-STYLE TOP COMMAND BAR */}
-      <header className="h-14 px-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 shadow-2xs z-20">
-        {/* Left: Brand / Project / Page Route Selector */}
-        <div className="flex items-center gap-2 min-w-0">
-          <a
-            href="/dashboard"
-            onClick={(e) => {
-              if (typeof window !== 'undefined' && window.opener) {
-                e.preventDefault();
-                window.close();
-              }
-            }}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-semibold transition-colors cursor-pointer shrink-0"
-            title="Return to Dashboard"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden xl:inline">Dashboard</span>
-          </a>
+      {/* LOVABLE TOP COMMAND BAR */}
+      <header className="h-12 px-3 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 z-20">
+        {/* Left Segment (aligned with 350px chat sidebar) */}
+        <div className="flex items-center justify-between w-[334px] shrink-0 pr-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <a
+              href="/dashboard"
+              onClick={(e) => {
+                if (typeof window !== 'undefined' && window.opener) {
+                  e.preventDefault();
+                  window.close();
+                }
+              }}
+              className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+              title="Back to Dashboard"
+            >
+              <Menu className="w-4 h-4" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setShowTemplatePickerModal(true)}
+              className="flex items-center gap-1 px-1.5 py-1 rounded-lg hover:bg-slate-100 text-xs font-semibold text-slate-900 transition-colors cursor-pointer truncate"
+              title="Switch Storefront Template"
+            >
+              <span className="truncate max-w-[170px]">{storeInfo?.name || 'My Storefront'}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            </button>
+          </div>
 
-          {/* Lovable-style Project Identity Badge */}
-          <button
-            onClick={() => setShowTemplatePickerModal(true)}
-            className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold transition-colors cursor-pointer shrink-0 shadow-2xs"
-            title="Switch Storefront Template"
-          >
-            <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-2xs shrink-0">
-              <Sparkles className="w-3.5 h-3.5" />
-            </span>
-            <div className="text-left hidden sm:block">
-              <div className="font-bold text-slate-900 leading-tight max-w-[140px] truncate">
-                {storeInfo?.name || 'OmniStore'}
-              </div>
-              <div className="text-[10px] text-slate-500 capitalize leading-tight">
-                {website.themeSlug}
-              </div>
-            </div>
-          </button>
-
-          {/* Collapsible Pages Drawer Toggle + Route Dropdown */}
-          <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl p-0.5 shrink-0">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setShowHistoryDrawer((v) => !v)}
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                showHistoryDrawer ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+              title="Edit History & Revert"
+            >
+              <History className="w-4 h-4" />
+            </button>
             <button
               type="button"
               onClick={() => setShowPagesDrawer((v) => !v)}
-              className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                showPagesDrawer ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                showPagesDrawer ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
               }`}
-              title="Toggle Pages Drawer"
+              title="Toggle Pages Tree"
             >
-              <PanelLeft className="w-3.5 h-3.5" />
+              <PanelLeft className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Center Segment: Preview/Code pills + Viewport + Route Bar */}
+        <div className="flex items-center gap-2 min-w-0 flex-1 justify-center">
+          <div className="flex items-center bg-slate-100/80 border border-slate-200/80 rounded-xl p-0.5 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setStageView('preview')}
+              className={`px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+                stageView === 'preview'
+                  ? 'bg-blue-50 text-blue-600 border border-blue-200 font-semibold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>Preview</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowRobotsModal(true)}
+              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-white/70 transition-colors cursor-pointer"
+              title="SEO & Sitemap"
+            >
+              <FileText className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setStageView('code')}
+              className={`px-2 py-1 rounded-lg flex items-center gap-1 transition-all cursor-pointer ${
+                stageView === 'code'
+                  ? 'bg-blue-50 text-blue-600 border border-blue-200 font-semibold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+              title="Inspect React TSX & JSON Code"
+            >
+              <Code2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAddSectionModal(true)}
+              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-white/70 transition-colors cursor-pointer"
+              title="Add Section Block"
+            >
+              <Layers className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Viewport + Refresh + Route Selector Pill */}
+          <div className="hidden md:flex items-center bg-slate-50 border border-slate-200 rounded-xl px-1.5 py-0.5 gap-1">
+            <button
+              type="button"
+              onClick={() =>
+                setViewportMode((m) => (m === 'desktop' ? 'tablet' : m === 'tablet' ? 'mobile' : 'desktop'))
+              }
+              className="p-1 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 cursor-pointer"
+              title={`Viewport: ${viewportMode} (click to cycle)`}
+            >
+              {viewportMode === 'desktop' ? (
+                <Laptop className="w-3.5 h-3.5" />
+              ) : viewportMode === 'tablet' ? (
+                <Tablet className="w-3.5 h-3.5" />
+              ) : (
+                <Smartphone className="w-3.5 h-3.5" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIframeKey((k) => k + 1)}
+              className="p-1 rounded-lg hover:bg-white text-slate-500 hover:text-slate-900 cursor-pointer"
+              title="Refresh preview"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
             </button>
             <select
               aria-label="Active page route"
@@ -1167,7 +1326,7 @@ export function WebsiteBuilderStudio() {
                 setActivePageSlug(e.target.value);
                 setActiveProposal(null);
               }}
-              className="bg-transparent text-xs font-semibold text-slate-800 px-1.5 py-1 focus:outline-none cursor-pointer max-w-[130px]"
+              className="bg-transparent text-xs font-medium text-slate-800 px-2 py-1 focus:outline-none cursor-pointer min-w-[130px] max-w-[180px]"
             >
               {website.pages.map((p) => (
                 <option key={p.id} value={p.slug}>
@@ -1175,100 +1334,22 @@ export function WebsiteBuilderStudio() {
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              onClick={() => setShowPageWizard(true)}
-              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 cursor-pointer transition-colors"
-              title="Create New Page"
+            <a
+              href={previewIframeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="p-1 rounded-lg hover:bg-white text-slate-500 hover:text-slate-900 cursor-pointer"
+              title="Open preview in new tab"
             >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
 
-        {/* Center: Preview / Code Switcher + Device Viewport + Preview Privilege */}
-        <div className="flex items-center gap-2">
-          {/* Preview | Code Toggle */}
-          <div className="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setStageView('preview')}
-              className={`px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                stageView === 'preview'
-                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>Preview</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setStageView('code')}
-              className={`px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                stageView === 'code'
-                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              <Code2 className="w-3.5 h-3.5" />
-              <span>Code</span>
-            </button>
-          </div>
-
-          {/* Viewport Switcher */}
-          <div className="hidden md:flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5">
-            <button
-              onClick={() => setViewportMode('desktop')}
-              className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                viewportMode === 'desktop' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
-              }`}
-              title="Desktop view"
-            >
-              <Laptop className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => setViewportMode('tablet')}
-              className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                viewportMode === 'tablet' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
-              }`}
-              title="Tablet view (768px)"
-            >
-              <Tablet className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => setViewportMode('mobile')}
-              className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                viewportMode === 'mobile' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
-              }`}
-              title="Mobile view (375px)"
-            >
-              <Smartphone className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {/* Preview Privilege Toggle (Zero-Localhost Built-in Preview) */}
-          <button
-            type="button"
-            onClick={handleTogglePreviewPrivilege}
-            className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              previewPrivilegeEnabled
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
-            }`}
-            title={
-              previewPrivilegeEnabled
-                ? 'Zero-localhost Instant Preview privilege is enabled. Click to disable.'
-                : 'Zero-localhost Instant Preview privilege is disabled. Click to enable.'
-            }
-          >
-            {previewPrivilegeEnabled ? <Eye className="w-3 h-3 text-emerald-600" /> : <EyeOff className="w-3 h-3 text-slate-400" />}
-            <span>Privilege: {previewPrivilegeEnabled ? 'On' : 'Off'}</span>
-          </button>
-
-          {/* Instant Preview / Netlify Live Switcher */}
+        {/* Right Segment: Instant/Live Toggle + Share + Storefront AI + Publish */}
+        <div className="flex items-center gap-2 shrink-0">
           {previewPrivilegeEnabled && (
-            <div className="hidden lg:flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-[11px] font-semibold">
+            <div className="hidden xl:flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5 text-[11px] font-medium">
               <button
                 type="button"
                 onClick={() => {
@@ -1276,12 +1357,9 @@ export function WebsiteBuilderStudio() {
                   setStageView('preview');
                   setIframeKey((k) => k + 1);
                 }}
-                className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                  previewMode === 'instant'
-                    ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                    : 'text-slate-500 hover:text-slate-900'
+                className={`px-2 py-0.5 rounded-md cursor-pointer ${
+                  previewMode === 'instant' ? 'bg-white text-slate-900 shadow-2xs font-semibold' : 'text-slate-500'
                 }`}
-                title="Zero-localhost instant storefront preview"
               >
                 Instant
               </button>
@@ -1292,82 +1370,46 @@ export function WebsiteBuilderStudio() {
                   setStageView('preview');
                   setIframeKey((k) => k + 1);
                 }}
-                className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                  previewMode === 'netlify'
-                    ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                    : 'text-slate-500 hover:text-slate-900'
+                className={`px-2 py-0.5 rounded-md cursor-pointer ${
+                  previewMode === 'netlify' ? 'bg-white text-slate-900 shadow-2xs font-semibold' : 'text-slate-500'
                 }`}
-                title="Live Netlify hosted site"
               >
                 Live URL
               </button>
             </div>
           )}
-        </div>
 
-        {/* Right: Domain / Storefront AI / Status / Publish CTA */}
-        <div className="flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={() => setShowDnsModal(true)}
-            className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-mono transition-colors cursor-pointer"
-            title="Manage Domain & DNS Records"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
           >
-            <Globe className="w-3.5 h-3.5 text-slate-600" />
-            <span className="max-w-[150px] truncate">{website.customDomain || website.subdomain}</span>
+            <span>Share</span>
           </button>
 
           <button
             type="button"
             onClick={handleToggleStorefrontAi}
-            className={`hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+            className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               isStorefrontAiActive
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+                ? 'bg-violet-600 hover:bg-violet-700 text-white shadow-2xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
             }`}
-            title="Show or hide Storefront AI assistant on your live store"
+            title="Toggle Storefront AI assistant on live site"
           >
-            <Sparkles className={`w-3 h-3 ${isStorefrontAiActive ? 'text-emerald-600' : 'text-slate-400'}`} />
-            <span>AI: {isStorefrontAiActive ? 'On' : 'Off'}</span>
+            <Zap className="w-3.5 h-3.5" />
+            <span>{isStorefrontAiActive ? 'AI Active' : 'Enable AI'}</span>
           </button>
 
           <button
-            onClick={() => setIframeKey((k) => k + 1)}
-            className="p-1.5 bg-white hover:bg-slate-100 text-slate-600 rounded-xl border border-slate-200 transition-colors cursor-pointer"
-            title="Refresh preview"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-          </button>
-
-          {/* Primary Lovable Publish CTA */}
-          <button
+            type="button"
             onClick={handleTriggerDeploy}
             disabled={isDeployTriggering}
-            className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-50 cursor-pointer"
-            title="Publish latest storefront bundle to Netlify"
+            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors disabled:opacity-50 cursor-pointer"
           >
-            {isDeployTriggering ? (
-              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  website.lastDeployStatus === 'success' && !isSimulatedSite
-                    ? 'bg-emerald-300'
-                    : 'bg-amber-300'
-                }`}
-              />
-            )}
+            {isDeployTriggering && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
             <span>{isDeployTriggering ? 'Publishing...' : 'Publish'}</span>
           </button>
-
-          <a
-            href={previewIframeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="p-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl border border-slate-900 transition-colors cursor-pointer"
-            title="Open live preview in new tab"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
         </div>
       </header>
 
@@ -1507,7 +1549,7 @@ export function WebsiteBuilderStudio() {
             />
           ) : (
           <div
-            className={`flex-1 min-h-0 bg-white rounded-2xl shadow-lg overflow-hidden transition-all duration-300 border border-slate-200/90 flex flex-col ${
+            className={`flex-1 min-h-0 bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 border border-slate-200 flex flex-col relative ${
               viewportMode === 'desktop'
                 ? 'w-full'
                 : viewportMode === 'tablet'
@@ -1515,26 +1557,6 @@ export function WebsiteBuilderStudio() {
                 : 'w-[375px]'
             }`}
           >
-            {/* Lovable-style Browser Chrome Bar */}
-            <div className="h-9 px-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-              </div>
-              <div className="flex-1 max-w-md mx-auto bg-white border border-slate-200 rounded-lg px-2.5 py-0.5 text-[11px] font-mono text-slate-600 flex items-center justify-between gap-2 truncate">
-                <span className="truncate">
-                  {(website.customDomain || website.subdomain)}{activePageSlug === '/' ? '' : activePageSlug}
-                </span>
-                <span className={`text-[9px] font-sans font-bold uppercase px-1.5 py-0.2 rounded ${isInstantPreviewActive ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                  {isInstantPreviewActive ? 'Instant' : 'Live'}
-                </span>
-              </div>
-              <div className="text-[10px] text-slate-400 font-medium hidden sm:block">
-                {selectedSection ? `Editing: ${selectedSection.name}` : 'Click any section'}
-              </div>
-            </div>
-
             {showPreviewBlockedOverlay ? (
               <div className="flex-1 flex items-center justify-center p-8 bg-slate-50/60">
                 <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 text-center shadow-xs space-y-4">
@@ -1600,460 +1622,99 @@ export function WebsiteBuilderStudio() {
                 className="w-full h-full border-0 bg-white flex-1"
               />
             )}
+
+            {/* FLOATING BOTTOM VISUAL EDIT DOCK (Replaces left-side Section Editor) */}
+            {!showPreviewBlockedOverlay && (
+              <FloatingVisualDock
+                visualTool={visualTool}
+                onChangeTool={handleChangeVisualTool}
+                selectedElement={selectedElement}
+                selectedSection={selectedSection}
+                selectedSectionDef={selectedSectionDef}
+                sections={sections}
+                onSelectSectionId={(id) => setSelectedSectionId(id)}
+                onUpdateElement={handleUpdateElement}
+                onUpdateSectionProp={handleUpdateSectionProp}
+                onMoveSection={handleMoveSection}
+                onToggleVisibility={handleToggleVisibility}
+                onAddSection={() => setShowAddSectionModal(true)}
+                onSaveSections={handleSaveSections}
+                hasUnsavedChanges={hasUnsavedChanges}
+                isSavingSections={isSavingSections}
+              />
+            )}
           </div>
           )}
         </div>
 
-        {/* LEFT LOVABLE WORKBENCH RAIL: AI CHAT + VISUAL DESIGN + HISTORY (order-1) */}
-        <div className="w-[410px] order-1 bg-white border-r border-slate-200 flex flex-col shrink-0">
-          {/* Workbench Segmented Tabs */}
-          <div className="h-12 px-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between shrink-0">
-            <div className="flex items-center bg-slate-200/60 p-0.5 rounded-xl w-full gap-0.5">
-              <button
-                onClick={() => setActiveRightTab('ai')}
-                className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeRightTab === 'ai'
-                    ? 'bg-white text-slate-900 font-bold shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Wand2 className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Chat</span>
-              </button>
-              <button
-                onClick={() => setActiveRightTab('sections')}
-                className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeRightTab === 'sections'
-                    ? 'bg-white text-slate-900 font-bold shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Layers className="w-3.5 h-3.5 text-slate-700" />
-                <span>Design ({sections.length})</span>
-              </button>
-              <button
-                onClick={() => setActiveRightTab('history')}
-                className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeRightTab === 'history'
-                    ? 'bg-white text-slate-900 font-bold shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <History className="w-3.5 h-3.5 text-slate-700" />
-                <span>History</span>
-              </button>
-            </div>
-          </div>
-
-          {/* TAB 1: SECTION-BASED VISUAL EDITOR */}
-          {activeRightTab === 'sections' && (
+        {/* LEFT LOVABLE CHAT SIDEBAR (order-1, clean Lovable aesthetic - Section Editor moved to Bottom Floating Dock) */}
+        <div className="w-[350px] order-1 bg-white border-r border-slate-200 flex flex-col shrink-0">
+          {showHistoryDrawer ? (
             <div className="flex-1 flex flex-col overflow-hidden text-xs">
-              {/* Section Header Controls */}
-              <div className="p-3 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    <span>Page Layout</span>
-                    {hasUnsavedChanges && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold uppercase tracking-wider">
-                        Unsaved
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-mono">
-                    Route: {activePageSlug}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {hasUnsavedChanges && (
-                    <button
-                      onClick={handleDiscardSectionChanges}
-                      className="px-2 py-1.5 bg-white hover:bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold border border-slate-200 transition-colors cursor-pointer"
-                      title="Discard unsaved changes"
-                    >
-                      Discard
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setShowAddSectionModal(true)}
-                    className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold flex items-center gap-1 border border-slate-200 transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-slate-700" />
-                    <span>Add Section</span>
-                  </button>
-                  <button
-                    onClick={handleSaveSections}
-                    disabled={isSavingSections}
-                    className="relative px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-50 cursor-pointer"
-                  >
-                    {hasUnsavedChanges && !isSavingSections && (
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                    )}
-                    {isSavingSections ? (
-                      <>
-                        <RefreshCw className="w-3 h-3 animate-spin" />
-                        <span>Saving...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Check className="w-3 h-3" />
-                        <span>Save &amp; Deploy</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+              <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryDrawer(false)}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Chat</span>
+                </button>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">History</span>
               </div>
-
-              {/* Live Changes Feedback Bar */}
-              {hasUnsavedChanges && !saveSectionsMsg && (
-                <div className="px-3 py-2 bg-emerald-50/80 border-b border-emerald-200 text-emerald-800 text-[11px] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                    <span className="truncate font-semibold">
-                      Live changes synced to preview{lastLiveSyncAt ? '' : ''} — click Save &amp; Deploy to publish
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Save Success Banner */}
-              {saveSectionsMsg && (
-                <div className="p-2.5 bg-emerald-50 border-b border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="truncate font-medium">{saveSectionsMsg}</span>
-                </div>
-              )}
-
-              {/* Body: Section List & Property Inspector */}
-              <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-slate-50/30">
-                {isLoadingSections ? (
-                  <div className="py-12 text-center text-slate-500 space-y-2">
-                    <RefreshCw className="w-6 h-6 mx-auto animate-spin text-slate-800" />
-                    <p className="font-medium">Loading page sections...</p>
-                  </div>
-                ) : sections.length === 0 ? (
-                  <div className="py-12 text-center text-slate-500 space-y-3 p-4 border border-dashed border-slate-200 rounded-2xl bg-white shadow-2xs">
-                    <Layers className="w-8 h-8 mx-auto text-slate-400" />
-                    <p className="font-semibold text-slate-700">No sections on this page yet</p>
-                    <button
-                      onClick={() => setShowAddSectionModal(true)}
-                      className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+              <div className="flex-1 p-3.5 overflow-y-auto space-y-2.5">
+                {historyList && historyList.length > 0 ? (
+                  historyList.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-3 bg-white border border-slate-200 rounded-xl space-y-2 hover:border-slate-300 transition-colors"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add First Section
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {sections.map((section, index) => {
-                      const isSelected = selectedSectionId === section.id;
-                      return (
-                        <div
-                          key={section.id}
-                          className={`rounded-2xl border transition-all ${
-                            isSelected
-                              ? 'bg-slate-50/50 border-2 border-slate-900 shadow-xs'
-                              : 'bg-white border-slate-200 hover:border-slate-300 shadow-2xs'
-                          }`}
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-semibold text-slate-900 text-xs leading-snug">{item.description}</span>
+                        {item.commitSha && (
+                          <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] shrink-0">
+                            {item.commitSha.slice(0, 7)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between text-[10px] text-slate-400">
+                        <span className="capitalize">{item.source}</span>
+                        <button
+                          onClick={() => handleRevertEdit(item.id)}
+                          disabled={revertingId === item.id}
+                          className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                         >
-                          {/* Section Card Row */}
-                          <div
-                            onClick={() => setSelectedSectionId(isSelected ? null : section.id)}
-                            className="p-3 flex items-center justify-between gap-2 cursor-pointer select-none"
-                          >
-                            <div className="flex items-center gap-2.5 truncate">
-                              <span className="w-5 h-5 rounded-md bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 border border-slate-200">
-                                {index + 1}
-                              </span>
-                              <div className="truncate">
-                                <span className={`font-bold block truncate text-xs ${section.isVisible ? 'text-slate-900' : 'text-slate-400 line-through'}`}>
-                                  {section.name}
-                                </span>
-                                <span className="text-[10px] text-slate-400 font-mono block">
-                                  {section.type}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* Actions toolbar */}
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className="flex items-center gap-1 shrink-0"
-                            >
-                              <button
-                                onClick={() => handleMoveSection(index, 'up')}
-                                disabled={index === 0}
-                                title="Move up"
-                                className="p-1 text-slate-400 hover:text-slate-800 disabled:opacity-20 hover:bg-slate-100 rounded cursor-pointer"
-                              >
-                                <ArrowUp className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleMoveSection(index, 'down')}
-                                disabled={index === sections.length - 1}
-                                title="Move down"
-                                className="p-1 text-slate-400 hover:text-slate-800 disabled:opacity-20 hover:bg-slate-100 rounded cursor-pointer"
-                              >
-                                <ArrowDown className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleToggleVisibility(section.id)}
-                                title={section.isVisible ? 'Hide Section' : 'Show Section'}
-                                className={`p-1 rounded cursor-pointer ${section.isVisible ? 'text-slate-400 hover:text-slate-800 hover:bg-slate-100' : 'text-amber-700 bg-amber-50'}`}
-                              >
-                                {section.isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                              </button>
-                              <button
-                                onClick={() => handleDuplicateSection(section, index)}
-                                title="Duplicate section"
-                                className="p-1 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded cursor-pointer"
-                              >
-                                <Copy className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteSection(section.id)}
-                                title="Delete section"
-                                className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                              <div className="w-px h-3.5 bg-slate-200 mx-0.5" />
-                              <button
-                                onClick={() => setSelectedSectionId(isSelected ? null : section.id)}
-                                className="p-1 text-slate-400 hover:text-slate-800 cursor-pointer"
-                              >
-                                {isSelected ? <ChevronUp className="w-4 h-4 text-slate-800" /> : <ChevronDown className="w-4 h-4" />}
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Section Property Inspector Accordion */}
-                          {isSelected && (
-                            <div className="p-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl space-y-3">
-                              <div className="flex items-center justify-between pb-1.5 border-b border-slate-200">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                                  <Settings2 className="w-3.5 h-3.5" /> Customize Section Props
-                                </span>
-                                <span className="text-[10px] text-slate-400 font-mono">
-                                  ID: {section.id}
-                                </span>
-                              </div>
-
-                              {/* Section Title Editor */}
-                              <div>
-                                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                                  Display Label
-                                </label>
-                                <input
-                                  type="text"
-                                  value={section.name}
-                                  onChange={(e) => handleUpdateSectionName(section.id, e.target.value)}
-                                  className="w-full p-2 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-slate-900 focus:border-slate-900 focus:outline-none shadow-2xs"
-                                />
-                              </div>
-
-                              {/* Dynamic Fields from Schema */}
-                              {selectedSectionDef?.schema ? (
-                                Object.entries(selectedSectionDef.schema).map(([propKey, schemaDef]) => {
-                                  const val = section.props?.[propKey] ?? schemaDef.default ?? '';
-
-                                  if (schemaDef.type === 'select') {
-                                    return (
-                                      <div key={propKey}>
-                                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                                          {schemaDef.label}
-                                        </label>
-                                        <select
-                                          value={val}
-                                          onChange={(e) => handleUpdateSectionProp(section.id, propKey, e.target.value)}
-                                          className="w-full p-2 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-slate-900 focus:outline-none capitalize shadow-2xs"
-                                        >
-                                          {schemaDef.options?.map((opt) => (
-                                            <option key={opt} value={opt}>
-                                              {opt}
-                                            </option>
-                                          ))}
-                                        </select>
-                                      </div>
-                                    );
-                                  }
-
-                                  if (schemaDef.type === 'textarea') {
-                                    return (
-                                      <div key={propKey}>
-                                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                                          {schemaDef.label}
-                                        </label>
-                                        <textarea
-                                          rows={3}
-                                          value={val}
-                                          onChange={(e) => handleUpdateSectionProp(section.id, propKey, e.target.value)}
-                                          className="w-full p-2 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-slate-900 focus:outline-none resize-none shadow-2xs"
-                                        />
-                                      </div>
-                                    );
-                                  }
-
-                                  if (schemaDef.type === 'boolean') {
-                                    return (
-                                      <div key={propKey} className="flex items-center justify-between pt-1">
-                                        <label className="text-[11px] font-semibold text-slate-700">
-                                          {schemaDef.label}
-                                        </label>
-                                        <button
-                                          type="button"
-                                          onClick={() => handleUpdateSectionProp(section.id, propKey, !val)}
-                                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                                            val ? 'bg-slate-900' : 'bg-slate-300'
-                                          }`}
-                                        >
-                                          <span
-                                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                                              val ? 'translate-x-4' : 'translate-x-0'
-                                            }`}
-                                          />
-                                        </button>
-                                      </div>
-                                    );
-                                  }
-
-                                  if (schemaDef.type === 'number') {
-                                    return (
-                                      <div key={propKey}>
-                                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                                          {schemaDef.label}
-                                        </label>
-                                        <input
-                                          type="number"
-                                          value={val}
-                                          onChange={(e) => handleUpdateSectionProp(section.id, propKey, Number(e.target.value))}
-                                          className="w-full p-2 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-slate-900 focus:outline-none shadow-2xs"
-                                        />
-                                      </div>
-                                    );
-                                  }
-
-                                  if (schemaDef.type === 'media') {
-                                    return (
-                                      <div key={propKey} className="space-y-1.5">
-                                        <label className="block text-[11px] font-semibold text-slate-700">
-                                          {schemaDef.label}
-                                        </label>
-                                        <input
-                                          type="text"
-                                          value={val}
-                                          placeholder="https://..."
-                                          onChange={(e) => handleUpdateSectionProp(section.id, propKey, e.target.value)}
-                                          className="w-full p-2 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-slate-900 focus:outline-none font-mono shadow-2xs"
-                                        />
-                                        {val && typeof val === 'string' && val.startsWith('http') && (
-                                          <div className="h-20 w-full rounded-xl overflow-hidden border border-slate-200 bg-white mt-1">
-                                            <img src={val} alt="Preview" className="w-full h-full object-cover" />
-                                          </div>
-                                        )}
-                                      </div>
-                                    );
-                                  }
-
-                                  // Default 'text'
-                                  return (
-                                    <div key={propKey}>
-                                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                                        {schemaDef.label}
-                                      </label>
-                                      <input
-                                        type="text"
-                                        value={val}
-                                        onChange={(e) => handleUpdateSectionProp(section.id, propKey, e.target.value)}
-                                        className="w-full p-2 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-slate-900 focus:outline-none shadow-2xs"
-                                      />
-                                    </div>
-                                  );
-                                })
-                              ) : (
-                                Object.entries(section.props || {}).map(([key, val]) => (
-                                  <div key={key}>
-                                    <label className="block text-[11px] font-semibold text-slate-700 mb-1 capitalize">
-                                      {key.replace(/([A-Z])/g, ' $1')}
-                                    </label>
-                                    <input
-                                      type="text"
-                                      value={typeof val === 'object' ? JSON.stringify(val) : String(val)}
-                                      onChange={(e) => handleUpdateSectionProp(section.id, key, e.target.value)}
-                                      className="w-full p-2 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-slate-900 focus:outline-none shadow-2xs"
-                                    />
-                                  </div>
-                                ))
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                          <RotateCcw className={`w-3 h-3 ${revertingId === item.id ? 'animate-spin' : ''}`} />
+                          <span>Restore</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-8 text-center text-slate-400 space-y-2">
+                    <History className="w-7 h-7 mx-auto text-slate-300" />
+                    <p>No committed edits yet.</p>
                   </div>
                 )}
               </div>
             </div>
-          )}
-
-          {/* TAB 2: LOVABLE-STYLE CONVERSATIONAL AI ASSISTANT */}
-          {activeRightTab === 'ai' && (
-            <div className="flex-1 flex flex-col overflow-hidden text-xs bg-slate-50/40">
-              {/* Target Context & Quota Strip */}
-              <div className="px-3.5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-[10px] border border-slate-200 shrink-0">
-                    {activePageSlug}
-                  </span>
-                  {selectedSection ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold truncate">
-                      <span>Target: {selectedSection.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedSectionId(null)}
-                        className="hover:text-indigo-950 cursor-pointer"
-                        title="Target entire page instead"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ) : (
-                    <span className="text-[10px] text-slate-400 truncate">Whole page context</span>
-                  )}
-                </div>
-                <span className="text-[10px] font-semibold text-slate-500 shrink-0">
-                  {website.aiEditsUsed} edits
-                </span>
-              </div>
-
+          ) : (
+            <div className="flex-1 flex flex-col overflow-hidden text-xs bg-white">
               {/* Conversational Stream */}
-              <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+              <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+                <div className="text-center text-[11px] text-slate-400">
+                  Today at {new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+                </div>
+
                 {chatMessages.length === 0 && (
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xs">
-                    <div className="flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shrink-0">
-                        <Wand2 className="w-3.5 h-3.5" />
-                      </span>
-                      <div>
-                        <h4 className="font-bold text-slate-900 text-xs">Build with Lovable AI</h4>
-                        <p className="text-[11px] text-slate-500">
-                          Describe a change or click any section in Preview to target it.
-                        </p>
-                      </div>
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2">
+                    <div className="font-semibold text-slate-800 text-xs flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                      <span>Ready to customize {storeInfo?.name || 'your store'}</span>
                     </div>
-                    <div className="space-y-1.5 pt-1">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                        Try a prompt
-                      </span>
-                      {getQuickSeeds().map((seed, i) => (
-                        <button
-                          key={i}
-                          onClick={() => handleGenerateAiProposal(seed)}
-                          className="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/60 text-slate-700 hover:text-indigo-900 text-[11px] border border-slate-200 hover:border-indigo-200 transition-colors flex items-center justify-between gap-2 group cursor-pointer"
-                        >
-                          <span className="truncate">{seed}</span>
-                          <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-indigo-600 shrink-0" />
-                        </button>
-                      ))}
-                    </div>
+                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                      Ask below to edit sections with AI, or use the floating dock at the bottom of the preview to select and edit any <code className="text-slate-700">section</code>, <code className="text-slate-700">div</code>, <code className="text-slate-700">p</code>, or text directly.
+                    </p>
                   </div>
                 )}
 
@@ -2063,117 +1724,155 @@ export function WebsiteBuilderStudio() {
                     className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
                   >
                     {msg.role === 'user' ? (
-                      <div className="max-w-[88%] rounded-2xl rounded-tr-sm bg-slate-900 text-white px-3.5 py-2.5 text-xs shadow-xs space-y-1">
-                        {msg.targetSectionName && (
-                          <span className="inline-block px-1.5 py-0.2 rounded bg-white/15 text-[9px] font-semibold">
-                            @{msg.targetSectionName}
-                          </span>
-                        )}
-                        <p className="leading-relaxed">{msg.content}</p>
+                      <div className="max-w-[85%] rounded-2xl bg-slate-100 text-slate-800 px-3.5 py-2 text-xs italic border border-slate-200/60">
+                        {msg.content}
                       </div>
                     ) : (
-                      <div className="w-full rounded-2xl rounded-tl-sm bg-white border border-slate-200 p-3.5 space-y-2.5 shadow-2xs">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
-                            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                            <span>OmniStore AI</span>
-                          </span>
-                          {msg.proposal && (
-                            <span className="text-[10px] font-mono text-slate-400">
-                              {msg.proposal.targetFile}
+                      <div className="w-full space-y-2.5">
+                        {/* Fast Visual Edit / AI Card matching Lovable */}
+                        <div className="w-full rounded-2xl border border-blue-200/80 bg-white p-3 space-y-2.5 shadow-2xs">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-slate-900 text-xs">
+                              {msg.targetSectionName === 'Fast Visual Edit' ? 'Fast Visual Edit' : 'Lovable AI Edit'}
                             </span>
-                          )}
-                        </div>
-                        <p className="text-slate-700 leading-relaxed">{msg.content}</p>
+                            <Bookmark className="w-3.5 h-3.5 text-slate-400" />
+                          </div>
 
-                        {msg.proposal && (
-                          <>
-                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedProposalIds((prev) => ({
+                                  ...prev,
+                                  [msg.id]: !prev[msg.id],
+                                }))
+                              }
+                              className="py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-medium text-[11px] cursor-pointer"
+                            >
+                              Details
+                            </button>
+
+                            {msg.proposal && !msg.applied && activeProposal?.proposalId === msg.proposal.proposalId ? (
+                              <button
+                                type="button"
+                                onClick={() => handleApplyProposal(msg.proposal)}
+                                disabled={isApplyingProposal}
+                                className="py-1.5 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold text-[11px] cursor-pointer disabled:opacity-50"
+                              >
+                                {isApplyingProposal ? 'Saving...' : 'Apply & Save'}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setStageView('preview')}
+                                className="py-1.5 px-2 rounded-xl border border-blue-100 bg-blue-50/70 text-blue-500 font-medium text-[11px] cursor-pointer"
+                              >
+                                {msg.applied ? 'Saved' : 'Previewing'}
+                              </button>
+                            )}
+                          </div>
+
+                          {expandedProposalIds[msg.id] && msg.proposal && (
+                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1">
                               {msg.proposal.diffSummary.map((item, idx) => (
                                 <div key={idx} className="flex items-start gap-1.5 text-[11px] text-slate-700">
                                   <Check className="w-3 h-3 text-emerald-600 mt-0.5 shrink-0" />
                                   <span>{item}</span>
                                 </div>
                               ))}
-                            </div>
-
-                            <div className="flex items-center gap-1.5 pt-1">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveProposal(msg.proposal || null);
-                                  setStageView('code');
-                                }}
-                                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] flex items-center gap-1 cursor-pointer"
-                              >
-                                <Code2 className="w-3 h-3" />
-                                <span>Code</span>
-                              </button>
-
-                              {!msg.applied && activeProposal?.proposalId === msg.proposal.proposalId ? (
-                                <>
+                              <div className="flex items-center gap-2 pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveProposal(msg.proposal || null);
+                                    setStageView('code');
+                                  }}
+                                  className="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                                >
+                                  View Code
+                                </button>
+                                {!msg.applied && (
                                   <button
                                     type="button"
                                     onClick={handleDiscardAiProposal}
-                                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] cursor-pointer"
+                                    className="text-[10px] font-semibold text-slate-500 hover:underline cursor-pointer"
                                   >
                                     Restore
                                   </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleApplyProposal(msg.proposal)}
-                                    disabled={isApplyingProposal}
-                                    className="flex-1 py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
-                                  >
-                                    {isApplyingProposal ? (
-                                      <RefreshCw className="w-3 h-3 animate-spin" />
-                                    ) : (
-                                      <Check className="w-3 h-3" />
-                                    )}
-                                    <span>{isApplyingProposal ? 'Saving...' : 'Apply & Publish'}</span>
-                                  </button>
-                                </>
-                              ) : msg.applied ? (
-                                <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                                  <CheckCircle2 className="w-3 h-3" /> Committed
-                                </span>
-                              ) : null}
+                                )}
+                              </div>
                             </div>
-                          </>
-                        )}
+                          )}
+                        </div>
+
+                        <p className="text-slate-700 text-xs leading-relaxed px-0.5">{msg.content}</p>
+
+                        <div className="flex items-center gap-3 text-slate-400 px-0.5">
+                          <button
+                            type="button"
+                            onClick={handleDiscardAiProposal}
+                            className="hover:text-slate-700 cursor-pointer"
+                            title="Undo"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                          </button>
+                          <ThumbsUp className="w-3 h-3 hover:text-slate-700 cursor-pointer" />
+                          <ThumbsDown className="w-3 h-3 hover:text-slate-700 cursor-pointer" />
+                          <Copy
+                            className="w-3 h-3 hover:text-slate-700 cursor-pointer"
+                            onClick={() => navigator.clipboard?.writeText(msg.content)}
+                          />
+                          <MoreHorizontal className="w-3 h-3" />
+                          <span className="text-[10px] ml-auto">Today</span>
+                        </div>
                       </div>
                     )}
                   </div>
                 ))}
 
                 {isGeneratingProposal && (
-                  <div className="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-2.5 text-slate-600 shadow-2xs">
-                    <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
-                    <span className="text-xs font-medium">Updating preview and generating code...</span>
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex items-center gap-2 text-slate-600">
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-600" />
+                    <span className="text-xs">Editing storefront...</span>
                   </div>
                 )}
 
                 {proposalSuccessMsg && (
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span className="font-medium">{proposalSuccessMsg}</span>
+                  <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-[11px] flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>{proposalSuccessMsg}</span>
                   </div>
                 )}
               </div>
 
-              {/* Pinned Bottom Prompt Composer */}
-              <div className="p-3 bg-white border-t border-slate-200 shrink-0 space-y-2">
-                <div className="relative">
+              {/* Suggestion Pills + Pinned Bottom Composer ("Ask Lovable...") */}
+              <div className="p-3 bg-white shrink-0 space-y-2">
+                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+                  {getQuickSeeds()
+                    .slice(0, 3)
+                    .map((seed, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => handleGenerateAiProposal(seed)}
+                        className="px-2.5 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[11px] text-slate-700 whitespace-nowrap cursor-pointer transition-colors"
+                      >
+                        {seed}
+                      </button>
+                    ))}
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 focus-within:bg-white focus-within:border-slate-300 transition-colors p-2.5 space-y-2">
                   <textarea
                     rows={2}
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     placeholder={
-                      selectedSection
-                        ? `Ask AI to edit "${selectedSection.name}"...`
-                        : 'Ask AI to edit layout, copy, or add a section...'
+                      selectedElement
+                        ? `Ask Lovable to edit <${selectedElement.tagName}>...`
+                        : 'Ask Lovable...'
                     }
-                    className="w-full p-2.5 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                    className="w-full bg-transparent text-slate-900 text-xs focus:outline-none resize-none placeholder:text-slate-400"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || !e.shiftKey)) {
                         e.preventDefault();
@@ -2181,80 +1880,32 @@ export function WebsiteBuilderStudio() {
                       }
                     }}
                   />
-                  <button
-                    type="button"
-                    onClick={() => handleGenerateAiProposal()}
-                    disabled={isGeneratingProposal || !aiPrompt.trim()}
-                    className="absolute right-2 bottom-2 p-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 cursor-pointer transition-colors shadow-xs"
-                    title="Send prompt (Enter)"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-slate-400 px-0.5">
-                  <span>Enter to apply live &middot; Shift+Enter for new line</span>
-                  {selectedSection && (
-                    <span className="text-indigo-600 font-semibold truncate max-w-[140px]">
-                      @{selectedSection.name}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: EDIT AUDIT LOG & UNDO */}
-          {activeRightTab === 'history' && (
-            <div className="flex-1 p-4 overflow-y-auto space-y-3 text-xs bg-slate-50/30">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  Git Commit Audit Trail
-                </span>
-                <span className="text-[10px] text-slate-500 font-mono">
-                  {website.repoFullName}
-                </span>
-              </div>
-
-              {historyList && historyList.length > 0 ? (
-                historyList.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-3.5 bg-white border border-slate-200 rounded-2xl space-y-2 hover:border-slate-300 transition-colors shadow-2xs"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="font-bold text-slate-900 text-xs leading-snug">
-                        {item.description}
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setShowAddSectionModal(true)}
+                      className="w-7 h-7 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer"
+                      title="Add Section Block"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-medium text-slate-700">
+                        Build
                       </span>
-                      {item.commitSha && (
-                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[10px] shrink-0 border border-slate-200">
-                          {item.commitSha.slice(0, 7)}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-100">
-                      <span className="capitalize">{item.source} {item.aiModel ? `(${item.aiModel})` : ''}</span>
-                      <span>{new Date(item.createdAt).toLocaleString()}</span>
-                    </div>
-
-                    <div className="pt-1 flex justify-end">
                       <button
-                        onClick={() => handleRevertEdit(item.id)}
-                        disabled={revertingId === item.id}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold flex items-center gap-1 transition-colors disabled:opacity-50 cursor-pointer border border-slate-200"
+                        type="button"
+                        onClick={() => handleGenerateAiProposal()}
+                        disabled={isGeneratingProposal || !aiPrompt.trim()}
+                        className="w-7 h-7 rounded-full bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center disabled:opacity-30 cursor-pointer transition-colors"
+                        title="Send prompt"
                       >
-                        <RotateCcw className={`w-3 h-3 ${revertingId === item.id ? 'animate-spin' : ''}`} />
-                        <span>Revert (Undo)</span>
+                        <ArrowUp className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
-                ))
-              ) : (
-                <div className="p-8 text-center text-slate-500 space-y-2 bg-white border border-slate-200 rounded-2xl shadow-2xs">
-                  <History className="w-8 h-8 mx-auto text-slate-400" />
-                  <p className="font-semibold text-slate-700">No custom edits committed yet.</p>
                 </div>
-              )}
+              </div>
             </div>
           )}
         </div>
