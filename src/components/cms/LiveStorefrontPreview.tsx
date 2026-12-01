@@ -506,9 +506,16 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
 
               const renderInnerSection = () => {
                 if (sec.type === 'hero' || sec.type === 'HeroBanner') {
+                  const heroBg = p.bgColor || p.backgroundColor || '#0f172a';
+                  const heroText = p.textColor || '#ffffff';
+                  const ctaBg = p.ctaBgColor || p.buttonColor || p.accentColor || accentColor;
+                  const ctaTextCol = p.ctaTextColor || p.buttonTextColor || '#ffffff';
+                  const fontCls = p.fontStyle === 'serif' ? 'font-serif' : p.fontStyle === 'mono' ? 'font-mono' : '';
+                  const btnRadius = p.ctaRounded === 'full' ? 'rounded-full' : p.ctaRounded === 'none' ? 'rounded-none' : 'rounded-xl';
                   return (
                     <section
-                      className="relative py-24 md:py-32 px-6 overflow-hidden flex items-center justify-center bg-slate-900 text-white"
+                      className={`relative py-24 md:py-32 px-6 overflow-hidden flex items-center justify-center ${fontCls}`}
+                      style={{ backgroundColor: heroBg, color: heroText }}
                     >
                       {p.backgroundUrl && (
                         <img
@@ -522,10 +529,15 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                         style={{ opacity: Number(p.overlayOpacity ?? 45) / 100 }}
                       />
                       <div className="relative z-10 max-w-4xl mx-auto text-center space-y-5">
+                        {(p.badgeText || p.eyebrow) && (
+                          <span className="inline-block px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] font-bold uppercase tracking-[0.2em]">
+                            {p.badgeText || p.eyebrow}
+                          </span>
+                        )}
                         <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
                           {p.headline || p.heading || `${storeName} Collection`}
                         </h1>
-                        <p className="text-base md:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed">
+                        <p className="text-base md:text-lg opacity-85 max-w-2xl mx-auto leading-relaxed">
                           {p.subheadline || p.subheading || 'Curated products engineered with timeless design.'}
                         </p>
                         <div className="pt-2">
@@ -535,8 +547,8 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                               e.stopPropagation();
                               navigateToSlug(p.ctaUrl || '/products');
                             }}
-                            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-xs text-white shadow-lg transition-transform hover:scale-105 cursor-pointer"
-                            style={{ backgroundColor: accentColor }}
+                            className={`inline-flex items-center gap-2 px-7 py-3.5 ${btnRadius} font-bold text-xs shadow-lg transition-transform hover:scale-105 cursor-pointer`}
+                            style={{ backgroundColor: ctaBg, color: ctaTextCol }}
                           >
                             <span>{p.ctaText || 'Shop New Arrivals'}</span>
                             <ArrowRight className="w-4 h-4" />
@@ -548,17 +560,25 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                 }
 
                 if (sec.type === 'promo-banner' || sec.type === 'AnnouncementBar') {
+                  const bannerBg = p.bgColor || p.backgroundColor || '#0f172a';
+                  const bannerText = p.textColor || '#ffffff';
+                  const badge = p.badgeText || p.badge;
+                  const msg = p.message || p.text || 'Limited Time Storefront Offer';
+                  const linkLabel = p.buttonText || p.linkText;
                   return (
-                    <section className="py-3.5 px-6 bg-slate-900 text-white text-xs text-center">
+                    <section
+                      className="py-3.5 px-6 text-xs text-center transition-colors"
+                      style={{ backgroundColor: bannerBg, color: bannerText }}
+                    >
                       <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-3">
-                        {p.badgeText && (
+                        {badge && (
                           <span className="px-2.5 py-0.5 rounded-full bg-white/15 font-bold uppercase tracking-wider text-[10px]">
-                            {p.badgeText}
+                            {badge}
                           </span>
                         )}
-                        <span className="font-medium">{p.message || 'Limited Time Storefront Offer'}</span>
-                        {p.buttonText && (
-                          <span className="underline font-bold">{p.buttonText}</span>
+                        <span className="font-medium">{msg}</span>
+                        {linkLabel && (
+                          <span className="underline font-bold">{linkLabel}</span>
                         )}
                       </div>
                     </section>
@@ -569,18 +589,25 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                   const limit = Number(p.limit || 8);
                   const cols = Number(p.columns || 4);
                   const list = filteredProducts.slice(0, limit);
+                  const secBg = p.bgColor || p.backgroundColor || 'transparent';
+                  const secText = p.textColor || '#0f172a';
+                  const fontCls = p.fontStyle === 'serif' ? 'font-serif' : p.fontStyle === 'mono' ? 'font-mono' : '';
                   return (
-                    <section className="max-w-7xl mx-auto px-6 py-14 space-y-8">
+                    <section
+                      className={`px-6 py-14 transition-colors ${fontCls}`}
+                      style={{ backgroundColor: secBg, color: secText }}
+                    >
+                      <div className="max-w-7xl mx-auto space-y-8">
                       <div className="text-center max-w-2xl mx-auto space-y-2">
-                        {p.showBadge && p.badgeText && (
-                          <span className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase tracking-wider border border-slate-200">
+                        {(p.showBadge || p.badgeText) && p.badgeText && (
+                          <span className="inline-block px-3 py-1 rounded-full bg-slate-900/5 text-[10px] font-bold uppercase tracking-wider border border-current/15">
                             {p.badgeText}
                           </span>
                         )}
-                        <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
                           {p.title || 'Trending Essentials'}
                         </h2>
-                        {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                        {p.subtitle && <p className="text-sm opacity-75">{p.subtitle}</p>}
                         {activeSlug === '/products' && categories.length > 0 && (
                           <div className="flex flex-wrap items-center justify-center gap-2 pt-3" onClick={(e) => e.stopPropagation()}>
                             <button
@@ -612,20 +639,27 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                         )}
                       </div>
                       <ProductShowcaseGrid products={list} columns={cols} currencySymbol={currencySymbol} />
+                      </div>
                     </section>
                   );
                 }
 
                 if (sec.type === 'brand-story' || sec.type === 'RichText') {
                   const imgLeft = p.imagePosition === 'left';
+                  const storyBg = p.bgColor || p.backgroundColor || '#f8fafc';
+                  const storyText = p.textColor || '#0f172a';
+                  const fontCls = p.fontStyle === 'serif' ? 'font-serif' : '';
                   return (
-                    <section className="max-w-7xl mx-auto px-6 py-14">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center bg-slate-50 rounded-3xl p-8 md:p-12 border border-slate-200">
+                    <section className={`max-w-7xl mx-auto px-6 py-14 ${fontCls}`}>
+                      <div
+                        className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center rounded-3xl p-8 md:p-12 border border-slate-200 transition-colors"
+                        style={{ backgroundColor: storyBg, color: storyText }}
+                      >
                         <div className={`space-y-4 ${imgLeft ? 'md:order-2' : ''}`}>
-                          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
                             {p.heading || 'Rooted in Authenticity & Craft'}
                           </h2>
-                          <p className="text-sm text-slate-600 leading-relaxed">
+                          <p className="text-sm opacity-80 leading-relaxed">
                             {p.storyText || p.content || 'Thoughtfully crafted designs made to endure.'}
                           </p>
                           {p.quoteAuthor && (
