@@ -1241,13 +1241,22 @@ export const SEOStudio: React.FC = () => {
             {/* Keyword Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {(aiResult?.keywordInsights || [
-                { keyword: `buy ${storeName.toLowerCase()} online`, intent: 'transactional', relevanceScore: 98, searchVolume: 'High', competition: 'Low' },
-                { keyword: `${detectedNiche.toLowerCase()} accessories india`, intent: 'commercial', relevanceScore: 95, searchVolume: 'High', competition: 'Medium' },
-                { keyword: `best ${detectedNiche.toLowerCase()} 2026`, intent: 'informational', relevanceScore: 88, searchVolume: 'Medium', competition: 'Low' },
-                { keyword: `${storeName.toLowerCase()} official store`, intent: 'transactional', relevanceScore: 94, searchVolume: 'Medium', competition: 'Low' },
-                { keyword: `luxury ${detectedNiche.toLowerCase()} deals`, intent: 'commercial', relevanceScore: 91, searchVolume: 'High', competition: 'Medium' },
-                { keyword: `custom handcrafted ${detectedNiche.toLowerCase()}`, intent: 'transactional', relevanceScore: 89, searchVolume: 'Medium', competition: 'Low' },
-              ])
+                { keyword: `buy ${storeName.toLowerCase()} online`, intent: 'transactional', searchVolume: 'High', competition: 'Low' },
+                { keyword: `${detectedNiche.toLowerCase()} accessories india`, intent: 'commercial', searchVolume: 'High', competition: 'Medium' },
+                { keyword: `best ${detectedNiche.toLowerCase()} 2026`, intent: 'informational', searchVolume: 'Medium', competition: 'Low' },
+                { keyword: `${storeName.toLowerCase()} official store`, intent: 'transactional', searchVolume: 'Medium', competition: 'Low' },
+                { keyword: `luxury ${detectedNiche.toLowerCase()} deals`, intent: 'commercial', searchVolume: 'High', competition: 'Medium' },
+                { keyword: `custom handcrafted ${detectedNiche.toLowerCase()}`, intent: 'transactional', searchVolume: 'Medium', competition: 'Low' },
+              ].map((item) => {
+                const tokens = item.keyword.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 2);
+                const storeCorpus = `${storeName} ${detectedNiche} ${siteTitle} ${metaDesc}`.toLowerCase();
+                const matchRatio = tokens.length > 0 ? tokens.filter((t) => storeCorpus.includes(t)).length / tokens.length : 0;
+                const intentPts = item.intent === 'transactional' ? 20 : item.intent === 'commercial' ? 16 : 12;
+                const volPts = item.searchVolume === 'High' ? 12 : item.searchVolume === 'Medium' ? 8 : 4;
+                const compPts = item.competition === 'Low' ? 8 : item.competition === 'Medium' ? 5 : 2;
+                const relevanceScore = Math.max(25, Math.min(99, Math.round(matchRatio * 55) + intentPts + volPts + compPts));
+                return { ...item, relevanceScore };
+              }))
                 .filter((k: any) => activeKeywordFilter === 'ALL' || k.intent === activeKeywordFilter)
                 .map((kw: any, idx: number) => (
                   <div
