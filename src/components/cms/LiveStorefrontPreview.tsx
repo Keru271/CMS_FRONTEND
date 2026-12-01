@@ -53,6 +53,36 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
     activeSlugRef.current = activeSlug;
   }, [activeSlug]);
 
+  // Inject live Schema.org JSON-LD structured data into the storefront preview head
+  useEffect(() => {
+    if (typeof document === 'undefined' || !setup) return;
+    let schemaText = theme?.seoStructuredDataJson;
+    if (!schemaText) {
+      schemaText = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Organization',
+            name: setup.name || 'OmniStore',
+            ...(setup.description ? { description: setup.description } : {}),
+          },
+          {
+            '@type': 'WebSite',
+            name: theme?.seoSiteTitle || setup.name || 'OmniStore',
+          },
+        ],
+      });
+    }
+    let scriptEl = document.head.querySelector('script[data-omnistore-schema="true"]') as HTMLScriptElement | null;
+    if (!scriptEl) {
+      scriptEl = document.createElement('script');
+      scriptEl.type = 'application/ld+json';
+      scriptEl.setAttribute('data-omnistore-schema', 'true');
+      document.head.appendChild(scriptEl);
+    }
+    scriptEl.textContent = schemaText;
+  }, [setup, theme]);
+
   useEffect(() => {
     setActiveSlug(pageSlug || '/');
   }, [pageSlug]);

@@ -6195,6 +6195,19 @@ export const cmsService = {
     return response.data;
   },
 
+  async getSchemaRecommendations(): Promise<any> {
+    const response = await apiClient.get('/seo/schema-recommendations');
+    return response.data;
+  },
+
+  async applySchemaRecommendations(schemaTypes?: string[], jsonLd?: string): Promise<any> {
+    const response = await apiClient.post('/seo/schema-recommendations/apply', {
+      schemaTypes,
+      jsonLd,
+    });
+    return response.data;
+  },
+
   async getProductSeo(productId: string): Promise<ProductSeoData> {
     const response = await apiClient.get<ProductSeoData>(`/seo/product/${productId}`);
     return response.data;

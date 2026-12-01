@@ -44,6 +44,7 @@ import { cmsService } from '@/src/services/cmsService';
 import { GlobalSeoData, ProductSeoData, CMSProduct } from '@/src/types';
 import { useCMSContext } from '@/src/context/CMSContext';
 import DragDropUpload from '@/src/components/ui/DragDropUpload';
+import { SchemaRecommendationPanel } from './SchemaRecommendationPanel';
 
 export const SEOStudio: React.FC = () => {
   const { activeStore, merchantData, currencySymbol = '₹' } = useCMSContext();
@@ -691,7 +692,7 @@ export const SEOStudio: React.FC = () => {
           { id: 'KEYWORDS', label: 'AI Keyword Strategy', icon: Key },
           { id: 'RICH_RESULTS', label: 'Rich Results & Schema', icon: ShieldCheck },
           { id: 'ROBOTS', label: 'Robots.txt & Crawlers', icon: FileCode },
-          { id: 'SCHEMA', label: 'JSON-LD Raw Data', icon: Code2 },
+          { id: 'SCHEMA', label: 'Schema Recommendations', icon: Code2 },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -1433,27 +1434,39 @@ export const SEOStudio: React.FC = () => {
 
       {/* TAB 8: JSON-LD RAW SCHEMA */}
       {activeTab === 'SCHEMA' && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
-                JSON-LD Structured Data Schema
-              </h3>
-              <p className="text-xs text-slate-500">
-                Embed schema.org microdata into your store HTML for rich Google search cards & rating stars.
-              </p>
-            </div>
-            <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-              Valid JSON-LD
-            </span>
-          </div>
-
-          <textarea
-            rows={14}
-            value={structuredData}
-            onChange={(e) => setStructuredData(e.target.value)}
-            className="w-full p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-950 text-indigo-300 font-mono text-xs focus:outline-none leading-relaxed"
+        <div className="space-y-6">
+          <SchemaRecommendationPanel
+            onSchemaApplied={(newJson, message) => {
+              setStructuredData(newJson);
+              setToastMessage({
+                text: message || 'Schema markup applied and saved to storefront!',
+                type: 'success',
+              });
+            }}
           />
+
+          <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
+                  JSON-LD Structured Data Schema
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Embed schema.org microdata into your store HTML for rich Google search cards &amp; rating stars.
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                Valid JSON-LD
+              </span>
+            </div>
+
+            <textarea
+              rows={14}
+              value={structuredData}
+              onChange={(e) => setStructuredData(e.target.value)}
+              className="w-full p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-950 text-indigo-300 font-mono text-xs focus:outline-none leading-relaxed"
+            />
+          </div>
         </div>
       )}
 
