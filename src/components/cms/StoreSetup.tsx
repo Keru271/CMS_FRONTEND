@@ -216,6 +216,34 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
     setFormData({ ...formData, [field]: value });
   };
 
+  const handlePersistAsset = async (field: 'logo' | 'favicon', url: string) => {
+    if (!formData) return;
+    const nextFormData = { ...formData, [field]: url };
+    setFormData(nextFormData);
+    try {
+      const updated = await cmsService.updateStoreSetup(nextFormData);
+      setFormData(updated);
+      setInitialData(updated);
+      if (url) {
+        showToast(
+          field === 'favicon'
+            ? 'Favicon uploaded and saved to storefront!'
+            : 'Logo uploaded and saved to storefront!',
+          'success'
+        );
+      }
+      if (onSaved) onSaved(updated);
+    } catch (err: any) {
+      console.error(`Failed to save ${field}:`, err);
+      showToast(
+        url
+          ? `${field === 'favicon' ? 'Favicon' : 'Logo'} uploaded — click Save Changes to persist.`
+          : `Failed to clear ${field}.`,
+        'error'
+      );
+    }
+  };
+
   const handleMaintenanceToggle = async (newVal: boolean) => {
     if (!formData) return;
     const nextFormData = { ...formData, maintenanceMode: newVal };
@@ -595,8 +623,7 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                   fileType="LOGO"
                   currentUrl={formData.logo || undefined}
                   onUploadComplete={(url) => {
-                    handleChange('logo', url);
-                    if (url) showToast('Logo uploaded successfully!', 'success');
+                    void handlePersistAsset('logo', url);
                   }}
                   hint="PNG or SVG with transparent background recommended."
                   previewShape="square"
@@ -656,8 +683,7 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                   fileType="FAVICON"
                   currentUrl={formData.favicon || undefined}
                   onUploadComplete={(url) => {
-                    handleChange('favicon', url);
-                    if (url) showToast('Favicon uploaded successfully!', 'success');
+                    void handlePersistAsset('favicon', url);
                   }}
                   hint="ICO or 32×32 PNG for best browser compatibility."
                   previewShape="favicon"
