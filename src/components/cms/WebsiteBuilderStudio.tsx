@@ -108,11 +108,13 @@ export function WebsiteBuilderStudio() {
 
   // Phase 3: Visual Section State
   const [sections, setSections] = useState<SectionBlock[]>([]);
+  const [savedSectionsSnapshot, setSavedSectionsSnapshot] = useState<string>('');
   const [sectionLibrary, setSectionLibrary] = useState<SectionDefinition[]>([]);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [isLoadingSections, setIsLoadingSections] = useState(false);
   const [isSavingSections, setIsSavingSections] = useState(false);
   const [saveSectionsMsg, setSaveSectionsMsg] = useState('');
+  const [lastLiveSyncAt, setLastLiveSyncAt] = useState<number | null>(null);
   const [showAddSectionModal, setShowAddSectionModal] = useState(false);
   const [sectionCategoryFilter, setSectionCategoryFilter] = useState('all');
   const [sectionSearchQuery, setSectionSearchQuery] = useState('');
@@ -203,9 +205,11 @@ export function WebsiteBuilderStudio() {
     try {
       setIsLoadingSections(true);
       const res = await websiteService.getSections(slug);
-      setSections(res.sections || []);
-      if (res.sections && res.sections.length > 0) {
-        setSelectedSectionId(res.sections[0].id);
+      const loadedSections = res.sections || [];
+      setSections(loadedSections);
+      setSavedSectionsSnapshot(JSON.stringify(loadedSections));
+      if (loadedSections.length > 0) {
+        setSelectedSectionId(loadedSections[0].id);
       } else {
         setSelectedSectionId(null);
       }
@@ -222,7 +226,40 @@ export function WebsiteBuilderStudio() {
     }
   }, [activePageSlug, website?.id]);
 
-  // Listen to postMessage from preview iframe
+  const hasUnsavedChanges = savedSectionsSnapshot !== '' && JSON.stringify(sections) !== savedSectionsSnapshot;
+
+  const syncPreviewLive = (scrollToSection = false) => {
+    const targetWindow = iframeRef.current?.contentWindow;
+    if (!targetWindow) return;
+    targetWindow.postMessage(
+      {
+        type: 'LIVE_SECTIONS_UPDATE',
+        sections,
+        selectedSectionId,
+        hasUnsavedChanges,
+        storefrontAiEnabled: isStorefrontAiActive,
+        scrollToSection,
+      },
+      '*'
+    );
+    setLastLiveSyncAt(Date.now());
+  };
+
+  // Push live updates instantaneously to the preview iframe on every edit
+  useEffect(() => {
+    if (!isLoadingSections && website) {
+      syncPreviewLive(false);
+    }
+  }, [sections, isStorefrontAiActive]);
+
+  // Highlight & scroll selected section in preview when user picks a different section
+  useEffect(() => {
+    if (!isLoadingSections && website && selectedSectionId) {
+      syncPreviewLive(true);
+    }
+  }, [selectedSectionId]);
+
+  // Listen to postMessage from preview iframe (section clicks + ready handshake)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.data?.type === 'SELECT_SECTION' || event.data?.type === 'SECTION_CLICKED') {
@@ -231,21 +268,31 @@ export function WebsiteBuilderStudio() {
           setSelectedSectionId(targetId);
           setActiveRightTab('sections');
         }
+      } else if (event.data?.type === 'PREVIEW_READY') {
+        syncPreviewLive(false);
       }
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, []);
+  });
 
   const handleToggleStorefrontAi = async () => {
     const nextState = !isStorefrontAiActive;
     setIsStorefrontAiActive(nextState);
     try {
       await cmsService.updateStoreTheme({ storefrontAiEnabled: nextState } as any);
-      setIframeKey((k) => k + 1);
     } catch (err) {
       console.error('Failed to toggle Storefront AI:', err);
     }
+  };
+
+  const handleDiscardSectionChanges = () => {
+    if (!savedSectionsSnapshot) return;
+    try {
+      const restored = JSON.parse(savedSectionsSnapshot);
+      setSections(restored);
+      setSaveSectionsMsg('');
+    } catch {}
   };
 
   // Poll real Netlify deploy status while a build is active
@@ -501,8 +548,8 @@ export function WebsiteBuilderStudio() {
       setSaveSectionsMsg('');
       const result = await websiteService.saveSections(activePageSlug, sections);
       if (result.success) {
-        setSaveSectionsMsg(`Saved ${result.sectionCount} sections! Generated TSX committed to GitHub.`);
-        setIframeKey((k) => k + 1);
+        setSavedSectionsSnapshot(JSON.stringify(sections));
+        setSaveSectionsMsg(`Saved ${result.sectionCount} sections! Live preview & GitHub synced.`);
         if (website && !website.netlifyId?.startsWith('net_')) {
           setWebsite({
             ...website,
@@ -1360,6 +1407,7 @@ export function WebsiteBuilderStudio() {
                 key={iframeKey}
                 ref={iframeRef}
                 src={previewIframeUrl}
+                onLoad={() => syncPreviewLive(false)}
                 title="Storefront Live Preview"
                 className="w-full h-full border-0 bg-white flex-1"
               />
@@ -1414,14 +1462,28 @@ export function WebsiteBuilderStudio() {
               {/* Section Header Controls */}
               <div className="p-3 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block">
-                    Page Layout
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <span>Page Layout</span>
+                    {hasUnsavedChanges && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold uppercase tracking-wider">
+                        Unsaved
+                      </span>
+                    )}
                   </span>
                   <span className="text-[10px] text-slate-400 font-mono">
                     Route: {activePageSlug}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  {hasUnsavedChanges && (
+                    <button
+                      onClick={handleDiscardSectionChanges}
+                      className="px-2 py-1.5 bg-white hover:bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold border border-slate-200 transition-colors cursor-pointer"
+                      title="Discard unsaved changes"
+                    >
+                      Discard
+                    </button>
+                  )}
                   <button
                     onClick={() => setShowAddSectionModal(true)}
                     className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold flex items-center gap-1 border border-slate-200 transition-colors cursor-pointer"
@@ -1432,8 +1494,11 @@ export function WebsiteBuilderStudio() {
                   <button
                     onClick={handleSaveSections}
                     disabled={isSavingSections}
-                    className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+                    className="relative px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all disabled:opacity-50 cursor-pointer"
                   >
+                    {hasUnsavedChanges && !isSavingSections && (
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                    )}
                     {isSavingSections ? (
                       <>
                         <RefreshCw className="w-3 h-3 animate-spin" />
@@ -1442,12 +1507,24 @@ export function WebsiteBuilderStudio() {
                     ) : (
                       <>
                         <Check className="w-3 h-3" />
-                        <span>Save & Deploy</span>
+                        <span>Save &amp; Deploy</span>
                       </>
                     )}
                   </button>
                 </div>
               </div>
+
+              {/* Live Changes Feedback Bar */}
+              {hasUnsavedChanges && !saveSectionsMsg && (
+                <div className="px-3 py-2 bg-emerald-50/80 border-b border-emerald-200 text-emerald-800 text-[11px] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                    <span className="truncate font-semibold">
+                      Live changes synced to preview{lastLiveSyncAt ? '' : ''} — click Save &amp; Deploy to publish
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* Save Success Banner */}
               {saveSectionsMsg && (

@@ -33,10 +33,21 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [activeSlug, setActiveSlug] = useState(pageSlug || '/');
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
+  const [hasUnsavedDraft, setHasUnsavedDraft] = useState(false);
+  const [liveSyncPulse, setLiveSyncPulse] = useState(false);
+  const [storefrontAiVisible, setStorefrontAiVisible] = useState<boolean | null>(null);
+  const [isEmbedded, setIsEmbedded] = useState(false);
 
   useEffect(() => {
     setActiveSlug(pageSlug || '/');
   }, [pageSlug]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsEmbedded(window.parent !== window);
+    }
+  }, []);
 
   useEffect(() => {
     if (storeIdParam && typeof window !== 'undefined') {
@@ -46,6 +57,42 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
     }
     loadPreviewData(activeSlug);
   }, [activeSlug, storeIdParam]);
+
+  // Listen for live real-time section/theme updates from WebsiteBuilderStudio
+  useEffect(() => {
+    let pulseTimer: ReturnType<typeof setTimeout> | null = null;
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'LIVE_SECTIONS_UPDATE') {
+        if (Array.isArray(event.data.sections)) {
+          setSections(event.data.sections);
+        }
+        if (event.data.selectedSectionId !== undefined) {
+          setSelectedSectionId(event.data.selectedSectionId);
+          if (event.data.scrollToSection && event.data.selectedSectionId) {
+            setTimeout(() => {
+              const node = document.querySelector(`[data-preview-section-id="${event.data.selectedSectionId}"]`);
+              node?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 60);
+          }
+        }
+        if (event.data.hasUnsavedChanges !== undefined) {
+          setHasUnsavedDraft(Boolean(event.data.hasUnsavedChanges));
+        }
+        if (event.data.storefrontAiEnabled !== undefined) {
+          setStorefrontAiVisible(Boolean(event.data.storefrontAiEnabled));
+        }
+        setLiveSyncPulse(true);
+        if (pulseTimer) clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(() => setLiveSyncPulse(false), 1600);
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => {
+      window.removeEventListener('message', handleMessage);
+      if (pulseTimer) clearTimeout(pulseTimer);
+    };
+  }, []);
 
   const loadPreviewData = async (slugToLoad: string) => {
     try {
@@ -65,14 +112,21 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
       setProducts(Array.isArray(prodRes) ? prodRes : []);
       setCategories(Array.isArray(catRes) ? catRes : []);
       setMenus(Array.isArray(menuRes) ? menuRes : []);
+      if (themeRes && themeRes.storefrontAiEnabled !== undefined) {
+        setStorefrontAiVisible(Boolean(themeRes.storefrontAiEnabled));
+      }
     } catch (err) {
       console.error('Failed to load storefront preview:', err);
     } finally {
       setLoading(false);
+      if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'PREVIEW_READY' }, '*');
+      }
     }
   };
 
   const selectSectionInEditor = (sectionId: string) => {
+    setSelectedSectionId(sectionId);
     if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'SELECT_SECTION', sectionId }, '*');
     }
@@ -259,284 +313,274 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
             .filter((s) => s.isVisible !== false)
             .map((sec) => {
               const p = sec.props || {};
-              const wrapperClass = 'cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-slate-900/20 relative group';
+              const isSelected = isEmbedded && selectedSectionId === sec.id;
+              const wrapperClass = `cursor-pointer transition-all relative group ${
+                isSelected
+                  ? 'ring-2 ring-inset ring-indigo-500'
+                  : 'hover:ring-2 hover:ring-inset hover:ring-slate-900/20'
+              }`;
 
-              if (sec.type === 'hero' || sec.type === 'HeroBanner') {
-                return (
-                  <section
-                    key={sec.id}
-                    onClick={() => selectSectionInEditor(sec.id)}
-                    className={`${wrapperClass} relative py-24 md:py-32 px-6 overflow-hidden flex items-center justify-center bg-slate-900 text-white`}
-                  >
-                    {p.backgroundUrl && (
-                      <img
-                        src={p.backgroundUrl}
-                        alt={p.headline || p.heading || 'Hero'}
-                        className="absolute inset-0 w-full h-full object-cover"
+              const renderInnerSection = () => {
+                if (sec.type === 'hero' || sec.type === 'HeroBanner') {
+                  return (
+                    <section
+                      className="relative py-24 md:py-32 px-6 overflow-hidden flex items-center justify-center bg-slate-900 text-white"
+                    >
+                      {p.backgroundUrl && (
+                        <img
+                          src={p.backgroundUrl}
+                          alt={p.headline || p.heading || 'Hero'}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      )}
+                      <div
+                        className="absolute inset-0 bg-black"
+                        style={{ opacity: Number(p.overlayOpacity ?? 45) / 100 }}
                       />
-                    )}
-                    <div
-                      className="absolute inset-0 bg-black"
-                      style={{ opacity: Number(p.overlayOpacity ?? 45) / 100 }}
-                    />
-                    <div className="relative z-10 max-w-4xl mx-auto text-center space-y-5">
-                      <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
-                        {p.headline || p.heading || `${storeName} Collection`}
-                      </h1>
-                      <p className="text-base md:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed">
-                        {p.subheadline || p.subheading || 'Curated products engineered with timeless design.'}
-                      </p>
-                      <div className="pt-2">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveSlug(p.ctaUrl || '/products');
-                          }}
-                          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-xs text-white shadow-lg transition-transform hover:scale-105 cursor-pointer"
-                          style={{ backgroundColor: accentColor }}
-                        >
-                          <span>{p.ctaText || 'Shop New Arrivals'}</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </section>
-                );
-              }
-
-              if (sec.type === 'promo-banner' || sec.type === 'AnnouncementBar') {
-                return (
-                  <section
-                    key={sec.id}
-                    onClick={() => selectSectionInEditor(sec.id)}
-                    className={`${wrapperClass} py-3.5 px-6 bg-slate-900 text-white text-xs text-center`}
-                  >
-                    <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-3">
-                      {p.badgeText && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-white/15 font-bold uppercase tracking-wider text-[10px]">
-                          {p.badgeText}
-                        </span>
-                      )}
-                      <span className="font-medium">{p.message || 'Limited Time Storefront Offer'}</span>
-                      {p.buttonText && (
-                        <span className="underline font-bold">{p.buttonText}</span>
-                      )}
-                    </div>
-                  </section>
-                );
-              }
-
-              if (sec.type === 'featured-products' || sec.type === 'ProductGrid') {
-                const limit = Number(p.limit || 8);
-                const cols = Number(p.columns || 4);
-                const list = filteredProducts.slice(0, limit);
-                return (
-                  <section
-                    key={sec.id}
-                    onClick={() => selectSectionInEditor(sec.id)}
-                    className={`${wrapperClass} max-w-7xl mx-auto px-6 py-14 space-y-8`}
-                  >
-                    <div className="text-center max-w-2xl mx-auto space-y-2">
-                      {p.showBadge && p.badgeText && (
-                        <span className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase tracking-wider border border-slate-200">
-                          {p.badgeText}
-                        </span>
-                      )}
-                      <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        {p.title || 'Trending Essentials'}
-                      </h2>
-                      {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
-                    </div>
-                    <ProductShowcaseGrid products={list} columns={cols} currencySymbol={currencySymbol} />
-                  </section>
-                );
-              }
-
-              if (sec.type === 'brand-story' || sec.type === 'RichText') {
-                const imgLeft = p.imagePosition === 'left';
-                return (
-                  <section
-                    key={sec.id}
-                    onClick={() => selectSectionInEditor(sec.id)}
-                    className={`${wrapperClass} max-w-7xl mx-auto px-6 py-14`}
-                  >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center bg-slate-50 rounded-3xl p-8 md:p-12 border border-slate-200">
-                      <div className={`space-y-4 ${imgLeft ? 'md:order-2' : ''}`}>
-                        <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                          {p.heading || 'Rooted in Authenticity & Craft'}
-                        </h2>
-                        <p className="text-sm text-slate-600 leading-relaxed">
-                          {p.storyText || p.content || 'Thoughtfully crafted designs made to endure.'}
+                      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-5">
+                        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+                          {p.headline || p.heading || `${storeName} Collection`}
+                        </h1>
+                        <p className="text-base md:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed">
+                          {p.subheadline || p.subheading || 'Curated products engineered with timeless design.'}
                         </p>
-                        {p.quoteAuthor && (
-                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">
-                            — {p.quoteAuthor}
-                          </p>
+                        <div className="pt-2">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveSlug(p.ctaUrl || '/products');
+                            }}
+                            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-xs text-white shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                            style={{ backgroundColor: accentColor }}
+                          >
+                            <span>{p.ctaText || 'Shop New Arrivals'}</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </section>
+                  );
+                }
+
+                if (sec.type === 'promo-banner' || sec.type === 'AnnouncementBar') {
+                  return (
+                    <section className="py-3.5 px-6 bg-slate-900 text-white text-xs text-center">
+                      <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-3">
+                        {p.badgeText && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/15 font-bold uppercase tracking-wider text-[10px]">
+                            {p.badgeText}
+                          </span>
+                        )}
+                        <span className="font-medium">{p.message || 'Limited Time Storefront Offer'}</span>
+                        {p.buttonText && (
+                          <span className="underline font-bold">{p.buttonText}</span>
                         )}
                       </div>
-                      {p.imageUrl && (
-                        <div className={`aspect-[4/3] rounded-2xl overflow-hidden bg-slate-200 ${imgLeft ? 'md:order-1' : ''}`}>
-                          <img src={p.imageUrl} alt={p.heading || 'Brand Story'} className="w-full h-full object-cover" />
-                        </div>
-                      )}
-                    </div>
-                  </section>
-                );
-              }
+                    </section>
+                  );
+                }
 
-              if (sec.type === 'lookbook-grid' || sec.type === 'CategoryGrid' || sec.type === 'CollectionGrid') {
-                const imgs = [p.image1, p.image2, p.image3].filter(Boolean);
-                return (
-                  <section
-                    key={sec.id}
-                    onClick={() => selectSectionInEditor(sec.id)}
-                    className={`${wrapperClass} max-w-7xl mx-auto px-6 py-14 space-y-8`}
-                  >
-                    <div className="text-center max-w-2xl mx-auto space-y-2">
-                      <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        {p.title || 'The Visual Lookbook'}
-                      </h2>
-                      {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                      {imgs.length > 0
-                        ? imgs.map((img, i) => (
-                            <div key={i} className="aspect-[3/4] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
-                              <img src={img} alt={`Lookbook ${i + 1}`} className="w-full h-full object-cover" />
-                            </div>
-                          ))
-                        : categories.slice(0, 3).map((cat) => (
-                            <div key={cat.id} className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                              <h3 className="font-bold text-slate-900">{cat.name}</h3>
-                            </div>
-                          ))}
-                    </div>
-                  </section>
-                );
-              }
-
-              if (sec.type === 'testimonials' || sec.type === 'TestimonialCarousel') {
-                const quotes = [
-                  { text: p.quote1, author: p.author1 },
-                  { text: p.quote2, author: p.author2 },
-                ].filter((q) => q.text);
-                return (
-                  <section
-                    key={sec.id}
-                    onClick={() => selectSectionInEditor(sec.id)}
-                    className={`${wrapperClass} bg-slate-50 border-y border-slate-200 py-14 px-6`}
-                  >
-                    <div className="max-w-5xl mx-auto space-y-8">
-                      <div className="text-center space-y-2">
-                        <h2 className="text-2xl font-extrabold text-slate-900">{p.title || 'Customer Reviews'}</h2>
+                if (sec.type === 'featured-products' || sec.type === 'ProductGrid') {
+                  const limit = Number(p.limit || 8);
+                  const cols = Number(p.columns || 4);
+                  const list = filteredProducts.slice(0, limit);
+                  return (
+                    <section className="max-w-7xl mx-auto px-6 py-14 space-y-8">
+                      <div className="text-center max-w-2xl mx-auto space-y-2">
+                        {p.showBadge && p.badgeText && (
+                          <span className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase tracking-wider border border-slate-200">
+                            {p.badgeText}
+                          </span>
+                        )}
+                        <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                          {p.title || 'Trending Essentials'}
+                        </h2>
                         {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {quotes.map((q, idx) => (
-                          <div key={idx} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-                            <div className="flex gap-1 text-amber-500">
-                              {[...Array(5)].map((_, s) => (
-                                <Star key={s} className="w-3.5 h-3.5 fill-current" />
-                              ))}
-                            </div>
-                            <p className="text-sm text-slate-700 leading-relaxed">&ldquo;{q.text}&rdquo;</p>
-                            <p className="text-xs font-bold text-slate-900">{q.author}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </section>
-                );
-              }
+                      <ProductShowcaseGrid products={list} columns={cols} currencySymbol={currencySymbol} />
+                    </section>
+                  );
+                }
 
-              if (sec.type === 'faq') {
-                const faqs = [
-                  { q: p.q1, a: p.a1 },
-                  { q: p.q2, a: p.a2 },
-                  { q: p.q3, a: p.a3 },
-                ].filter((f) => f.q);
-                return (
-                  <section
-                    key={sec.id}
-                    onClick={() => selectSectionInEditor(sec.id)}
-                    className={`${wrapperClass} max-w-3xl mx-auto px-6 py-14 space-y-6`}
-                  >
-                    <div className="text-center space-y-2">
-                      <h2 className="text-2xl font-extrabold text-slate-900">{p.title || 'Frequently Asked Questions'}</h2>
-                      {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
-                    </div>
-                    <div className="space-y-3">
-                      {faqs.map((item, idx) => {
-                        const isOpen = openFaqIndex === idx;
-                        return (
-                          <div key={idx} className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setOpenFaqIndex(isOpen ? null : idx);
-                              }}
-                              className="w-full px-5 py-4 text-left flex items-center justify-between text-sm font-bold text-slate-900 cursor-pointer"
-                            >
-                              <span>{item.q}</span>
-                              {isOpen ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                            </button>
-                            {isOpen && (
-                              <div className="px-5 pb-4 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                                {item.a}
+                if (sec.type === 'brand-story' || sec.type === 'RichText') {
+                  const imgLeft = p.imagePosition === 'left';
+                  return (
+                    <section className="max-w-7xl mx-auto px-6 py-14">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center bg-slate-50 rounded-3xl p-8 md:p-12 border border-slate-200">
+                        <div className={`space-y-4 ${imgLeft ? 'md:order-2' : ''}`}>
+                          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                            {p.heading || 'Rooted in Authenticity & Craft'}
+                          </h2>
+                          <p className="text-sm text-slate-600 leading-relaxed">
+                            {p.storyText || p.content || 'Thoughtfully crafted designs made to endure.'}
+                          </p>
+                          {p.quoteAuthor && (
+                            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">
+                              — {p.quoteAuthor}
+                            </p>
+                          )}
+                        </div>
+                        {p.imageUrl && (
+                          <div className={`aspect-[4/3] rounded-2xl overflow-hidden bg-slate-200 ${imgLeft ? 'md:order-1' : ''}`}>
+                            <img src={p.imageUrl} alt={p.heading || 'Brand Story'} className="w-full h-full object-cover" />
+                          </div>
+                        )}
+                      </div>
+                    </section>
+                  );
+                }
+
+                if (sec.type === 'lookbook-grid' || sec.type === 'CategoryGrid' || sec.type === 'CollectionGrid') {
+                  const imgs = [p.image1, p.image2, p.image3].filter(Boolean);
+                  return (
+                    <section className="max-w-7xl mx-auto px-6 py-14 space-y-8">
+                      <div className="text-center max-w-2xl mx-auto space-y-2">
+                        <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                          {p.title || 'The Visual Lookbook'}
+                        </h2>
+                        {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        {imgs.length > 0
+                          ? imgs.map((img, i) => (
+                              <div key={i} className="aspect-[3/4] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+                                <img src={img} alt={`Lookbook ${i + 1}`} className="w-full h-full object-cover" />
                               </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                );
-              }
-
-              if (sec.type === 'newsletter' || sec.type === 'NewsletterSignup') {
-                return (
-                  <section
-                    key={sec.id}
-                    onClick={() => selectSectionInEditor(sec.id)}
-                    className={`${wrapperClass} py-14 px-6`}
-                  >
-                    <div className="max-w-3xl mx-auto rounded-3xl bg-slate-900 text-white p-8 md:p-12 text-center space-y-4">
-                      <h2 className="text-2xl font-extrabold">{p.headline || 'Join Our Insider Circle'}</h2>
-                      <p className="text-xs md:text-sm text-slate-300 max-w-md mx-auto">
-                        {p.subtitle || 'Subscribe for private releases and exclusive member offers.'}
-                      </p>
-                      <div className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto pt-2" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="email"
-                          placeholder="you@example.com"
-                          className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-400 focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          className="px-5 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs cursor-pointer hover:bg-slate-100"
-                        >
-                          {p.buttonText || 'Subscribe Now'}
-                        </button>
+                            ))
+                          : categories.slice(0, 3).map((cat) => (
+                              <div key={cat.id} className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                                <h3 className="font-bold text-slate-900">{cat.name}</h3>
+                              </div>
+                            ))}
                       </div>
-                      {p.disclaimer && <p className="text-[11px] text-slate-400">{p.disclaimer}</p>}
+                    </section>
+                  );
+                }
+
+                if (sec.type === 'testimonials' || sec.type === 'TestimonialCarousel') {
+                  const quotes = [
+                    { text: p.quote1, author: p.author1 },
+                    { text: p.quote2, author: p.author2 },
+                  ].filter((q) => q.text);
+                  return (
+                    <section className="bg-slate-50 border-y border-slate-200 py-14 px-6">
+                      <div className="max-w-5xl mx-auto space-y-8">
+                        <div className="text-center space-y-2">
+                          <h2 className="text-2xl font-extrabold text-slate-900">{p.title || 'Customer Reviews'}</h2>
+                          {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {quotes.map((q, idx) => (
+                            <div key={idx} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                              <div className="flex gap-1 text-amber-500">
+                                {[...Array(5)].map((_, s) => (
+                                  <Star key={s} className="w-3.5 h-3.5 fill-current" />
+                                ))}
+                              </div>
+                              <p className="text-sm text-slate-700 leading-relaxed">&ldquo;{q.text}&rdquo;</p>
+                              <p className="text-xs font-bold text-slate-900">{q.author}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </section>
+                  );
+                }
+
+                if (sec.type === 'faq') {
+                  const faqs = [
+                    { q: p.q1, a: p.a1 },
+                    { q: p.q2, a: p.a2 },
+                    { q: p.q3, a: p.a3 },
+                  ].filter((f) => f.q);
+                  return (
+                    <section className="max-w-3xl mx-auto px-6 py-14 space-y-6">
+                      <div className="text-center space-y-2">
+                        <h2 className="text-2xl font-extrabold text-slate-900">{p.title || 'Frequently Asked Questions'}</h2>
+                        {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                      </div>
+                      <div className="space-y-3">
+                        {faqs.map((item, idx) => {
+                          const isOpen = openFaqIndex === idx;
+                          return (
+                            <div key={idx} className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setOpenFaqIndex(isOpen ? null : idx);
+                                }}
+                                className="w-full px-5 py-4 text-left flex items-center justify-between text-sm font-bold text-slate-900 cursor-pointer"
+                              >
+                                <span>{item.q}</span>
+                                {isOpen ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
+                              </button>
+                              {isOpen && (
+                                <div className="px-5 pb-4 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                                  {item.a}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                }
+
+                if (sec.type === 'newsletter' || sec.type === 'NewsletterSignup') {
+                  return (
+                    <section className="py-14 px-6">
+                      <div className="max-w-3xl mx-auto rounded-3xl bg-slate-900 text-white p-8 md:p-12 text-center space-y-4">
+                        <h2 className="text-2xl font-extrabold">{p.headline || 'Join Our Insider Circle'}</h2>
+                        <p className="text-xs md:text-sm text-slate-300 max-w-md mx-auto">
+                          {p.subtitle || 'Subscribe for private releases and exclusive member offers.'}
+                        </p>
+                        <div className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto pt-2" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="email"
+                            placeholder="you@example.com"
+                            className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-400 focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            className="px-5 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs cursor-pointer hover:bg-slate-100"
+                          >
+                            {p.buttonText || 'Subscribe Now'}
+                          </button>
+                        </div>
+                        {p.disclaimer && <p className="text-[11px] text-slate-400">{p.disclaimer}</p>}
+                      </div>
+                    </section>
+                  );
+                }
+
+                return (
+                  <section className="max-w-5xl mx-auto px-6 py-10 text-center">
+                    <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{sec.type}</p>
+                      <h3 className="text-lg font-bold text-slate-900 mt-1">{sec.name}</h3>
                     </div>
                   </section>
                 );
-              }
+              };
 
               return (
-                <section
+                <div
                   key={sec.id}
+                  data-preview-section-id={sec.id}
                   onClick={() => selectSectionInEditor(sec.id)}
-                  className={`${wrapperClass} max-w-5xl mx-auto px-6 py-10 text-center`}
+                  className={wrapperClass}
                 >
-                  <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{sec.type}</p>
-                    <h3 className="text-lg font-bold text-slate-900 mt-1">{sec.name}</h3>
-                  </div>
-                </section>
+                  {isSelected && (
+                    <div className="absolute top-2.5 left-2.5 z-30 px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold shadow-md flex items-center gap-1.5 pointer-events-none">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                      <span>Editing: {sec.name}</span>
+                    </div>
+                  )}
+                  {renderInnerSection()}
+                </div>
               );
             })
         )}
@@ -567,6 +611,24 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
           <p>{theme?.footerCopyright || `© ${new Date().getFullYear()} ${storeName}. All rights reserved.`}</p>
         </div>
       </footer>
+
+      {/* LIVE SYNC STATUS & STOREFRONT AI WIDGET OVERLAYS */}
+      {isEmbedded && (liveSyncPulse || hasUnsavedDraft) && (
+        <div className="fixed bottom-4 left-4 z-40 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-[11px] font-semibold shadow-lg backdrop-blur flex items-center gap-2 pointer-events-none">
+          <span className={`w-2 h-2 rounded-full ${liveSyncPulse ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'}`} />
+          <span>{liveSyncPulse ? 'Live changes synced' : 'Live draft preview (unsaved)'}</span>
+        </div>
+      )}
+
+      {storefrontAiVisible && (
+        <div
+          className="fixed bottom-4 right-4 z-40 px-3.5 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 pointer-events-none"
+          title="Storefront AI Assistant is active"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          <span>Storefront AI</span>
+        </div>
+      )}
     </div>
   );
 }
