@@ -17,6 +17,7 @@ import {
   WebsitePage,
   SectionDefinition,
 } from '@/src/services/websiteService';
+import DragDropUpload from '@/src/components/ui/DragDropUpload';
 
 interface Props {
   isOpen: boolean;
@@ -327,15 +328,14 @@ export function AddPageWizardModal({ isOpen, onClose, onPageCreated, sectionLibr
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">
-                    OpenGraph Social Image URL
-                  </label>
-                  <input
-                    type="text"
-                    value={ogImage}
-                    onChange={(e) => setOgImage(e.target.value)}
-                    placeholder="https://.../preview.jpg"
-                    className="w-full p-2 bg-white border border-slate-200 rounded-xl text-slate-900 font-mono focus:ring-1 focus:ring-slate-900"
+                  <DragDropUpload
+                    label="OpenGraph Social Image"
+                    currentUrl={ogImage}
+                    onUploadComplete={(url) => setOgImage(url)}
+                    folder="seo"
+                    fileType="IMAGE"
+                    previewShape="rectangle"
+                    hint="Drag & drop a social preview image, or paste a direct URL."
                   />
                 </div>
               </div>
