@@ -1,0 +1,641 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import {
+  ShoppingBag,
+  Search,
+  Star,
+  ChevronDown,
+  ChevronUp,
+  ArrowRight,
+  Sparkles,
+  RefreshCw,
+  ShieldCheck,
+  Truck,
+} from 'lucide-react';
+import { cmsService } from '@/src/services/cmsService';
+import { websiteService, SectionBlock } from '@/src/services/websiteService';
+
+interface Props {
+  pageSlug?: string;
+  storeIdParam?: string;
+}
+
+export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
+  const [loading, setLoading] = useState(true);
+  const [setup, setSetup] = useState<any>(null);
+  const [theme, setTheme] = useState<any>(null);
+  const [sections, setSections] = useState<SectionBlock[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [menus, setMenus] = useState<any[]>([]);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [activeSlug, setActiveSlug] = useState(pageSlug || '/');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    setActiveSlug(pageSlug || '/');
+  }, [pageSlug]);
+
+  useEffect(() => {
+    if (storeIdParam && typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('active_store_id', storeIdParam);
+      } catch {}
+    }
+    loadPreviewData(activeSlug);
+  }, [activeSlug, storeIdParam]);
+
+  const loadPreviewData = async (slugToLoad: string) => {
+    try {
+      setLoading(true);
+      const [setupRes, themeRes, secRes, prodRes, catRes, menuRes] = await Promise.all([
+        cmsService.getStoreSetup(true).catch(() => null),
+        cmsService.getStoreTheme().catch(() => null),
+        websiteService.getSections(slugToLoad).catch(() => ({ page: null, sections: [] })),
+        cmsService.getProducts().catch(() => []),
+        cmsService.getCategories(true).catch(() => []),
+        cmsService.getMenus(true).catch(() => []),
+      ]);
+
+      setSetup(setupRes);
+      setTheme(themeRes);
+      setSections(Array.isArray(secRes?.sections) ? secRes.sections : []);
+      setProducts(Array.isArray(prodRes) ? prodRes : []);
+      setCategories(Array.isArray(catRes) ? catRes : []);
+      setMenus(Array.isArray(menuRes) ? menuRes : []);
+    } catch (err) {
+      console.error('Failed to load storefront preview:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const selectSectionInEditor = (sectionId: string) => {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'SELECT_SECTION', sectionId }, '*');
+    }
+  };
+
+  const primaryColor = theme?.themePrimaryColor || '#151413';
+  const accentColor = theme?.themeAccentColor || '#0f172a';
+  const bgColor = theme?.themeBackgroundColor || '#ffffff';
+  const textColor = theme?.themeTextColor || '#0f172a';
+  const storeName = setup?.name || 'OmniStore';
+  const currency = setup?.currency || 'USD';
+  const currencySymbol = currency === 'INR' ? '₹' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : '$';
+
+  const headerMenu = menus.find((m) => {
+    const loc = String(m.location || m.name || '').toLowerCase();
+    return loc.includes('header') || loc.includes('main') || loc.includes('top') || loc.includes('nav');
+  }) || menus[0];
+
+  const navItems = (headerMenu?.items && headerMenu.items.length > 0)
+    ? headerMenu.items
+    : [
+        { id: '1', label: 'Home', url: '/' },
+        { id: '2', label: 'Catalog', url: '/products' },
+        { id: '3', label: 'About', url: '/about' },
+        { id: '4', label: 'FAQ', url: '/faq' },
+      ];
+
+  const filteredProducts = searchTerm.trim()
+    ? products.filter((p) => p.name.toLowerCase().includes(searchTerm.trim().toLowerCase()))
+    : products;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-3 text-slate-500">
+        <RefreshCw className="w-6 h-6 animate-spin text-slate-800" />
+        <p className="text-xs font-medium">Rendering Live Storefront Preview...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="min-h-screen flex flex-col font-sans antialiased"
+      style={{ backgroundColor: bgColor, color: textColor }}
+    >
+      {/* STORE NOTIFICATION BANNER */}
+      {setup?.notificationBannerEnabled && setup.notificationBannerMessage && (
+        <div
+          className="px-4 py-2 text-center text-xs font-medium flex items-center justify-center gap-3"
+          style={{ backgroundColor: primaryColor, color: '#ffffff' }}
+        >
+          {setup.notificationBannerBadge && (
+            <span className="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider">
+              {setup.notificationBannerBadge}
+            </span>
+          )}
+          <span>{setup.notificationBannerMessage}</span>
+          {setup.notificationBannerButtonText && (
+            <button
+              type="button"
+              onClick={() => setActiveSlug(setup.notificationBannerButtonLink || '/products')}
+              className="underline font-bold cursor-pointer"
+            >
+              {setup.notificationBannerButtonText}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* HEADER */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-6 h-16 flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={() => setActiveSlug('/')}
+          className="flex items-center gap-2.5 text-left cursor-pointer"
+        >
+          {setup?.logo && !logoFailed ? (
+            <img
+              src={setup.logo}
+              alt={storeName}
+              onError={() => setLogoFailed(true)}
+              className="h-8 w-8 rounded-lg object-cover border border-slate-200"
+            />
+          ) : (
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-black text-sm"
+              style={{ backgroundColor: primaryColor }}
+            >
+              {storeName.slice(0, 1).toUpperCase()}
+            </div>
+          )}
+          <span className="font-bold text-base tracking-tight text-slate-900">{storeName}</span>
+        </button>
+
+        <nav className="hidden md:flex items-center gap-6">
+          {navItems.map((item: any, idx: number) => (
+            <button
+              key={item.id || idx}
+              type="button"
+              onClick={() => setActiveSlug(item.url || '/')}
+              className={`text-xs font-semibold transition-colors cursor-pointer ${
+                activeSlug === item.url ? 'text-slate-950 underline underline-offset-4' : 'text-slate-600 hover:text-slate-950'
+              }`}
+            >
+              {item.label || item.title}
+            </button>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center bg-slate-100 rounded-full px-3 py-1.5 gap-1.5 border border-slate-200">
+            <Search className="w-3.5 h-3.5 text-slate-400" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search products..."
+              className="bg-transparent text-xs text-slate-800 focus:outline-none w-28"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveSlug('/cart')}
+            className="relative p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors cursor-pointer"
+            title="Shopping Cart"
+          >
+            <ShoppingBag className="w-4 h-4" />
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-slate-900 text-white text-[9px] font-bold flex items-center justify-center">
+              0
+            </span>
+          </button>
+        </div>
+      </header>
+
+      {/* MAIN CONTENT */}
+      <main className="flex-1">
+        {activeSlug === '/products' ? (
+          <section className="max-w-7xl mx-auto px-6 py-12 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+              <div>
+                <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Product Catalog</h1>
+                <p className="text-sm text-slate-500 mt-1">
+                  Showing {filteredProducts.length} live product(s) from your store inventory
+                </p>
+              </div>
+              {categories.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {categories.slice(0, 6).map((cat) => (
+                    <span key={cat.id} className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
+                      {cat.name}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            <ProductShowcaseGrid products={filteredProducts} currencySymbol={currencySymbol} />
+          </section>
+        ) : activeSlug === '/cart' ? (
+          <section className="max-w-3xl mx-auto px-6 py-20 text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto text-slate-700">
+              <ShoppingBag className="w-7 h-7" />
+            </div>
+            <h1 className="text-2xl font-bold text-slate-900">Your Shopping Bag is Empty</h1>
+            <p className="text-sm text-slate-500 max-w-md mx-auto">
+              Customers will see their cart items, applied discounts, shipping estimates, and checkout buttons here.
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveSlug('/products')}
+              className="px-6 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs cursor-pointer"
+              style={{ backgroundColor: primaryColor }}
+            >
+              Browse Catalog
+            </button>
+          </section>
+        ) : sections.filter((s) => s.isVisible !== false).length === 0 ? (
+          <section className="max-w-4xl mx-auto px-6 py-20 text-center space-y-4">
+            <Sparkles className="w-10 h-10 text-slate-300 mx-auto" />
+            <h2 className="text-xl font-bold text-slate-900">No Sections Configured for {activeSlug}</h2>
+            <p className="text-sm text-slate-500">Add sections from the right panel and click Save &amp; Deploy to preview them instantly.</p>
+          </section>
+        ) : (
+          sections
+            .filter((s) => s.isVisible !== false)
+            .map((sec) => {
+              const p = sec.props || {};
+              const wrapperClass = 'cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-slate-900/20 relative group';
+
+              if (sec.type === 'hero' || sec.type === 'HeroBanner') {
+                return (
+                  <section
+                    key={sec.id}
+                    onClick={() => selectSectionInEditor(sec.id)}
+                    className={`${wrapperClass} relative py-24 md:py-32 px-6 overflow-hidden flex items-center justify-center bg-slate-900 text-white`}
+                  >
+                    {p.backgroundUrl && (
+                      <img
+                        src={p.backgroundUrl}
+                        alt={p.headline || p.heading || 'Hero'}
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                    )}
+                    <div
+                      className="absolute inset-0 bg-black"
+                      style={{ opacity: Number(p.overlayOpacity ?? 45) / 100 }}
+                    />
+                    <div className="relative z-10 max-w-4xl mx-auto text-center space-y-5">
+                      <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+                        {p.headline || p.heading || `${storeName} Collection`}
+                      </h1>
+                      <p className="text-base md:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed">
+                        {p.subheadline || p.subheading || 'Curated products engineered with timeless design.'}
+                      </p>
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveSlug(p.ctaUrl || '/products');
+                          }}
+                          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-xs text-white shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                          style={{ backgroundColor: accentColor }}
+                        >
+                          <span>{p.ctaText || 'Shop New Arrivals'}</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                );
+              }
+
+              if (sec.type === 'promo-banner' || sec.type === 'AnnouncementBar') {
+                return (
+                  <section
+                    key={sec.id}
+                    onClick={() => selectSectionInEditor(sec.id)}
+                    className={`${wrapperClass} py-3.5 px-6 bg-slate-900 text-white text-xs text-center`}
+                  >
+                    <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-3">
+                      {p.badgeText && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-white/15 font-bold uppercase tracking-wider text-[10px]">
+                          {p.badgeText}
+                        </span>
+                      )}
+                      <span className="font-medium">{p.message || 'Limited Time Storefront Offer'}</span>
+                      {p.buttonText && (
+                        <span className="underline font-bold">{p.buttonText}</span>
+                      )}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (sec.type === 'featured-products' || sec.type === 'ProductGrid') {
+                const limit = Number(p.limit || 8);
+                const cols = Number(p.columns || 4);
+                const list = filteredProducts.slice(0, limit);
+                return (
+                  <section
+                    key={sec.id}
+                    onClick={() => selectSectionInEditor(sec.id)}
+                    className={`${wrapperClass} max-w-7xl mx-auto px-6 py-14 space-y-8`}
+                  >
+                    <div className="text-center max-w-2xl mx-auto space-y-2">
+                      {p.showBadge && p.badgeText && (
+                        <span className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase tracking-wider border border-slate-200">
+                          {p.badgeText}
+                        </span>
+                      )}
+                      <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        {p.title || 'Trending Essentials'}
+                      </h2>
+                      {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                    </div>
+                    <ProductShowcaseGrid products={list} columns={cols} currencySymbol={currencySymbol} />
+                  </section>
+                );
+              }
+
+              if (sec.type === 'brand-story' || sec.type === 'RichText') {
+                const imgLeft = p.imagePosition === 'left';
+                return (
+                  <section
+                    key={sec.id}
+                    onClick={() => selectSectionInEditor(sec.id)}
+                    className={`${wrapperClass} max-w-7xl mx-auto px-6 py-14`}
+                  >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center bg-slate-50 rounded-3xl p-8 md:p-12 border border-slate-200">
+                      <div className={`space-y-4 ${imgLeft ? 'md:order-2' : ''}`}>
+                        <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                          {p.heading || 'Rooted in Authenticity & Craft'}
+                        </h2>
+                        <p className="text-sm text-slate-600 leading-relaxed">
+                          {p.storyText || p.content || 'Thoughtfully crafted designs made to endure.'}
+                        </p>
+                        {p.quoteAuthor && (
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">
+                            — {p.quoteAuthor}
+                          </p>
+                        )}
+                      </div>
+                      {p.imageUrl && (
+                        <div className={`aspect-[4/3] rounded-2xl overflow-hidden bg-slate-200 ${imgLeft ? 'md:order-1' : ''}`}>
+                          <img src={p.imageUrl} alt={p.heading || 'Brand Story'} className="w-full h-full object-cover" />
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (sec.type === 'lookbook-grid' || sec.type === 'CategoryGrid' || sec.type === 'CollectionGrid') {
+                const imgs = [p.image1, p.image2, p.image3].filter(Boolean);
+                return (
+                  <section
+                    key={sec.id}
+                    onClick={() => selectSectionInEditor(sec.id)}
+                    className={`${wrapperClass} max-w-7xl mx-auto px-6 py-14 space-y-8`}
+                  >
+                    <div className="text-center max-w-2xl mx-auto space-y-2">
+                      <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        {p.title || 'The Visual Lookbook'}
+                      </h2>
+                      {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                      {imgs.length > 0
+                        ? imgs.map((img, i) => (
+                            <div key={i} className="aspect-[3/4] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+                              <img src={img} alt={`Lookbook ${i + 1}`} className="w-full h-full object-cover" />
+                            </div>
+                          ))
+                        : categories.slice(0, 3).map((cat) => (
+                            <div key={cat.id} className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                              <h3 className="font-bold text-slate-900">{cat.name}</h3>
+                            </div>
+                          ))}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (sec.type === 'testimonials' || sec.type === 'TestimonialCarousel') {
+                const quotes = [
+                  { text: p.quote1, author: p.author1 },
+                  { text: p.quote2, author: p.author2 },
+                ].filter((q) => q.text);
+                return (
+                  <section
+                    key={sec.id}
+                    onClick={() => selectSectionInEditor(sec.id)}
+                    className={`${wrapperClass} bg-slate-50 border-y border-slate-200 py-14 px-6`}
+                  >
+                    <div className="max-w-5xl mx-auto space-y-8">
+                      <div className="text-center space-y-2">
+                        <h2 className="text-2xl font-extrabold text-slate-900">{p.title || 'Customer Reviews'}</h2>
+                        {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {quotes.map((q, idx) => (
+                          <div key={idx} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                            <div className="flex gap-1 text-amber-500">
+                              {[...Array(5)].map((_, s) => (
+                                <Star key={s} className="w-3.5 h-3.5 fill-current" />
+                              ))}
+                            </div>
+                            <p className="text-sm text-slate-700 leading-relaxed">&ldquo;{q.text}&rdquo;</p>
+                            <p className="text-xs font-bold text-slate-900">{q.author}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                );
+              }
+
+              if (sec.type === 'faq') {
+                const faqs = [
+                  { q: p.q1, a: p.a1 },
+                  { q: p.q2, a: p.a2 },
+                  { q: p.q3, a: p.a3 },
+                ].filter((f) => f.q);
+                return (
+                  <section
+                    key={sec.id}
+                    onClick={() => selectSectionInEditor(sec.id)}
+                    className={`${wrapperClass} max-w-3xl mx-auto px-6 py-14 space-y-6`}
+                  >
+                    <div className="text-center space-y-2">
+                      <h2 className="text-2xl font-extrabold text-slate-900">{p.title || 'Frequently Asked Questions'}</h2>
+                      {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                    </div>
+                    <div className="space-y-3">
+                      {faqs.map((item, idx) => {
+                        const isOpen = openFaqIndex === idx;
+                        return (
+                          <div key={idx} className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenFaqIndex(isOpen ? null : idx);
+                              }}
+                              className="w-full px-5 py-4 text-left flex items-center justify-between text-sm font-bold text-slate-900 cursor-pointer"
+                            >
+                              <span>{item.q}</span>
+                              {isOpen ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
+                            </button>
+                            {isOpen && (
+                              <div className="px-5 pb-4 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                                {item.a}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (sec.type === 'newsletter' || sec.type === 'NewsletterSignup') {
+                return (
+                  <section
+                    key={sec.id}
+                    onClick={() => selectSectionInEditor(sec.id)}
+                    className={`${wrapperClass} py-14 px-6`}
+                  >
+                    <div className="max-w-3xl mx-auto rounded-3xl bg-slate-900 text-white p-8 md:p-12 text-center space-y-4">
+                      <h2 className="text-2xl font-extrabold">{p.headline || 'Join Our Insider Circle'}</h2>
+                      <p className="text-xs md:text-sm text-slate-300 max-w-md mx-auto">
+                        {p.subtitle || 'Subscribe for private releases and exclusive member offers.'}
+                      </p>
+                      <div className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto pt-2" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="email"
+                          placeholder="you@example.com"
+                          className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-400 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          className="px-5 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs cursor-pointer hover:bg-slate-100"
+                        >
+                          {p.buttonText || 'Subscribe Now'}
+                        </button>
+                      </div>
+                      {p.disclaimer && <p className="text-[11px] text-slate-400">{p.disclaimer}</p>}
+                    </div>
+                  </section>
+                );
+              }
+
+              return (
+                <section
+                  key={sec.id}
+                  onClick={() => selectSectionInEditor(sec.id)}
+                  className={`${wrapperClass} max-w-5xl mx-auto px-6 py-10 text-center`}
+                >
+                  <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{sec.type}</p>
+                    <h3 className="text-lg font-bold text-slate-900 mt-1">{sec.name}</h3>
+                  </div>
+                </section>
+              );
+            })
+        )}
+
+        {/* TRUST BAR */}
+        <section className="border-t border-slate-200 bg-slate-50/70 py-6 px-6">
+          <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 text-center text-xs text-slate-600">
+            <div className="flex items-center justify-center gap-2 font-medium">
+              <Truck className="w-4 h-4 text-slate-700" />
+              <span>Express Worldwide Delivery</span>
+            </div>
+            <div className="flex items-center justify-center gap-2 font-medium">
+              <ShieldCheck className="w-4 h-4 text-slate-700" />
+              <span>256-Bit Encrypted Checkout</span>
+            </div>
+            <div className="flex items-center justify-center gap-2 font-medium">
+              <Sparkles className="w-4 h-4 text-slate-700" />
+              <span>Curated by {storeName}</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* FOOTER */}
+      <footer className="bg-slate-950 text-slate-400 py-8 px-6 text-xs">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="font-semibold text-white">{storeName}</p>
+          <p>{theme?.footerCopyright || `© ${new Date().getFullYear()} ${storeName}. All rights reserved.`}</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function ProductShowcaseGrid({
+  products,
+  columns = 4,
+  currencySymbol = '$',
+}: {
+  products: any[];
+  columns?: number;
+  currencySymbol?: string;
+}) {
+  if (!products || products.length === 0) {
+    return (
+      <div className="p-10 text-center rounded-2xl border border-slate-200 bg-slate-50 text-xs text-slate-500">
+        No active products in your store catalog yet. Add products in CMS &rarr; Products to populate this grid.
+      </div>
+    );
+  }
+
+  const gridClass =
+    columns === 2
+      ? 'grid-cols-1 sm:grid-cols-2'
+      : columns === 3
+      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+
+  return (
+    <div className={`grid ${gridClass} gap-6`}>
+      {products.map((product) => {
+        const imgUrl =
+          product.image ||
+          (Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : '') ||
+          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
+
+        return (
+          <div
+            key={product.id}
+            className="group rounded-2xl border border-slate-200 bg-white overflow-hidden hover:shadow-md transition-all flex flex-col"
+          >
+            <div className="aspect-[4/5] bg-slate-100 overflow-hidden relative">
+              <img
+                src={imgUrl}
+                alt={product.name}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src =
+                    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
+                }}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </div>
+            <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                  {product.category || 'Collection'}
+                </p>
+                <h3 className="font-bold text-sm text-slate-900 line-clamp-1 mt-0.5">{product.name}</h3>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                <span className="font-extrabold text-sm text-slate-900">
+                  {currencySymbol}{Number(product.price || 0).toFixed(2)}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-600">View Details</span>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
