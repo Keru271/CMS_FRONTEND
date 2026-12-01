@@ -32,12 +32,18 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
   const [logoFailed, setLogoFailed] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [activeSlug, setActiveSlug] = useState(pageSlug || '/');
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [hasUnsavedDraft, setHasUnsavedDraft] = useState(false);
   const [liveSyncPulse, setLiveSyncPulse] = useState(false);
   const [storefrontAiVisible, setStorefrontAiVisible] = useState<boolean | null>(null);
   const [isEmbedded, setIsEmbedded] = useState(false);
+  const activeSlugRef = React.useRef(activeSlug);
+
+  useEffect(() => {
+    activeSlugRef.current = activeSlug;
+  }, [activeSlug]);
 
   useEffect(() => {
     setActiveSlug(pageSlug || '/');
@@ -58,11 +64,22 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
     loadPreviewData(activeSlug);
   }, [activeSlug, storeIdParam]);
 
+  const navigateToSlug = (nextSlug: string) => {
+    const normalized = nextSlug && nextSlug.startsWith('/') ? nextSlug : `/${nextSlug || ''}`;
+    setActiveSlug(normalized);
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'NAVIGATE_PAGE', pageSlug: normalized }, '*');
+    }
+  };
+
   // Listen for live real-time section/theme updates from WebsiteBuilderStudio
   useEffect(() => {
     let pulseTimer: ReturnType<typeof setTimeout> | null = null;
     const handleMessage = (event: MessageEvent) => {
       if (event.data?.type === 'LIVE_SECTIONS_UPDATE') {
+        if (event.data.pageSlug && event.data.pageSlug !== activeSlugRef.current) {
+          return;
+        }
         if (Array.isArray(event.data.sections)) {
           setSections(event.data.sections);
         }
@@ -120,7 +137,7 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
     } finally {
       setLoading(false);
       if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'PREVIEW_READY' }, '*');
+        window.parent.postMessage({ type: 'PREVIEW_READY', pageSlug: slugToLoad }, '*');
       }
     }
   };
@@ -154,9 +171,13 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
         { id: '4', label: 'FAQ', url: '/faq' },
       ];
 
-  const filteredProducts = searchTerm.trim()
-    ? products.filter((p) => p.name.toLowerCase().includes(searchTerm.trim().toLowerCase()))
-    : products;
+  const filteredProducts = products.filter((p) => {
+    const matchesSearch = !searchTerm.trim() || p.name.toLowerCase().includes(searchTerm.trim().toLowerCase());
+    const matchesCat =
+      selectedCategoryFilter === 'all' ||
+      String(p.category || '').toLowerCase() === selectedCategoryFilter.toLowerCase();
+    return matchesSearch && matchesCat;
+  });
 
   if (loading) {
     return (
@@ -226,7 +247,7 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
             <button
               key={item.id || idx}
               type="button"
-              onClick={() => setActiveSlug(item.url || '/')}
+              onClick={() => navigateToSlug(item.url || '/')}
               className={`text-xs font-semibold transition-colors cursor-pointer ${
                 activeSlug === item.url ? 'text-slate-950 underline underline-offset-4' : 'text-slate-600 hover:text-slate-950'
               }`}
@@ -249,7 +270,7 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
           </div>
           <button
             type="button"
-            onClick={() => setActiveSlug('/cart')}
+            onClick={() => navigateToSlug('/cart')}
             className="relative p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors cursor-pointer"
             title="Shopping Cart"
           >
@@ -263,29 +284,8 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
 
       {/* MAIN CONTENT */}
       <main className="flex-1">
-        {activeSlug === '/products' ? (
-          <section className="max-w-7xl mx-auto px-6 py-12 space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-6">
-              <div>
-                <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Product Catalog</h1>
-                <p className="text-sm text-slate-500 mt-1">
-                  Showing {filteredProducts.length} live product(s) from your store inventory
-                </p>
-              </div>
-              {categories.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {categories.slice(0, 6).map((cat) => (
-                    <span key={cat.id} className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
-                      {cat.name}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-            <ProductShowcaseGrid products={filteredProducts} currencySymbol={currencySymbol} />
-          </section>
-        ) : activeSlug === '/cart' ? (
-          <section className="max-w-3xl mx-auto px-6 py-20 text-center space-y-4">
+        {activeSlug === '/cart' && (
+          <section className="max-w-3xl mx-auto px-6 pt-16 pb-8 text-center space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto text-slate-700">
               <ShoppingBag className="w-7 h-7" />
             </div>
@@ -295,14 +295,60 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
             </p>
             <button
               type="button"
-              onClick={() => setActiveSlug('/products')}
+              onClick={() => navigateToSlug('/products')}
               className="px-6 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs cursor-pointer"
               style={{ backgroundColor: primaryColor }}
             >
               Browse Catalog
             </button>
           </section>
-        ) : sections.filter((s) => s.isVisible !== false).length === 0 ? (
+        )}
+
+        {activeSlug === '/products' &&
+          !sections.some((s) => s.isVisible !== false && (s.type === 'featured-products' || s.type === 'ProductGrid')) && (
+            <section className="max-w-7xl mx-auto px-6 py-10 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+                <div>
+                  <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Product Catalog</h1>
+                  <p className="text-sm text-slate-500 mt-1">
+                    Showing {filteredProducts.length} live product(s) from your store inventory
+                  </p>
+                </div>
+                {categories.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCategoryFilter('all')}
+                      className={`px-3 py-1 rounded-full text-xs font-medium border cursor-pointer ${
+                        selectedCategoryFilter === 'all'
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-slate-100 text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      All
+                    </button>
+                    {categories.slice(0, 6).map((cat) => (
+                      <button
+                        type="button"
+                        key={cat.id}
+                        onClick={() => setSelectedCategoryFilter(cat.name)}
+                        className={`px-3 py-1 rounded-full text-xs font-medium border cursor-pointer ${
+                          selectedCategoryFilter.toLowerCase() === String(cat.name).toLowerCase()
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-slate-100 text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {cat.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <ProductShowcaseGrid products={filteredProducts} currencySymbol={currencySymbol} />
+            </section>
+          )}
+
+        {sections.filter((s) => s.isVisible !== false).length === 0 && activeSlug !== '/products' && activeSlug !== '/cart' ? (
           <section className="max-w-4xl mx-auto px-6 py-20 text-center space-y-4">
             <Sparkles className="w-10 h-10 text-slate-300 mx-auto" />
             <h2 className="text-xl font-bold text-slate-900">No Sections Configured for {activeSlug}</h2>
@@ -349,7 +395,7 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setActiveSlug(p.ctaUrl || '/products');
+                              navigateToSlug(p.ctaUrl || '/products');
                             }}
                             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-xs text-white shadow-lg transition-transform hover:scale-105 cursor-pointer"
                             style={{ backgroundColor: accentColor }}
@@ -397,6 +443,35 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                           {p.title || 'Trending Essentials'}
                         </h2>
                         {p.subtitle && <p className="text-sm text-slate-500">{p.subtitle}</p>}
+                        {activeSlug === '/products' && categories.length > 0 && (
+                          <div className="flex flex-wrap items-center justify-center gap-2 pt-3" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCategoryFilter('all')}
+                              className={`px-3 py-1 rounded-full text-xs font-medium border cursor-pointer ${
+                                selectedCategoryFilter === 'all'
+                                  ? 'bg-slate-900 text-white border-slate-900'
+                                  : 'bg-slate-100 text-slate-700 border-slate-200'
+                              }`}
+                            >
+                              All
+                            </button>
+                            {categories.slice(0, 6).map((cat) => (
+                              <button
+                                type="button"
+                                key={cat.id}
+                                onClick={() => setSelectedCategoryFilter(cat.name)}
+                                className={`px-3 py-1 rounded-full text-xs font-medium border cursor-pointer ${
+                                  selectedCategoryFilter.toLowerCase() === String(cat.name).toLowerCase()
+                                    ? 'bg-slate-900 text-white border-slate-900'
+                                    : 'bg-slate-100 text-slate-700 border-slate-200'
+                                }`}
+                              >
+                                {cat.name}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <ProductShowcaseGrid products={list} columns={cols} currencySymbol={currencySymbol} />
                     </section>

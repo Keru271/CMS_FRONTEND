@@ -199,13 +199,17 @@ export function WebsiteBuilderStudio() {
     setIframeKey((k) => k + 1);
   };
 
+  const loadedSlugRef = useRef<string>('');
+
   // Fetch sections whenever activePageSlug or website changes
   const loadSections = async (slug: string) => {
     if (!website) return;
     try {
+      loadedSlugRef.current = '';
       setIsLoadingSections(true);
       const res = await websiteService.getSections(slug);
       const loadedSections = res.sections || [];
+      loadedSlugRef.current = slug;
       setSections(loadedSections);
       setSavedSectionsSnapshot(JSON.stringify(loadedSections));
       if (loadedSections.length > 0) {
@@ -230,10 +234,11 @@ export function WebsiteBuilderStudio() {
 
   const syncPreviewLive = (scrollToSection = false) => {
     const targetWindow = iframeRef.current?.contentWindow;
-    if (!targetWindow) return;
+    if (!targetWindow || !loadedSlugRef.current || loadedSlugRef.current !== activePageSlug) return;
     targetWindow.postMessage(
       {
         type: 'LIVE_SECTIONS_UPDATE',
+        pageSlug: loadedSlugRef.current,
         sections,
         selectedSectionId,
         hasUnsavedChanges,
@@ -247,19 +252,19 @@ export function WebsiteBuilderStudio() {
 
   // Push live updates instantaneously to the preview iframe on every edit
   useEffect(() => {
-    if (!isLoadingSections && website) {
+    if (!isLoadingSections && website && loadedSlugRef.current === activePageSlug) {
       syncPreviewLive(false);
     }
   }, [sections, isStorefrontAiActive]);
 
   // Highlight & scroll selected section in preview when user picks a different section
   useEffect(() => {
-    if (!isLoadingSections && website && selectedSectionId) {
+    if (!isLoadingSections && website && selectedSectionId && loadedSlugRef.current === activePageSlug) {
       syncPreviewLive(true);
     }
   }, [selectedSectionId]);
 
-  // Listen to postMessage from preview iframe (section clicks + ready handshake)
+  // Listen to postMessage from preview iframe (section clicks, navigation & ready handshake)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.data?.type === 'SELECT_SECTION' || event.data?.type === 'SECTION_CLICKED') {
@@ -270,6 +275,12 @@ export function WebsiteBuilderStudio() {
         }
       } else if (event.data?.type === 'PREVIEW_READY') {
         syncPreviewLive(false);
+      } else if (event.data?.type === 'NAVIGATE_PAGE' && event.data.pageSlug) {
+        const nextSlug = String(event.data.pageSlug);
+        if (nextSlug !== activePageSlug) {
+          setActivePageSlug(nextSlug);
+          setActiveProposal(null);
+        }
       }
     };
     window.addEventListener('message', handleMessage);
