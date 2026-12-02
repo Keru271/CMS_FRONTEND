@@ -111,6 +111,8 @@ export const SEOStudio: React.FC = () => {
   const [suggestedValuePropsPool, setSuggestedValuePropsPool] = useState<string[]>([]);
   const [suggestedMarketsPool, setSuggestedMarketsPool] = useState<string[]>([]);
   const [activeKeywordFilter, setActiveKeywordFilter] = useState<'ALL' | 'commercial' | 'transactional' | 'informational'>('ALL');
+  const [appliedTitleKeyword, setAppliedTitleKeyword] = useState<string | null>(null);
+  const [appliedDescKeyword, setAppliedDescKeyword] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
 
   const storeName = merchantData?.store?.storeName || 'OmniStore';
@@ -1290,26 +1292,48 @@ export const SEOStudio: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSiteTitle(`${storeName} | ${kw.keyword}`);
-                          showToast(`Injected "${kw.keyword}" into SERP Title!`);
-                        }}
-                        className="flex-1 py-1 px-2 rounded-lg bg-white dark:bg-card border border-slate-200 dark:border-border hover:bg-slate-100 text-[10px] font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer"
-                      >
-                        + Use in Title
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMetaDesc(`Discover ${kw.keyword} at ${storeName}. Free shipping and satisfaction guaranteed!`);
-                          showToast(`Injected "${kw.keyword}" into Meta Description!`);
-                        }}
-                        className="flex-1 py-1 px-2 rounded-lg bg-white dark:bg-card border border-slate-200 dark:border-border hover:bg-slate-100 text-[10px] font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer"
-                      >
-                        + Use in Desc
-                      </button>
+                      {(() => {
+                        const isUsedInTitle =
+                          appliedTitleKeyword === kw.keyword ||
+                          siteTitle.toLowerCase().includes(String(kw.keyword || '').toLowerCase());
+                        const isUsedInDesc =
+                          appliedDescKeyword === kw.keyword ||
+                          metaDesc.toLowerCase().includes(String(kw.keyword || '').toLowerCase());
+                        return (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSiteTitle(`${storeName} | ${kw.keyword}`);
+                                setAppliedTitleKeyword(kw.keyword);
+                                showToast(`Injected "${kw.keyword}" into SERP Title!`);
+                              }}
+                              className={`flex-1 py-1.5 px-2 rounded-lg border text-[10px] font-bold transition cursor-pointer flex items-center justify-center gap-1 ${
+                                isUsedInTitle
+                                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950/50 dark:border-emerald-700 dark:text-emerald-300'
+                                  : 'bg-white dark:bg-card border-slate-200 dark:border-border hover:bg-slate-100 text-slate-700 dark:text-slate-200'
+                              }`}
+                            >
+                              {isUsedInTitle ? '✓ Applied to Title' : '+ Use in Title'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMetaDesc(`Discover ${kw.keyword} at ${storeName}. Free shipping and satisfaction guaranteed!`);
+                                setAppliedDescKeyword(kw.keyword);
+                                showToast(`Injected "${kw.keyword}" into Meta Description!`);
+                              }}
+                              className={`flex-1 py-1.5 px-2 rounded-lg border text-[10px] font-bold transition cursor-pointer flex items-center justify-center gap-1 ${
+                                isUsedInDesc
+                                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950/50 dark:border-emerald-700 dark:text-emerald-300'
+                                  : 'bg-white dark:bg-card border-slate-200 dark:border-border hover:bg-slate-100 text-slate-700 dark:text-slate-200'
+                              }`}
+                            >
+                              {isUsedInDesc ? '✓ Applied to Desc' : '+ Use in Desc'}
+                            </button>
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 ))}
