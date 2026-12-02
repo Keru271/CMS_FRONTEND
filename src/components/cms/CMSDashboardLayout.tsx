@@ -81,6 +81,24 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
   const isOwnerOrAdmin = userRole === 'OWNER' || userRole === 'ADMIN' || userRole === 'MERCHANT';
 
   const checkRouteAuthorization = (path: string): boolean => {
+    if (userRole !== 'OWNER' && Array.isArray(userPermissions?.allowedPages)) {
+      const normalized = path.split('?')[0];
+      if (normalized === '/' || normalized === '/dashboard') {
+        return userPermissions.allowedPages.includes('dashboard');
+      }
+      if (normalized === '/payment' || normalized.startsWith('/payments')) {
+        return userPermissions.allowedPages.includes('payments');
+      }
+      if (normalized.startsWith('/products/notifications')) {
+        return (
+          userPermissions.allowedPages.includes('product-notifications') ||
+          userPermissions.allowedPages.includes('products')
+        );
+      }
+      const firstSeg = normalized.replace(/^\//, '').split('/')[0];
+      return userPermissions.allowedPages.includes(firstSeg);
+    }
+
     if (isOwnerOrAdmin) return true;
 
     if (
@@ -191,6 +209,13 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
     pathname.startsWith('/website');
 
   const getDefaultAllowedPath = () => {
+    if (
+      userRole !== 'OWNER' &&
+      Array.isArray(userPermissions?.allowedPages) &&
+      userPermissions.allowedPages.length > 0
+    ) {
+      return `/${userPermissions.allowedPages[0]}`;
+    }
     if (userRole === 'STOCK_CHECKER') return '/products';
     if (userRole === 'FULFILLMENT') return '/orders';
     if (userRole === 'SUPPORT') return '/customers';

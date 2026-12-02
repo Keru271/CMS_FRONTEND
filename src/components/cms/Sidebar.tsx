@@ -865,6 +865,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const isOwnerOrAdmin = userRole === 'OWNER' || userRole === 'ADMIN' || userRole === 'MERCHANT';
 
   const isNavAuthorized = (navId: CMSView): boolean => {
+    if (userRole !== 'OWNER' && Array.isArray(userPermissions?.allowedPages)) {
+      return userPermissions.allowedPages.includes(navId);
+    }
     if (navId === 'ai-builder') return true;
     if (isOwnerOrAdmin) return true;
     if (

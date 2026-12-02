@@ -211,6 +211,13 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   canManagePayments: !!activeMembership.canManagePayments,
                   canManageLogistics: !!activeMembership.canManageLogistics,
                   canManageAnalytics: !!activeMembership.canManageAnalytics,
+                  canManage3DModels: (activeMembership as any).canManage3DModels !== false,
+                  canManageAiPageBuilder: (activeMembership as any).canManageAiPageBuilder !== false,
+                  allowedPages: Array.isArray((activeMembership as any).allowedPages)
+                    ? (activeMembership as any).allowedPages
+                    : Array.isArray((backendUser as any).allowedPages)
+                      ? (backendUser as any).allowedPages
+                      : undefined,
                 }
               : {
                   canManageProducts: !!(backendUser as any).permissionsProducts,

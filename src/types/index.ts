@@ -499,6 +499,7 @@ export interface MerchantUser {
     canManageAnalytics?: boolean;
     canManage3DModels?: boolean;
     canManageAiPageBuilder?: boolean;
+    allowedPages?: string[];
   };
 }
 
@@ -1216,6 +1217,7 @@ export interface CMSStoreMember {
   canManageAnalytics: boolean;
   canManage3DModels?: boolean;
   canManageAiPageBuilder?: boolean;
+  allowedPages?: string[];
   invitedAt?: string;
   acceptedAt?: string | null;
   createdAt: string;
@@ -1238,6 +1240,7 @@ export interface CreateStoreMemberPayload {
   canManageAnalytics?: boolean;
   canManage3DModels?: boolean;
   canManageAiPageBuilder?: boolean;
+  allowedPages?: string[];
 }
 
 export interface TransferOwnershipPayload {

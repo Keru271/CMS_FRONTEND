@@ -41,6 +41,87 @@ import {
   Wand2,
 } from 'lucide-react';
 
+const GRANULAR_PERMISSION_OPTIONS: {
+  pageId: string;
+  label: string;
+  boolKey:
+    | 'canManageProducts'
+    | 'canManageInventory'
+    | 'canManageOrders'
+    | 'canManageCustomers'
+    | 'canManageThemes'
+    | 'canManageSettings'
+    | 'canManagePayments'
+    | 'canManageLogistics'
+    | 'canManageAnalytics'
+    | 'canManage3DModels'
+    | 'canManageAiPageBuilder';
+}[] = [
+  { pageId: 'dashboard', label: 'Dashboard Overview', boolKey: 'canManageAnalytics' },
+  { pageId: 'products', label: 'Products & Catalog', boolKey: 'canManageProducts' },
+  { pageId: 'categories', label: 'Categories', boolKey: 'canManageProducts' },
+  { pageId: 'product-notifications', label: 'Back-in-Stock Alerts', boolKey: 'canManageProducts' },
+  { pageId: 'inventory-prediction', label: 'Stock & Inventory Prediction', boolKey: 'canManageInventory' },
+  { pageId: '3d', label: '3D AI Modeling & AR', boolKey: 'canManage3DModels' },
+  { pageId: 'image-studio', label: 'AI Image Studio', boolKey: 'canManage3DModels' },
+  { pageId: 'orders', label: 'Orders & Returns', boolKey: 'canManageOrders' },
+  { pageId: 'shipping', label: 'Shipping & Fulfillment', boolKey: 'canManageLogistics' },
+  { pageId: 'customers', label: 'Customers & Profiles', boolKey: 'canManageCustomers' },
+  { pageId: 'reviews', label: 'Reviews & Ratings', boolKey: 'canManageCustomers' },
+  { pageId: 'loyalty', label: 'Loyalty & Rewards', boolKey: 'canManageCustomers' },
+  { pageId: 'payments', label: 'Payments & Gateways', boolKey: 'canManagePayments' },
+  { pageId: 'tax', label: 'Tax & GST', boolKey: 'canManagePayments' },
+  { pageId: 'discounts', label: 'Discounts & Coupons', boolKey: 'canManageAnalytics' },
+  { pageId: 'gift-cards', label: 'Gift Cards', boolKey: 'canManageAnalytics' },
+  { pageId: 'marketing', label: 'Campaigns & Marketing', boolKey: 'canManageAnalytics' },
+  { pageId: 'notifications', label: 'Notifications', boolKey: 'canManageAnalytics' },
+  { pageId: 'email-templates', label: 'Email Templates', boolKey: 'canManageAnalytics' },
+  { pageId: 'blog', label: 'Blog & Articles', boolKey: 'canManageThemes' },
+  { pageId: 'forms', label: 'Forms & Survey', boolKey: 'canManageThemes' },
+  { pageId: 'pages', label: 'Custom Pages', boolKey: 'canManageThemes' },
+  { pageId: 'navigation', label: 'Menus & Navigation', boolKey: 'canManageThemes' },
+  { pageId: 'themes', label: 'Storefront Themes', boolKey: 'canManageThemes' },
+  { pageId: 'website', label: 'Website Builder', boolKey: 'canManageThemes' },
+  { pageId: 'ai-builder', label: 'AI Website Builder', boolKey: 'canManageThemes' },
+  { pageId: 'ai-page-builder', label: 'AI Page Builder', boolKey: 'canManageAiPageBuilder' },
+  { pageId: 'commerce-engine', label: 'Commerce Engine', boolKey: 'canManageAiPageBuilder' },
+  { pageId: 'seo', label: 'SEO & Schema Markup', boolKey: 'canManageThemes' },
+  { pageId: 'analytics', label: 'Analytics & Reports', boolKey: 'canManageAnalytics' },
+  { pageId: 'ai-analytics', label: 'AI Insights', boolKey: 'canManageAnalytics' },
+  { pageId: 'forecasting', label: 'Sales Forecasting', boolKey: 'canManageAnalytics' },
+  { pageId: 'pricing-insights', label: 'Pricing Insights', boolKey: 'canManageAnalytics' },
+  { pageId: 'customer-segmentation', label: 'Customer Segmentation', boolKey: 'canManageAnalytics' },
+  { pageId: 'campaign-optimization', label: 'Campaign Optimization', boolKey: 'canManageAnalytics' },
+  { pageId: 'store-setup', label: 'Store Setup', boolKey: 'canManageSettings' },
+  { pageId: 'domains', label: 'Domains & DNS', boolKey: 'canManageSettings' },
+  { pageId: 'apps', label: 'Apps & Integrations', boolKey: 'canManageSettings' },
+  { pageId: 'channels', label: 'Selling Channels', boolKey: 'canManageSettings' },
+  { pageId: 'billing', label: 'Subscription & Billing', boolKey: 'canManageSettings' },
+  { pageId: 'team', label: 'Team & Access', boolKey: 'canManageSettings' },
+  { pageId: 'developer', label: 'Developer Studio', boolKey: 'canManageSettings' },
+  { pageId: 'docs', label: 'API Docs', boolKey: 'canManageSettings' },
+  { pageId: 'settings', label: 'General Settings', boolKey: 'canManageSettings' },
+];
+
+function deriveBooleansFromPages(pages: string[]) {
+  const set = new Set(pages);
+  const hasAny = (boolKey: string) =>
+    GRANULAR_PERMISSION_OPTIONS.some((opt) => opt.boolKey === boolKey && set.has(opt.pageId));
+  return {
+    canManageProducts: hasAny('canManageProducts'),
+    canManageInventory: hasAny('canManageInventory'),
+    canManageOrders: hasAny('canManageOrders'),
+    canManageCustomers: hasAny('canManageCustomers'),
+    canManageThemes: hasAny('canManageThemes'),
+    canManageSettings: hasAny('canManageSettings'),
+    canManagePayments: hasAny('canManagePayments'),
+    canManageLogistics: hasAny('canManageLogistics'),
+    canManageAnalytics: hasAny('canManageAnalytics'),
+    canManage3DModels: hasAny('canManage3DModels'),
+    canManageAiPageBuilder: hasAny('canManageAiPageBuilder'),
+  };
+}
+
 const ROLE_PRESETS: {
   role: StoreMemberRole;
   title: string;
@@ -230,14 +311,15 @@ export const UserManagementStudio: React.FC = () => {
     canManageAnalytics: boolean;
     canManage3DModels: boolean;
     canManageAiPageBuilder: boolean;
+    allowedPages: string[];
   }>({
     name: '',
     email: '',
     password: 'Staff@12345',
-    role: 'STOCK_CHECKER',
-    customRoleTitle: 'Stock Checker & Inventory Specialist',
-    canManageProducts: true,
-    canManageInventory: true,
+    role: 'CUSTOM',
+    customRoleTitle: 'Custom Staff Role',
+    canManageProducts: false,
+    canManageInventory: false,
     canManageOrders: false,
     canManageCustomers: false,
     canManageThemes: false,
@@ -245,8 +327,9 @@ export const UserManagementStudio: React.FC = () => {
     canManagePayments: false,
     canManageLogistics: false,
     canManageAnalytics: false,
-    canManage3DModels: true,
+    canManage3DModels: false,
     canManageAiPageBuilder: false,
+    allowedPages: [],
   });
 
   // Created Credentials Popup
@@ -307,14 +390,24 @@ export const UserManagementStudio: React.FC = () => {
       );
       return;
     }
-    const defaultPreset = ROLE_PRESETS[1]; // Stock Checker default
     setAddForm({
       name: '',
       email: '',
       password: 'Staff@12345',
-      role: 'STOCK_CHECKER',
-      customRoleTitle: defaultPreset.title,
-      ...defaultPreset.permissions,
+      role: 'CUSTOM',
+      customRoleTitle: 'Custom Staff Role',
+      canManageProducts: false,
+      canManageInventory: false,
+      canManageOrders: false,
+      canManageCustomers: false,
+      canManageThemes: false,
+      canManageSettings: false,
+      canManagePayments: false,
+      canManageLogistics: false,
+      canManageAnalytics: false,
+      canManage3DModels: false,
+      canManageAiPageBuilder: false,
+      allowedPages: [],
     });
     setIsAddModalOpen(true);
   };
@@ -322,16 +415,27 @@ export const UserManagementStudio: React.FC = () => {
   // Submit Add Member
   const handleSubmitAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!addForm.allowedPages || addForm.allowedPages.length === 0) {
+      showToast('Please select at least one permission for this user.', 'error');
+      return;
+    }
     setIsSaving(true);
     try {
-      const res = await cmsService.addStoreMember(addForm);
-      showToast(`User "${addForm.name}" added to ${addForm.customRoleTitle}!`, 'success');
+      const booleans = deriveBooleansFromPages(addForm.allowedPages);
+      const payload = {
+        ...addForm,
+        role: 'CUSTOM',
+        customRoleTitle: addForm.customRoleTitle || 'Custom Staff Role',
+        ...booleans,
+      };
+      await cmsService.addStoreMember(payload);
+      showToast(`User "${addForm.name}" added with ${addForm.allowedPages.length} selected permission(s)!`, 'success');
       setIsAddModalOpen(false);
       setCreatedCredentials({
         name: addForm.name,
         email: addForm.email,
         password: addForm.password,
-        role: addForm.customRoleTitle || addForm.role,
+        role: payload.customRoleTitle,
       });
       await loadMembers();
     } catch (err: any) {
@@ -343,7 +447,12 @@ export const UserManagementStudio: React.FC = () => {
 
   // Open Edit Member Modal
   const handleOpenEditModal = (member: CMSStoreMember) => {
-    setEditingMember(member);
+    const fallbackPages = Array.isArray(member.allowedPages)
+      ? member.allowedPages
+      : GRANULAR_PERMISSION_OPTIONS.filter((opt) => Boolean((member as any)[opt.boolKey])).map(
+          (opt) => opt.pageId
+        );
+    setEditingMember({ ...member, allowedPages: fallbackPages });
     setIsEditModalOpen(true);
   };
 
@@ -353,20 +462,15 @@ export const UserManagementStudio: React.FC = () => {
     if (!editingMember) return;
     setIsSaving(true);
     try {
+      const selectedPages = editingMember.allowedPages || [];
+      const booleans = deriveBooleansFromPages(selectedPages);
       await cmsService.updateStoreMember(editingMember.id, {
         name: editingMember.name,
-        role: editingMember.role,
+        role: 'CUSTOM',
         customRoleTitle: editingMember.customRoleTitle,
         status: editingMember.status,
-        canManageProducts: editingMember.canManageProducts,
-        canManageInventory: editingMember.canManageInventory,
-        canManageOrders: editingMember.canManageOrders,
-        canManageCustomers: editingMember.canManageCustomers,
-        canManageThemes: editingMember.canManageThemes,
-        canManageSettings: editingMember.canManageSettings,
-        canManagePayments: editingMember.canManagePayments,
-        canManageLogistics: editingMember.canManageLogistics,
-        canManageAnalytics: editingMember.canManageAnalytics,
+        ...booleans,
+        allowedPages: selectedPages,
       });
       showToast(`Updated permissions for "${editingMember.name}".`, 'success');
       setIsEditModalOpen(false);
@@ -884,106 +988,69 @@ export const UserManagementStudio: React.FC = () => {
                   />
                 </div>
 
-                {/* Role Preset Selector */}
-                <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
-                    Select Role & Access Level Preset
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {ROLE_PRESETS.map((preset) => {
-                      const Icon = preset.icon;
-                      const isSelected = addForm.role === preset.role;
-                      return (
-                        <div
-                          key={preset.role}
-                          onClick={() => handleSelectRolePreset(preset.role)}
-                          className={`p-4 rounded-xl border cursor-pointer transition-all space-y-1.5 ${
-                            isSelected
-                              ? 'bg-indigo-50/60 dark:bg-indigo-950/40 border-indigo-500 dark:border-indigo-500 shadow-xs ring-1 ring-indigo-500/30'
-                              : 'bg-white dark:bg-[#1E1E1E] border-slate-200 dark:border-[#2C2C2E] hover:border-slate-300 dark:hover:border-slate-600'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold text-xs text-slate-900 dark:text-foreground flex items-center gap-2">
-                              <Icon
-                                className={`w-4 h-4 ${isSelected ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'}`}
-                              />
-                              <span>{preset.title}</span>
-                            </span>
-                            {isSelected && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />}
-                          </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{preset.desc}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Granular Permission Checkboxes */}
+                {/* Granular Permission Checkboxes (All Pages) */}
                 <div className="p-5 rounded-xl bg-slate-50/80 dark:bg-accent/40 border border-slate-200/80 dark:border-[#2C2C2E] space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <h4 className="text-xs font-bold text-slate-900 dark:text-foreground flex items-center gap-2">
                       <Shield className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                      <span>Granular Access Permissions</span>
+                      <span>Granular Access Permissions ({addForm.allowedPages.length} selected)</span>
                     </h4>
-                    <span className="text-[10px] text-slate-400 font-mono">Role: {addForm.role}</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAddForm((prev) => ({
+                            ...prev,
+                            allowedPages: GRANULAR_PERMISSION_OPTIONS.map((o) => o.pageId),
+                          }))
+                        }
+                        className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                      >
+                        Select All
+                      </button>
+                      <span className="text-slate-300">|</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAddForm((prev) => ({
+                            ...prev,
+                            allowedPages: [],
+                          }))
+                        }
+                        className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Clear All
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {[
-                      { key: 'canManageProducts', label: 'Catalog & Products', icon: Package },
-                      {
-                        key: 'canManageInventory',
-                        label: 'Stock & Inventory Quantities',
-                        icon: Boxes,
-                      },
-                      { key: 'canManageOrders', label: 'Orders & Shipments', icon: Truck },
-                      {
-                        key: 'canManageCustomers',
-                        label: 'Customer Directory & Profiles',
-                        icon: Users,
-                      },
-                      { key: 'canManageThemes', label: 'Themes, Pages & Navigation', icon: Palette },
-                      { key: 'canManageSettings', label: 'Store Settings & Tax', icon: Settings },
-                      {
-                        key: 'canManagePayments',
-                        label: 'Payment Gateways & Payouts',
-                        icon: DollarSign,
-                      },
-                      {
-                        key: 'canManageAnalytics',
-                        label: 'Analytics & Sales Reports',
-                        icon: BarChart3,
-                      },
-                      {
-                        key: 'canManage3DModels',
-                        label: '3D AI Modeling & AR Assets',
-                        icon: Sparkles,
-                      },
-                      {
-                        key: 'canManageAiPageBuilder',
-                        label: 'Page Builder AI (Block & Page Generation)',
-                        icon: Wand2,
-                      },
-                    ].map((perm) => {
-                      const Icon = perm.icon;
-                      const isChecked = (addForm as any)[perm.key];
+                  <p className="text-[11px] text-slate-500">
+                    Only the selected pages below will be visible and accessible when this user logs in.
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
+                    {GRANULAR_PERMISSION_OPTIONS.map((perm) => {
+                      const isChecked = addForm.allowedPages.includes(perm.pageId);
                       return (
                         <label
-                          key={perm.key}
-                          className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                          key={perm.pageId}
+                          className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
                             isChecked
                               ? 'bg-white dark:bg-[#1E1E1E] border-indigo-300 dark:border-indigo-600 text-indigo-900 dark:text-indigo-200 shadow-2xs'
-                              : 'bg-white/60 dark:bg-[#1E1E1E]/60 border-slate-200/80 dark:border-[#2C2C2E] opacity-70 text-slate-600 dark:text-slate-400 hover:opacity-100 hover:border-slate-300'
+                              : 'bg-white/60 dark:bg-[#1E1E1E]/60 border-slate-200/80 dark:border-[#2C2C2E] opacity-75 text-slate-600 dark:text-slate-400 hover:opacity-100 hover:border-slate-300'
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={isChecked}
-                            onChange={(e) => setAddForm({ ...addForm, [perm.key]: e.target.checked })}
+                            onChange={(e) => {
+                              const next = e.target.checked
+                                ? [...addForm.allowedPages, perm.pageId]
+                                : addForm.allowedPages.filter((id) => id !== perm.pageId);
+                              setAddForm({ ...addForm, allowedPages: next });
+                            }}
                             className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
                           />
-                          <Icon className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                           <span className="text-xs font-semibold">{perm.label}</span>
                         </label>
                       );
@@ -1092,38 +1159,60 @@ export const UserManagementStudio: React.FC = () => {
 
                 {/* Checkboxes */}
                 <div className="p-5 rounded-xl bg-slate-50/80 dark:bg-accent/40 border border-slate-200/80 dark:border-[#2C2C2E] space-y-3">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-foreground">
-                    Permissions
-                  </h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    {[
-                      { key: 'canManageProducts', label: 'Catalog Products' },
-                      { key: 'canManageInventory', label: 'Stock & Inventory' },
-                      { key: 'canManageOrders', label: 'Orders & Shipping' },
-                      { key: 'canManageCustomers', label: 'Customer Management' },
-                      { key: 'canManageThemes', label: 'Themes & Pages' },
-                      { key: 'canManageSettings', label: 'Store Settings' },
-                      { key: 'canManagePayments', label: 'Payments & Payouts' },
-                      { key: 'canManageAnalytics', label: 'Analytics Reports' },
-                      { key: 'canManage3DModels', label: '3D AI Modeling & AR' },
-                      { key: 'canManageAiPageBuilder', label: 'Page Builder AI (Block & Page Gen)' },
-                    ].map((p) => {
-                      const isChecked = (editingMember as any)[p.key];
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-foreground">
+                      Granular Access Permissions ({(editingMember.allowedPages || []).length} selected)
+                    </h4>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingMember({
+                            ...editingMember,
+                            allowedPages: GRANULAR_PERMISSION_OPTIONS.map((o) => o.pageId),
+                          })
+                        }
+                        className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                      >
+                        Select All
+                      </button>
+                      <span className="text-slate-300">|</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingMember({
+                            ...editingMember,
+                            allowedPages: [],
+                          })
+                        }
+                        className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Clear All
+                      </button>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
+                    {GRANULAR_PERMISSION_OPTIONS.map((p) => {
+                      const currentPages = editingMember.allowedPages || [];
+                      const isChecked = currentPages.includes(p.pageId);
                       return (
                         <label
-                          key={p.key}
-                          className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
+                          key={p.pageId}
+                          className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
                             isChecked
                               ? 'bg-white dark:bg-[#1E1E1E] border-indigo-300 dark:border-indigo-600 text-indigo-900 dark:text-indigo-200 shadow-2xs'
-                              : 'bg-white/60 dark:bg-[#1E1E1E]/60 border-slate-200/80 dark:border-[#2C2C2E] opacity-70 text-slate-600 dark:text-slate-400 hover:opacity-100 hover:border-slate-300'
+                              : 'bg-white/60 dark:bg-[#1E1E1E]/60 border-slate-200/80 dark:border-[#2C2C2E] opacity-75 text-slate-600 dark:text-slate-400 hover:opacity-100 hover:border-slate-300'
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={isChecked}
-                            onChange={(e) =>
-                              setEditingMember({ ...editingMember, [p.key]: e.target.checked })
-                            }
+                            onChange={(e) => {
+                              const next = e.target.checked
+                                ? [...currentPages, p.pageId]
+                                : currentPages.filter((id) => id !== p.pageId);
+                              setEditingMember({ ...editingMember, allowedPages: next });
+                            }}
                             className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
                           />
                           <span className="text-xs font-semibold">{p.label}</span>
