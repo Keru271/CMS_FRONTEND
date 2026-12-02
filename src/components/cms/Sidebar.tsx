@@ -95,6 +95,10 @@ export type CMSView =
   | 'product-notifications'
   | 'seo'
   | 'loyalty'
+  | 'optimization'
+  | 'automations'
+  | 'referrals'
+  | 'bookings'
   | 'developer'
   | 'docs';
 
@@ -300,9 +304,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {
           id: 'ai-analytics',
           path: '/analytics',
-          label: t('nav.ai_analytics_qa', 'AI Analytics & QA'),
-          sublabel: 'Natural language store QA',
+          label: t('nav.ai_analytics_qa', 'Analytics & Conversion'),
+          sublabel: 'Funnel, cohort & AI QA',
           icon: Sparkles,
+        },
+        {
+          id: 'optimization',
+          path: '/optimization',
+          label: t('nav.optimization', 'Insights & A/B Tests'),
+          sublabel: 'Diagnostics & experiments',
+          icon: Target,
+          badge: 'New',
         },
         {
           id: 'image-studio',
@@ -570,6 +582,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           icon: Megaphone,
         },
         {
+          id: 'automations',
+          path: '/automations',
+          label: t('nav.automations', 'Automations & Cart Recovery'),
+          icon: Zap,
+          badge: 'New',
+        },
+        {
           id: 'discounts',
           path: '/discounts',
           label: t('nav.discounts', 'Discounts'),
@@ -716,6 +735,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           path: '/billing',
           label: t('nav.billing', 'Subscription & Billing'),
           icon: Zap,
+        },
+        {
+          id: 'referrals',
+          path: '/referrals',
+          label: t('nav.referrals', 'Plans & Referrals'),
+          icon: Gift,
+          badge: 'New',
+        },
+        {
+          id: 'bookings',
+          path: '/bookings',
+          label: t('nav.bookings', 'Service Bookings'),
+          icon: CheckSquare,
         },
         {
           id: 'apps',

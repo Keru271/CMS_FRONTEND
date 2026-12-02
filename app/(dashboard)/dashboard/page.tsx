@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCMSContext } from '@/src/context/CMSContext';
 import { cmsService } from '@/src/services/cmsService';
 import { DashboardOverview } from '@/src/components/cms/DashboardOverview';
+import { OnboardingChecklist } from '@/src/components/cms/OnboardingChecklist';
 import { DashboardStats, CMSProduct } from '@/src/types';
 import { DashboardSkeleton } from '@/src/components/ui/Skeleton';
 
@@ -115,13 +116,16 @@ export default function DashboardPage() {
   }
 
   return (
-    <DashboardOverview
-      stats={enrichedStats || stats}
-      recentOrders={orders.slice(0, 5)}
-      lowStockProducts={lowStockProducts}
-      onNavigateProducts={() => router.push('/products')}
-      onNavigateOrders={() => router.push('/orders')}
-      onUpdateOrderStatus={handleUpdateOrderStatus}
-    />
+    <div className="space-y-6">
+      <OnboardingChecklist />
+      <DashboardOverview
+        stats={enrichedStats || stats}
+        recentOrders={orders.slice(0, 5)}
+        lowStockProducts={lowStockProducts}
+        onNavigateProducts={() => router.push('/products')}
+        onNavigateOrders={() => router.push('/orders')}
+        onUpdateOrderStatus={handleUpdateOrderStatus}
+      />
+    </div>
   );
 }
