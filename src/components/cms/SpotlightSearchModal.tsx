@@ -330,6 +330,16 @@ export const SpotlightSearchModal: React.FC<SpotlightSearchModalProps> = ({
         keywords: ['apps', 'integrations', 'mailgun', 'wati', 'mailbox', 'whatsapp', 'smtp', 'plugins', 'marketplace'],
       },
       {
+        id: 'nav-channels',
+        title: 'Selling Channels (Amazon, Flipkart, Meesho)',
+        subtitle: 'Connect external selling platforms and sync products, inventory & orders',
+        path: '/channels',
+        icon: Globe,
+        badge: 'New',
+        badgeColor: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+        keywords: ['channels', 'amazon', 'flipkart', 'meesho', 'omnichannel', 'marketplace', 'sync'],
+      },
+      {
         id: 'nav-developer',
         title: 'Developer API & Webhooks',
         subtitle: 'REST APIs, API Keys, Webhook payloads & programmatic integrations',

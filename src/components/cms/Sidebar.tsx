@@ -790,6 +790,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               badge: 'New',
             },
             {
+              id: 'channels',
+              path: '/channels',
+              label: t('nav.marketplace_channels', 'Selling Channels'),
+              sublabel: 'Amazon, Flipkart, Meesho',
+              icon: Globe,
+              badge: 'New',
+            },
+            {
               id: 'developer',
               path: '/developer',
               label: t('nav.developer', 'Developer Studio'),
