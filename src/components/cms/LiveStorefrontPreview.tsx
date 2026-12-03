@@ -1053,7 +1053,7 @@ function ProductShowcaseGrid({
         const imgUrl =
           product.image ||
           (Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : '') ||
-          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg';
 
         return (
           <div
@@ -1066,7 +1066,7 @@ function ProductShowcaseGrid({
                 alt={product.name}
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).src =
-                    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
+                    'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg';
                 }}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />

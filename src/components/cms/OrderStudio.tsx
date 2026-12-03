@@ -824,7 +824,7 @@ export const OrderStudio: React.FC = () => {
                               <img
                                 src={
                                   item.image ||
-                                  'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=200&q=80'
+                                  'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg'
                                 }
                                 alt={productName}
                                 className="w-full h-full object-cover"

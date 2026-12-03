@@ -130,31 +130,31 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
       'Contemporary Scandinavian silhouettes crafted from solid European oak, natural bouclé, and artisanal ceramics.',
     heroBadge: '✨ Spring 2026 Collection Drop',
     heroImage:
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586023492125-27b2c045efd7.jpg',
     categories: [
       {
         name: 'Living Room',
         count: '32 Items',
         image:
-          'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg',
       },
       {
         name: 'Bedroom Suites',
         count: '18 Items',
         image:
-          'https://images.unsplash.com/photo-1540518614846-7ede433c4550?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       },
       {
         name: 'Dining Tables',
         count: '24 Items',
         image:
-          'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1617806118233-18e1de247200.jpg',
       },
       {
         name: 'Lighting & Decor',
         count: '40 Items',
         image:
-          'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1513506003901-1e6a229e2d15.jpg',
       },
     ],
     products: [
@@ -166,7 +166,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 142,
         badge: 'Popular',
         image:
-          'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1567538096630-e0c55bd6374c.jpg',
         category: 'Living',
       },
       {
@@ -176,7 +176,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 88,
         badge: 'Solid FSC',
         image:
-          'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1617806118233-18e1de247200.jpg',
         category: 'Dining',
       },
       {
@@ -186,7 +186,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 65,
         badge: 'New',
         image:
-          'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1513506003901-1e6a229e2d15.jpg',
         category: 'Lighting',
       },
       {
@@ -196,7 +196,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         rating: 4.9,
         reviews: 97,
         image:
-          'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586023492125-27b2c045efd7.jpg',
         category: 'Living',
       },
     ],
@@ -204,7 +204,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
     lookbookDesc:
       'Every dining surface and armchair is shaped by hand using traditional mortise-and-tenon joints and organic beeswax.',
     lookbookImage:
-      'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1544816155-12df9643f363.jpg',
   },
   funie: {
     heroTitle: 'Furniture for Mindful, Calm Living',
@@ -212,31 +212,31 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
       'Contemporary Scandinavian silhouettes crafted from solid European oak, natural bouclé, and artisanal ceramics.',
     heroBadge: '✨ Spring 2026 Collection Drop',
     heroImage:
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586023492125-27b2c045efd7.jpg',
     categories: [
       {
         name: 'Living Room',
         count: '32 Items',
         image:
-          'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg',
       },
       {
         name: 'Bedroom Suites',
         count: '18 Items',
         image:
-          'https://images.unsplash.com/photo-1540518614846-7ede433c4550?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       },
       {
         name: 'Dining Tables',
         count: '24 Items',
         image:
-          'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1617806118233-18e1de247200.jpg',
       },
       {
         name: 'Lighting & Decor',
         count: '40 Items',
         image:
-          'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1513506003901-1e6a229e2d15.jpg',
       },
     ],
     products: [
@@ -248,7 +248,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 142,
         badge: 'Popular',
         image:
-          'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1567538096630-e0c55bd6374c.jpg',
         category: 'Living',
       },
       {
@@ -258,7 +258,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 88,
         badge: 'Solid FSC',
         image:
-          'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1617806118233-18e1de247200.jpg',
         category: 'Dining',
       },
       {
@@ -268,7 +268,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 65,
         badge: 'New',
         image:
-          'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1513506003901-1e6a229e2d15.jpg',
         category: 'Lighting',
       },
       {
@@ -278,7 +278,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         rating: 4.9,
         reviews: 97,
         image:
-          'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586023492125-27b2c045efd7.jpg',
         category: 'Living',
       },
     ],
@@ -286,7 +286,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
     lookbookDesc:
       'Every dining surface and armchair is shaped by hand using traditional mortise-and-tenon joints and organic beeswax.',
     lookbookImage:
-      'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1544816155-12df9643f363.jpg',
   },
   'nova-tech': {
     heroTitle: 'Engineered for Peak Performance',
@@ -294,31 +294,31 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
       'Next-generation audio, wearables, and precision hardware crafted with aerospace-grade materials.',
     heroBadge: '⚡ New Cyber Drop 2026',
     heroImage:
-      'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550745165-9bc0b252726f.jpg',
     categories: [
       {
         name: 'Spatial Audio',
         count: '18 Products',
         image:
-          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       },
       {
         name: 'Wearables',
         count: '12 Products',
         image:
-          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
       },
       {
         name: 'Keyboards',
         count: '9 Products',
         image:
-          'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1587829741301-dc798b83add3.jpg',
       },
       {
         name: 'Optics & Drones',
         count: '14 Products',
         image:
-          'https://images.unsplash.com/photo-1527977966376-1c8408f9f108?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1527977966376-1c8408f9f108.jpg',
       },
     ],
     products: [
@@ -330,7 +330,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 184,
         badge: 'Best Seller',
         image:
-          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
         category: 'Audio',
       },
       {
@@ -340,7 +340,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 92,
         badge: 'New',
         image:
-          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
         category: 'Wearables',
       },
       {
@@ -351,7 +351,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 67,
         badge: 'Hot',
         image:
-          'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1587829741301-dc798b83add3.jpg',
         category: 'Accessories',
       },
       {
@@ -360,7 +360,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         rating: 4.7,
         reviews: 43,
         image:
-          'https://images.unsplash.com/photo-1527977966376-1c8408f9f108?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1527977966376-1c8408f9f108.jpg',
         category: 'Optics',
       },
     ],
@@ -368,7 +368,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
     lookbookDesc:
       '40mm custom graphene dynamic drivers with ultra-low latency wireless lossless transmission.',
     lookbookImage:
-      'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546435770-a3e426bf472b.jpg',
   },
   'velvet-luxury': {
     heroTitle: 'Haute Couture & Timeless Opulence',
@@ -376,31 +376,31 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
       'Curated editorial collections crafted from fine silks, cashmere, and hand-finished Italian leather.',
     heroBadge: '✨ Maison Autumn Lookbook',
     heroImage:
-      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg',
     categories: [
       {
         name: 'Evening Wear',
         count: '24 Designs',
         image:
-          'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1515372039744-b8f02a3ae446.jpg',
       },
       {
         name: 'Leather Goods',
         count: '16 Designs',
         image:
-          'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1548036328-c9fa89d128fa.jpg',
       },
       {
         name: 'Fine Jewelry',
         count: '31 Designs',
         image:
-          'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1599643478518-a784e5dc4c8f.jpg',
       },
       {
         name: 'Footwear',
         count: '12 Designs',
         image:
-          'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1543163521-1bf539c55dd2.jpg',
       },
     ],
     products: [
@@ -411,7 +411,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 28,
         badge: 'Exclusive',
         image:
-          'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1515372039744-b8f02a3ae446.jpg',
         category: 'Couture',
       },
       {
@@ -421,7 +421,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 45,
         badge: 'Limited',
         image:
-          'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1548036328-c9fa89d128fa.jpg',
         category: 'Leather',
       },
       {
@@ -431,7 +431,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 14,
         badge: 'Rare',
         image:
-          'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1599643478518-a784e5dc4c8f.jpg',
         category: 'Jewelry',
       },
       {
@@ -441,7 +441,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         rating: 4.8,
         reviews: 19,
         image:
-          'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1543163521-1bf539c55dd2.jpg',
         category: 'Shoes',
       },
     ],
@@ -449,7 +449,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
     lookbookDesc:
       'Indulge in silhouettes cut with architectural precision and draped in luminous emerald and midnight hues.',
     lookbookImage:
-      'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1490481651871-ab68de25d43d.jpg',
   },
   'artisan-craft': {
     heroTitle: 'Handmade Objects for Mindful Living',
@@ -457,31 +457,31 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
       'Ethically sourced ceramics, small-batch roast coffee, and natural botanical home essentials.',
     heroBadge: '🌿 100% Sustainable & Handcrafted',
     heroImage:
-      'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1514432324607-a09d9b4aefdd.jpg',
     categories: [
       {
         name: 'Studio Ceramics',
         count: '32 Items',
         image:
-          'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1612196808214-b8e1d6145a8c.jpg',
       },
       {
         name: 'Single Origin Coffee',
         count: '14 Blends',
         image:
-          'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1559056199-641a0ac8b55e.jpg',
       },
       {
         name: 'Linen & Weaves',
         count: '19 Items',
         image:
-          'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584100936595-c0654b55a2e2.jpg',
       },
       {
         name: 'Botanical Scents',
         count: '11 Items',
         image:
-          'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1608571423902-eed4a5ad8108.jpg',
       },
     ],
     products: [
@@ -492,7 +492,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 112,
         badge: 'Artisan Pick',
         image:
-          'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1612196808214-b8e1d6145a8c.jpg',
         category: 'Kitchen',
       },
       {
@@ -502,7 +502,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 88,
         badge: 'Fresh Roast',
         image:
-          'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1559056199-641a0ac8b55e.jpg',
         category: 'Pantry',
       },
       {
@@ -512,7 +512,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         rating: 5.0,
         reviews: 34,
         image:
-          'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584100936595-c0654b55a2e2.jpg',
         category: 'Home',
       },
       {
@@ -521,7 +521,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         rating: 4.7,
         reviews: 59,
         image:
-          'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1608571423902-eed4a5ad8108.jpg',
         category: 'Aromas',
       },
     ],
@@ -529,7 +529,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
     lookbookDesc:
       'Every piece is thrown on the potter wheel in small batches using local stoneware clay and wood-fired ash glazes.',
     lookbookImage:
-      'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1565193566173-7a0ee3dbe261.jpg',
   },
   'pulse-streetwear': {
     heroTitle: 'Drop 04 // Future Cyber City',
@@ -537,31 +537,31 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
       'Limited heavy-fleece hoodies, technical cargo vests, and experimental oversized apparel drops.',
     heroBadge: '🔥 Live Drop Countdown: 04:18:22',
     heroImage:
-      'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1200&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556905055-8f358a7a47b2.jpg',
     categories: [
       {
         name: 'Graphic Hoodies',
         count: '15 Drops',
         image:
-          'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556905055-8f358a7a47b2.jpg',
       },
       {
         name: 'Tech Cargos',
         count: '10 Drops',
         image:
-          'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1624378439575-d8705ad7ae80.jpg',
       },
       {
         name: 'Sneakers',
         count: '8 Drops',
         image:
-          'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1552346154-21d32810aba3.jpg',
       },
       {
         name: 'Headwear',
         count: '12 Drops',
         image:
-          'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1588850561407-ed78c282e89b.jpg',
       },
     ],
     products: [
@@ -573,7 +573,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 204,
         badge: 'Selling Fast',
         image:
-          'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556905055-8f358a7a47b2.jpg',
         category: 'Hoodies',
       },
       {
@@ -583,7 +583,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 96,
         badge: 'Restock',
         image:
-          'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1624378439575-d8705ad7ae80.jpg',
         category: 'Bottoms',
       },
       {
@@ -593,7 +593,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 140,
         badge: 'Drop Exclusive',
         image:
-          'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1552346154-21d32810aba3.jpg',
         category: 'Kicks',
       },
       {
@@ -602,7 +602,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         rating: 4.7,
         reviews: 52,
         image:
-          'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1548036328-c9fa89d128fa.jpg',
         category: 'Gear',
       },
     ],
@@ -610,7 +610,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
     lookbookDesc:
       'Reflective 3M thermal fabrics engineered for motion, nightlife, and futuristic street styling.',
     lookbookImage:
-      'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1509631179647-0177331693ae.jpg',
   },
   'botanica-wellness': {
     heroTitle: 'Pure Botanical Active Skincare',
@@ -618,31 +618,31 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
       'Clean clinical formulations powered by certified organic superfoods, adaptogens, and marine peptides.',
     heroBadge: '🌸 100% Clean • Vegan • Cruelty-Free',
     heroImage:
-      'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=1200&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1598440947619-2c35fc9aa908.jpg',
     categories: [
       {
         name: 'Facial Serums',
         count: '14 Products',
         image:
-          'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1620916566398-39f1143ab7be.jpg',
       },
       {
         name: 'Barrier Creams',
         count: '9 Products',
         image:
-          'https://images.unsplash.com/photo-1608248597359-0027f917537b?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       },
       {
         name: 'Clarifying Toners',
         count: '8 Products',
         image:
-          'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556228720-195a672e8a03.jpg',
       },
       {
         name: 'Glow Oils',
         count: '6 Products',
         image:
-          'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=300&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1601049541289-9b1b7bbbfe19.jpg',
       },
     ],
     products: [
@@ -654,7 +654,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 310,
         badge: 'Award Winner',
         image:
-          'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1620916566398-39f1143ab7be.jpg',
         category: 'Serums',
       },
       {
@@ -664,7 +664,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 180,
         badge: 'Dermatologist Loved',
         image:
-          'https://images.unsplash.com/photo-1608248597359-0027f917537b?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
         category: 'Moisturizers',
       },
       {
@@ -673,7 +673,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         rating: 4.8,
         reviews: 95,
         image:
-          'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556228720-195a672e8a03.jpg',
         category: 'Toners',
       },
       {
@@ -683,7 +683,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
         reviews: 128,
         badge: 'Glow Favorite',
         image:
-          'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=500&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1601049541289-9b1b7bbbfe19.jpg',
         category: 'Oils',
       },
     ],
@@ -691,7 +691,7 @@ const TEMPLATE_MOCK_DATA: Record<string, TemplateMockData> = {
     lookbookDesc:
       'Clinically proven to boost skin moisture by 84% in 14 days without synthetic fragrance or silicones.',
     lookbookImage:
-      'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1570172619644-dfd03ed5d881.jpg',
   },
 };
 

@@ -76,14 +76,14 @@ import { analyzeImagePalette } from './ai-builder/storefrontImageAnalyzer';
 import { StoreSetupData, CMSProduct } from '@/src/types';
 
 const CURATED_IMAGE_PRESETS = [
-  { name: 'Coffee Atelier', url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1000&auto=format&fit=crop' },
-  { name: 'Minimal Tech', url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1000&auto=format&fit=crop' },
-  { name: 'Botanical Skincare', url: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=1000&auto=format&fit=crop' },
-  { name: 'Streetwear Sneaker', url: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1000&auto=format&fit=crop' },
-  { name: 'Nordic Living', url: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1000&auto=format&fit=crop' },
-  { name: 'Festival Mega Deals', url: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1000&auto=format&fit=crop' },
-  { name: 'Luxury Watch', url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000&auto=format&fit=crop' },
-  { name: 'Artisan Ceramics', url: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=1000&auto=format&fit=crop' },
+  { name: 'Coffee Atelier', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1495474472287-4d71bcdd2085.jpg' },
+  { name: 'Minimal Tech', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg' },
+  { name: 'Botanical Skincare', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556228720-195a672e8a03.jpg' },
+  { name: 'Streetwear Sneaker', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1552346154-21d32810aba3.jpg' },
+  { name: 'Nordic Living', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg' },
+  { name: 'Festival Mega Deals', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1607082348824-0a96f2a4b9da.jpg' },
+  { name: 'Luxury Watch', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg' },
+  { name: 'Artisan Ceramics', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1578749556568-bc2c40e68b61.jpg' },
 ];
 
 const AI_BUILDER_SOURCES: PromptSource[] = [
@@ -755,7 +755,7 @@ export function AiWebsiteBuilderStudio({
               title: 'Titanium Bezel in Natural Daylight',
               author: '@creator_lab',
               videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-set-of-plateaus-seen-from-the-sky-in-a-sunset-26070-large.mp4',
-              poster: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop',
+              poster: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
               views: '54.2K',
             },
           ],
@@ -1137,7 +1137,7 @@ export function AiWebsiteBuilderStudio({
       Object.assign(theme, enforcedTheme);
 
       // Catalog photography & hero layout based on detected industry
-      let heroImage = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=1200&auto=format&fit=crop';
+      let heroImage = 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556228720-195a672e8a03.jpg';
       let heroLayout = 'split';
       let heroBadge = '✨ SS26 SIGNATURE COLLECTION';
 
@@ -1145,7 +1145,7 @@ export function AiWebsiteBuilderStudio({
       let realCatalogProducts: any[] = [];
       if (dbProducts && dbProducts.length > 0) {
         realCatalogProducts = dbProducts.slice(0, 16).map((p, idx) => {
-          let img = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&auto=format&fit=crop';
+          let img = 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556228720-195a672e8a03.jpg';
           if (Array.isArray(p.images) && p.images.length > 0) {
             img = p.images[0];
           } else if (p.image) {
@@ -1185,7 +1185,7 @@ export function AiWebsiteBuilderStudio({
                 comparePrice: 240,
                 rating: 5.0,
                 badge: 'BESTSELLER',
-                image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&auto=format&fit=crop',
+                image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556228720-195a672e8a03.jpg',
                 description: 'Refined craftsmanship crafted with verified sustainable materials.',
               },
               {
@@ -1194,7 +1194,7 @@ export function AiWebsiteBuilderStudio({
                 category: industry,
                 price: 295,
                 badge: 'LIMITED ALLOCATION',
-                image: 'https://images.unsplash.com/photo-1608248597359-21699f8d55c7?w=600&auto=format&fit=crop',
+                image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
                 description: 'Special release finished to exacting specifications.',
               },
               {
@@ -1203,7 +1203,7 @@ export function AiWebsiteBuilderStudio({
                 category: industry,
                 price: 140,
                 comparePrice: 175,
-                image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&auto=format&fit=crop',
+                image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1570172619644-dfd03ed5d881.jpg',
                 description: 'Designed for daily luxury and enduring aesthetic balance.',
               },
               {
@@ -1212,7 +1212,7 @@ export function AiWebsiteBuilderStudio({
                 category: industry,
                 price: 450,
                 badge: 'EXCLUSIVE',
-                image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&auto=format&fit=crop',
+                image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1620916566398-39f1143ab7be.jpg',
                 description: 'Our pinnacle achievement in modern design distinction.',
               },
             ];
@@ -1226,59 +1226,59 @@ export function AiWebsiteBuilderStudio({
           heroLayout = 'marketplace';
         }
       } else if (isMarketplacePrompt || industry.includes('Marketplace')) {
-        heroImage = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&auto=format&fit=crop';
+        heroImage = 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1607082348824-0a96f2a4b9da.jpg';
         heroBadge = '⚡ GREAT FESTIVAL EDITION';
         heroLayout = 'marketplace';
         catalogProducts = [
-          { id: 'm-1', name: 'UltraHD 4K Smart OLED Television (55-inch)', category: 'Electronics', price: 649, comparePrice: 899, badge: '55% OFF', rating: 4.9, image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=600&auto=format&fit=crop', description: 'Quantum HDR with Dolby Vision Atmos and Alexa built-in.' },
-          { id: 'm-2', name: 'AeroPulse ANC Wireless Over-Ear Headphones', category: 'Audio', price: 149, comparePrice: 229, badge: 'DEAL OF DAY', rating: 4.8, image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop', description: 'Active Noise Cancellation with 40-hour ultra-battery life.' },
-          { id: 'm-3', name: 'Smart Digital Air Fryer XL (6.5 Qt)', category: 'Home & Kitchen', price: 79, comparePrice: 129, badge: 'BEST SELLER', rating: 4.9, image: 'https://images.unsplash.com/photo-1584269600519-112d071b35e6?w=600&auto=format&fit=crop', description: '12 one-touch cooking presets with crisp non-stick basket.' },
-          { id: 'm-4', name: 'Tactile Wireless Mechanical RGB Keyboard', category: 'Computers', price: 69, comparePrice: 119, badge: 'LIGHTNING DEAL', rating: 4.7, image: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600&auto=format&fit=crop', description: 'Hot-swappable switches with multi-device Bluetooth 5.2.' },
+          { id: 'm-1', name: 'UltraHD 4K Smart OLED Television (55-inch)', category: 'Electronics', price: 649, comparePrice: 899, badge: '55% OFF', rating: 4.9, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1593359677879-a4bb92f829d1.jpg', description: 'Quantum HDR with Dolby Vision Atmos and Alexa built-in.' },
+          { id: 'm-2', name: 'AeroPulse ANC Wireless Over-Ear Headphones', category: 'Audio', price: 149, comparePrice: 229, badge: 'DEAL OF DAY', rating: 4.8, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg', description: 'Active Noise Cancellation with 40-hour ultra-battery life.' },
+          { id: 'm-3', name: 'Smart Digital Air Fryer XL (6.5 Qt)', category: 'Home & Kitchen', price: 79, comparePrice: 129, badge: 'BEST SELLER', rating: 4.9, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584269600519-112d071b35e6.jpg', description: '12 one-touch cooking presets with crisp non-stick basket.' },
+          { id: 'm-4', name: 'Tactile Wireless Mechanical RGB Keyboard', category: 'Computers', price: 69, comparePrice: 119, badge: 'LIGHTNING DEAL', rating: 4.7, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546435770-a3e426bf472b.jpg', description: 'Hot-swappable switches with multi-device Bluetooth 5.2.' },
         ];
       } else if (industry.includes('Coffee') || lower.includes('coffee') || lower.includes('roast')) {
-        heroImage = 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&auto=format&fit=crop';
+        heroImage = 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1495474472287-4d71bcdd2085.jpg';
         heroBadge = '☕ SINGLE-ORIGIN HARVEST';
         catalogProducts = [
-          { id: 'c-1', name: 'Ethiopian Yirgacheffe Washed', category: 'Whole Bean', price: 24, badge: 'MICRO-LOT', image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop', description: 'Jasmine, bergamot & bright stone fruit notes.' },
-          { id: 'c-2', name: 'Cascara Cold Brew Tonic', category: 'Ready to Drink', price: 18, image: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=600&auto=format&fit=crop', description: 'Sparkling botanical coffee cherry refreshment.' },
-          { id: 'c-3', name: 'Handmade Ceramic Pour-Over', category: 'Brew Gear', price: 42, badge: 'ARTISAN', image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=600&auto=format&fit=crop', description: 'Matte stoneware cone for thermal brewing control.' },
-          { id: 'c-4', name: 'Bourbon Espresso Reserve', category: 'Whole Bean', price: 28, image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&auto=format&fit=crop', description: 'Dark chocolate, honeycomb & rich toasted hazelnut.' },
+          { id: 'c-1', name: 'Ethiopian Yirgacheffe Washed', category: 'Whole Bean', price: 24, badge: 'MICRO-LOT', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1514432324607-a09d9b4aefdd.jpg', description: 'Jasmine, bergamot & bright stone fruit notes.' },
+          { id: 'c-2', name: 'Cascara Cold Brew Tonic', category: 'Ready to Drink', price: 18, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1559056199-641a0ac8b55e.jpg', description: 'Sparkling botanical coffee cherry refreshment.' },
+          { id: 'c-3', name: 'Handmade Ceramic Pour-Over', category: 'Brew Gear', price: 42, badge: 'ARTISAN', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1447933601403-0c6688de566e.jpg', description: 'Matte stoneware cone for thermal brewing control.' },
+          { id: 'c-4', name: 'Bourbon Espresso Reserve', category: 'Whole Bean', price: 28, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1495474472287-4d71bcdd2085.jpg', description: 'Dark chocolate, honeycomb & rich toasted hazelnut.' },
         ];
       } else if (industry.includes('Streetwear') || lower.includes('streetwear') || lower.includes('sneaker') || lower.includes('apparel')) {
-        heroImage = 'https://images.unsplash.com/photo-1556906781-9a412961c28c?w=1200&auto=format&fit=crop';
+        heroImage = 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556906781-9a412961c28c.jpg';
         heroBadge = '🔥 WINTER DROP 04';
         catalogProducts = [
-          { id: 's-1', name: 'Monolith High-Top Sneaker', category: 'Footwear', price: 240, comparePrice: 290, badge: 'LIMITED DROP', image: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600&auto=format&fit=crop', description: 'Vibram lug outsole with Italian technical nubuck.' },
-          { id: 's-2', name: '500GSM Loopback Heavy Hoodie', category: 'Outerwear', price: 165, image: 'https://images.unsplash.com/photo-1556906781-9a412961c28c?w=600&auto=format&fit=crop', description: 'Boxy drop-shoulder cut with custom nickel hardware.' },
-          { id: 's-3', name: 'Technical Ripstop Cargo Pant', category: 'Bottoms', price: 185, badge: 'NEW', image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop', description: 'Water-repellent articulated knees with modular pockets.' },
-          { id: 's-4', name: 'Asymmetric Storm Parka', category: 'Outerwear', price: 340, image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop', description: 'Weatherproof 3-layer laminated shell.' },
+          { id: 's-1', name: 'Monolith High-Top Sneaker', category: 'Footwear', price: 240, comparePrice: 290, badge: 'LIMITED DROP', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1552346154-21d32810aba3.jpg', description: 'Vibram lug outsole with Italian technical nubuck.' },
+          { id: 's-2', name: '500GSM Loopback Heavy Hoodie', category: 'Outerwear', price: 165, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556906781-9a412961c28c.jpg', description: 'Boxy drop-shoulder cut with custom nickel hardware.' },
+          { id: 's-3', name: 'Technical Ripstop Cargo Pant', category: 'Bottoms', price: 185, badge: 'NEW', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1515886657613-9f3515b0c78f.jpg', description: 'Water-repellent articulated knees with modular pockets.' },
+          { id: 's-4', name: 'Asymmetric Storm Parka', category: 'Outerwear', price: 340, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1542291026-7eec264c27ff.jpg', description: 'Weatherproof 3-layer laminated shell.' },
         ];
       } else if (industry.includes('Furniture') || lower.includes('furniture') || lower.includes('decor')) {
-        heroImage = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200&auto=format&fit=crop';
+        heroImage = 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg';
         heroBadge = '🪑 NORDIC LIVING';
         catalogProducts = [
-          { id: 'f-1', name: 'Koto Solid White Oak Lounge Chair', category: 'Seating', price: 780, badge: 'HANDCRAFTED', image: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&auto=format&fit=crop', description: 'FSC-certified timber with full-grain leather sling.' },
-          { id: 'f-2', name: 'Travertine Sculptural Pedestal', category: 'Tables', price: 390, image: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?w=600&auto=format&fit=crop', description: 'Honed Italian natural stone with organic edge.' },
-          { id: 'f-3', name: 'Fluted Ceramic Table Luminaire', category: 'Lighting', price: 210, badge: 'BESTSELLER', image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&auto=format&fit=crop', description: 'Warm dimmable LED glow with linen drum shade.' },
-          { id: 'f-4', name: 'Pure New Zealand Wool Rug (8x10)', category: 'Textiles', price: 540, image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&auto=format&fit=crop', description: 'Hand-knotted boucle with un-dyed organic yarns.' },
+          { id: 'f-1', name: 'Koto Solid White Oak Lounge Chair', category: 'Seating', price: 780, badge: 'HANDCRAFTED', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586023492125-27b2c045efd7.jpg', description: 'FSC-certified timber with full-grain leather sling.' },
+          { id: 'f-2', name: 'Travertine Sculptural Pedestal', category: 'Tables', price: 390, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1538688525198-9b88f6f53126.jpg', description: 'Honed Italian natural stone with organic edge.' },
+          { id: 'f-3', name: 'Fluted Ceramic Table Luminaire', category: 'Lighting', price: 210, badge: 'BESTSELLER', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1507473885765-e6ed057f782c.jpg', description: 'Warm dimmable LED glow with linen drum shade.' },
+          { id: 'f-4', name: 'Pure New Zealand Wool Rug (8x10)', category: 'Textiles', price: 540, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg', description: 'Hand-knotted boucle with un-dyed organic yarns.' },
         ];
       } else if (industry.includes('Tech') || lower.includes('tech') || lower.includes('audio')) {
-        heroImage = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200&auto=format&fit=crop';
+        heroImage = 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg';
         heroBadge = '🎧 ACOUSTIC FIDELITY';
         catalogProducts = [
-          { id: 't-1', name: 'AeroPulse ANC Studio Headphone', category: 'Audio', price: 349, comparePrice: 399, badge: 'HI-RES CERTIFIED', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop', description: 'Beryllium drivers with lossless 24-bit audio.' },
-          { id: 't-2', name: 'Tactile Gasket Mechanical Board', category: 'Peripherals', price: 189, image: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600&auto=format&fit=crop', description: 'CNC anodized chassis with factory-lubed switches.' },
-          { id: 't-3', name: 'Desk Ambient Luminaire Bar', category: 'Workspace', price: 119, badge: 'NEW', image: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&auto=format&fit=crop', description: 'Auto-dimming circadian monitor backlight.' },
-          { id: 't-4', name: 'Magnetic 3-in-1 Fast Charging Station', category: 'Power', price: 79, image: 'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?w=600&auto=format&fit=crop', description: 'Aerospace aluminum with 15W Qi2 wireless delivery.' },
+          { id: 't-1', name: 'AeroPulse ANC Studio Headphone', category: 'Audio', price: 349, comparePrice: 399, badge: 'HI-RES CERTIFIED', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg', description: 'Beryllium drivers with lossless 24-bit audio.' },
+          { id: 't-2', name: 'Tactile Gasket Mechanical Board', category: 'Peripherals', price: 189, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546435770-a3e426bf472b.jpg', description: 'CNC anodized chassis with factory-lubed switches.' },
+          { id: 't-3', name: 'Desk Ambient Luminaire Bar', category: 'Workspace', price: 119, badge: 'NEW', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1583394838336-acd977736f90.jpg', description: 'Auto-dimming circadian monitor backlight.' },
+          { id: 't-4', name: 'Magnetic 3-in-1 Fast Charging Station', category: 'Power', price: 79, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1526738549149-8e07eca6c147.jpg', description: 'Aerospace aluminum with 15W Qi2 wireless delivery.' },
         ];
       } else if (industry.includes('Pet') || lower.includes('pet') || lower.includes('dog')) {
-        heroImage = 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=1200&auto=format&fit=crop';
+        heroImage = 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1583511655857-d19b40a7a54e.jpg';
         heroBadge = '🐾 CONSCIOUS PET WELLNESS';
         catalogProducts = [
-          { id: 'p-1', name: 'Wild Alaskan Salmon & Quinoa Feast', category: 'Nutrition', price: 46, badge: 'ORGANIC', image: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=600&auto=format&fit=crop', description: 'Cold-pressed raw formula for optimal vitality.' },
-          { id: 'p-2', name: 'Orthopedic Calming Memory Nest', category: 'Living', price: 115, image: 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=600&auto=format&fit=crop', description: 'Waterproof liner with washable velvet cover.' },
-          { id: 'p-3', name: 'Botanical Oat & Aloe Coat Elixir', category: 'Grooming', price: 28, badge: 'ECO', image: 'https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=600&auto=format&fit=crop', description: 'Tearless pH-balanced shampoo with soothing chamomile.' },
-          { id: 'p-4', name: 'Solid Brass & Saddle Leather Leash', category: 'Walk', price: 48, image: 'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=600&auto=format&fit=crop', description: 'Full grain vegetable-tanned leather for longevity.' },
+          { id: 'p-1', name: 'Wild Alaskan Salmon & Quinoa Feast', category: 'Nutrition', price: 46, badge: 'ORGANIC', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1583511655857-d19b40a7a54e.jpg', description: 'Cold-pressed raw formula for optimal vitality.' },
+          { id: 'p-2', name: 'Orthopedic Calming Memory Nest', category: 'Living', price: 115, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1601758228041-f3b2795255f1.jpg', description: 'Waterproof liner with washable velvet cover.' },
+          { id: 'p-3', name: 'Botanical Oat & Aloe Coat Elixir', category: 'Grooming', price: 28, badge: 'ECO', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1548767797-d8c844163c4c.jpg', description: 'Tearless pH-balanced shampoo with soothing chamomile.' },
+          { id: 'p-4', name: 'Solid Brass & Saddle Leather Leash', category: 'Walk', price: 48, image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1537151608828-ea2b11777ee8.jpg', description: 'Full grain vegetable-tanned leather for longevity.' },
         ];
       }
 

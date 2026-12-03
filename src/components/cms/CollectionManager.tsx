@@ -72,7 +72,7 @@ export const CollectionManager: React.FC = () => {
     name: '',
     slug: '',
     image:
-      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
     description: '',
     type: 'AUTOMATIC',
     rules: [{ field: 'tag', operator: 'contains', value: 'bestseller' }],
@@ -114,7 +114,7 @@ export const CollectionManager: React.FC = () => {
       name: '',
       slug: '/collections/',
       image:
-        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       description: 'Curated seasonal collection of premium merchandise.',
       type: 'AUTOMATIC',
       rules: [{ field: 'tag', operator: 'contains', value: 'bestseller' }],
@@ -134,7 +134,7 @@ export const CollectionManager: React.FC = () => {
       slug: coll.slug,
       image:
         coll.image ||
-        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       description: coll.description || '',
       type: (coll.type as any) || 'MANUAL',
       rules:
@@ -399,7 +399,7 @@ export const CollectionManager: React.FC = () => {
                   <img
                     src={
                       coll.image ||
-                      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80'
+                      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg'
                     }
                     alt={coll.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

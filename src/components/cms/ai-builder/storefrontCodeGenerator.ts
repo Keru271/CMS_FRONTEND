@@ -43,7 +43,7 @@ export function generateNextjsProjectFiles(project: StorefrontProject): Generate
           imageUrl:
             p.image ||
             p.imageUrl ||
-            'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           description: p.description || 'Authentic verified store item.',
           inStock: true,
         }))
@@ -53,7 +53,7 @@ export function generateNextjsProjectFiles(project: StorefrontProject): Generate
             name: `${brandName} Flagship Edition`,
             price: 249,
             category: 'Signature',
-            imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop',
+            imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
             description: 'Refined craftsmanship crafted with verified sustainable materials.',
             inStock: true,
           },
@@ -62,7 +62,7 @@ export function generateNextjsProjectFiles(project: StorefrontProject): Generate
             name: 'Atelier Artisan Piece',
             price: 185,
             category: 'Handcrafted',
-            imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop',
+            imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
             description: 'Special release finished to exacting specifications.',
             inStock: true,
           },
@@ -71,7 +71,7 @@ export function generateNextjsProjectFiles(project: StorefrontProject): Generate
             name: 'Minimalist Modular Object',
             price: 320,
             category: 'Limited Drop',
-            imageUrl: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800&auto=format&fit=crop',
+            imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1572635196237-14b3f281503f.jpg',
             description: 'Designed for daily luxury and enduring aesthetic balance.',
             inStock: true,
           },
@@ -80,7 +80,7 @@ export function generateNextjsProjectFiles(project: StorefrontProject): Generate
             name: 'Curated Heritage Essential',
             price: 140,
             category: 'Essential',
-            imageUrl: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=800&auto=format&fit=crop',
+            imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546868871-7041f2a55e12.jpg',
             description: 'Our pinnacle achievement in modern design distinction.',
             inStock: true,
           },
@@ -167,7 +167,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'd3np7brhs8m17p.cloudfront.net' },
+      { protocol: 'https', hostname: '**.cloudfront.net' },
       { protocol: 'https', hostname: 'cdn.omnistore.shop' },
     ],
   },
@@ -482,9 +483,9 @@ export default function ProductDetailPage() {
   const [isAdded, setIsAdded] = useState(false);
 
   const images = [
-    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=1000&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1000&auto=format&fit=crop&q=80',
+    'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
+    'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1507473885765-e6ed057f782c.jpg',
+    'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
   ];
 
   const colors = [
@@ -830,7 +831,7 @@ export default function Hero({ onCtaClick }: { onCtaClick?: () => void }) {
           </div>
         </div>
         <div className="shrink-0 relative hidden lg:block w-96 aspect-4/3 rounded-xl overflow-hidden shadow-2xl border" style={{ borderColor: 'var(--theme-border)' }}>
-          <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800&auto=format&fit=crop" alt="Mega Deals" className="w-full h-full object-cover" />
+          <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1607082348824-0a96f2a4b9da.jpg" alt="Mega Deals" className="w-full h-full object-cover" />
           <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-black bg-rose-600 text-white shadow-lg">
             UP TO 80% OFF
           </div>
@@ -1083,7 +1084,7 @@ export default function VideoShowcase() {
 }
       >
   <div className="absolute inset-0 bg-cover bg-center opacity-40" style = {{
-  backgroundImage: "url('https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=1600&auto=format&fit=crop')",
+  backgroundImage: "url('https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1508739773434-c26b3d09e071.jpg')",
         }} />
   < div className = "absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
 
@@ -1469,13 +1470,13 @@ export default function MarketplaceDealsGrid({ onAddToCart }: { onAddToCart?: ()
             <div className="grid grid-cols-2 gap-2.5">
               <div className="group cursor-pointer">
                 <div className="aspect-square rounded overflow-hidden bg-zinc-100">
-                  <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=300&auto=format&fit=crop" className="w-full h-full object-cover group-hover:scale-105 transition" />
+                  <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1517336714731-489689fd1ca8.jpg" className="w-full h-full object-cover group-hover:scale-105 transition" />
                 </div>
                 <div className="text-[11px] font-medium mt-1 truncate" style={{ color: 'var(--theme-text)' }}>Laptops & PCs</div>
               </div>
               <div className="group cursor-pointer">
                 <div className="aspect-square rounded overflow-hidden bg-zinc-100">
-                  <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=300&auto=format&fit=crop" className="w-full h-full object-cover group-hover:scale-105 transition" />
+                  <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546868871-7041f2a55e12.jpg" className="w-full h-full object-cover group-hover:scale-105 transition" />
                 </div>
                 <div className="text-[11px] font-medium mt-1 truncate" style={{ color: 'var(--theme-text)' }}>Smartwatches</div>
               </div>
@@ -1491,13 +1492,13 @@ export default function MarketplaceDealsGrid({ onAddToCart }: { onAddToCart?: ()
             <div className="grid grid-cols-2 gap-2.5">
               <div className="group cursor-pointer">
                 <div className="aspect-square rounded overflow-hidden bg-zinc-100">
-                  <img src="https://images.unsplash.com/photo-1584269600519-112d071b35e6?w=300&auto=format&fit=crop" className="w-full h-full object-cover group-hover:scale-105 transition" />
+                  <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584269600519-112d071b35e6.jpg" className="w-full h-full object-cover group-hover:scale-105 transition" />
                 </div>
                 <div className="text-[11px] font-medium mt-1 truncate" style={{ color: 'var(--theme-text)' }}>Air Fryers</div>
               </div>
               <div className="group cursor-pointer">
                 <div className="aspect-square rounded overflow-hidden bg-zinc-100">
-                  <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300&auto=format&fit=crop" className="w-full h-full object-cover group-hover:scale-105 transition" />
+                  <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg" className="w-full h-full object-cover group-hover:scale-105 transition" />
                 </div>
                 <div className="text-[11px] font-medium mt-1 truncate" style={{ color: 'var(--theme-text)' }}>Comfort Living</div>
               </div>
@@ -1514,7 +1515,7 @@ export default function MarketplaceDealsGrid({ onAddToCart }: { onAddToCart?: ()
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white">55% OFF</span>
             </div>
             <div className="aspect-video rounded overflow-hidden bg-zinc-100 my-2">
-              <img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=500&auto=format&fit=crop" className="w-full h-full object-cover" />
+              <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546435770-a3e426bf472b.jpg" className="w-full h-full object-cover" />
             </div>
             <div className="text-xs font-bold line-clamp-1 mt-2" style={{ color: 'var(--theme-text)' }}>Mechanical RGB Gaming Keyboard Pro</div>
             <div className="flex items-center gap-2 mt-1">
@@ -1558,10 +1559,10 @@ import React from 'react';
 
 export default function LightningDeals({ onAddToCart }: { onAddToCart?: () => void }) {
   const deals = [
-    { title: 'AeroPulse ANC Headphone', price: 149, original: 229, discount: '35% off', claimed: 82, img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&auto=format&fit=crop' },
-    { title: 'OLED 4K Smart Television', price: 649, original: 899, discount: '28% off', claimed: 91, img: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=300&auto=format&fit=crop' },
-    { title: 'Digital Air Fryer XL', price: 79, original: 129, discount: '39% off', claimed: 64, img: 'https://images.unsplash.com/photo-1584269600519-112d071b35e6?w=300&auto=format&fit=crop' },
-    { title: 'Tactile Keyboard Pro', price: 69, original: 119, discount: '42% off', claimed: 78, img: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=300&auto=format&fit=crop' },
+    { title: 'AeroPulse ANC Headphone', price: 149, original: 229, discount: '35% off', claimed: 82, img: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg' },
+    { title: 'OLED 4K Smart Television', price: 649, original: 899, discount: '28% off', claimed: 91, img: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1593359677879-a4bb92f829d1.jpg' },
+    { title: 'Digital Air Fryer XL', price: 79, original: 129, discount: '39% off', claimed: 64, img: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584269600519-112d071b35e6.jpg' },
+    { title: 'Tactile Keyboard Pro', price: 69, original: 119, discount: '42% off', claimed: 78, img: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546435770-a3e426bf472b.jpg' },
   ];
 
   return (

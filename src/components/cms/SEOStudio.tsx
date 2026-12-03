@@ -143,7 +143,7 @@ export const SEOStudio: React.FC = () => {
       );
       setOgImage(
         data.seoOgImage ||
-          'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1472851294608-062f824d29cc.jpg',
       );
       setRobotsTxt(
         data.seoRobotsTxt ||

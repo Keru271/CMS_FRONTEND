@@ -217,25 +217,25 @@ export const DEFAULT_STORE_CATEGORIES: StoreIndustryCategory[] = [
 ];
 
 export const TEMPLATE_PREVIEW_FALLBACKS: Record<string, string> = {
-  funo: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80',
-  default: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=800&q=80',
-  demo: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80',
-  fern: 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=800&q=80',
-  furniture: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80',
-  luxury: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80',
-  luxe: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80',
-  'velvet-luxury': 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80',
-  'nova-tech': 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
-  nova: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
-  minimal: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
-  mincom: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80',
-  pawzy: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=800&q=80',
-  techno: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80',
-  'pulse-streetwear': 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80',
-  skeuomorphism: 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=800&q=80',
-  'artisan-craft': 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
-  'botanica-wellness': 'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=800&q=80',
-  northvale: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=80',
+  funo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg',
+  default: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1472851294608-062f824d29cc.jpg',
+  demo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1616486338812-3dadae4b4ace.jpg',
+  fern: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1545241047-6083a3684587.jpg',
+  furniture: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586023492125-27b2c045efd7.jpg',
+  luxury: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg',
+  luxe: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg',
+  'velvet-luxury': 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg',
+  'nova-tech': 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550745165-9bc0b252726f.jpg',
+  nova: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550745165-9bc0b252726f.jpg',
+  minimal: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1507473885765-e6ed057f782c.jpg',
+  mincom: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1524758631624-e2822e304c36.jpg',
+  pawzy: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1583511655857-d19b40a7a54e.jpg',
+  techno: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1518770660439-4636190af475.jpg',
+  'pulse-streetwear': 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556905055-8f358a7a47b2.jpg',
+  skeuomorphism: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550009158-9ebf69173e03.jpg',
+  'artisan-craft': 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1514432324607-a09d9b4aefdd.jpg',
+  'botanica-wellness': 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1598440947619-2c35fc9aa908.jpg',
+  northvale: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1551632811-561732d1e306.jpg',
 };
 
 export const STORE_TEMPLATES: StoreTemplate[] = [
@@ -249,7 +249,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     accentColor: '#F97316',
     badge: 'Trending',
     previewImage:
-      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg',
     demoUrl: 'https://demo.owntheshop.com/funo',
     requiredTier: 'ALL',
     features: [
@@ -269,7 +269,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     accentColor: '#3B82F6',
     badge: 'Bestseller',
     previewImage:
-      'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550745165-9bc0b252726f.jpg',
     demoUrl: 'https://demo.owntheshop.com/nova-tech',
     requiredTier: 'ALL',
     features: [
@@ -289,7 +289,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     accentColor: '#EC4899',
     badge: 'Luxury',
     previewImage:
-      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg',
     demoUrl: 'https://demo.owntheshop.com/velvet-luxury',
     requiredTier: 'PRO',
     features: [
@@ -309,7 +309,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     accentColor: '#F59E0B',
     badge: 'Trending',
     previewImage:
-      'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1514432324607-a09d9b4aefdd.jpg',
     demoUrl: 'https://demo.owntheshop.com/artisan-craft',
     requiredTier: 'STARTER',
     features: [
@@ -329,7 +329,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     accentColor: '#8B5CF6',
     badge: 'New',
     previewImage:
-      'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556905055-8f358a7a47b2.jpg',
     demoUrl: 'https://demo.owntheshop.com/pulse-streetwear',
     requiredTier: 'GROWTH',
     features: [
@@ -349,7 +349,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     accentColor: '#10B981',
     badge: 'Popular',
     previewImage:
-      'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1598440947619-2c35fc9aa908.jpg',
     demoUrl: 'https://demo.owntheshop.com/botanica-wellness',
     requiredTier: 'ALL',
     features: [
@@ -369,7 +369,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     accentColor: '#0066FF',
     badge: 'Tactile',
     previewImage:
-      'https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=800&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550009158-9ebf69173e03.jpg',
     demoUrl: 'https://demo.owntheshop.com/skeuomorphism',
     requiredTier: 'ALL',
     features: [
@@ -873,12 +873,12 @@ export const cmsService = {
           status: p.status || 'ACTIVE',
           image:
             parseProductImages(p.images)[0] ||
-            'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           images:
             parseProductImages(p.images).length > 0
               ? parseProductImages(p.images)
               : [
-                'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+                'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
               ],
           tags: p.tags ? p.tags.split(',').map((t: string) => t.trim()) : [],
           variants: p.variantsJson
@@ -952,10 +952,10 @@ export const cmsService = {
       image:
         formData.image ||
         (formData.images && formData.images[0]) ||
-        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
       images: formData.images || [
         formData.image ||
-        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
       ],
       tags: formData.tags
         ? Array.isArray(formData.tags)
@@ -1080,12 +1080,12 @@ export const cmsService = {
           status: p.status || 'ACTIVE',
           image:
             parseProductImages(p.images)[0] ||
-            'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           images:
             parseProductImages(p.images).length > 0
               ? parseProductImages(p.images)
               : [
-                'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+                'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
               ],
           tags: p.tags ? p.tags.split(',').map((t: string) => t.trim()) : [],
           variants: p.variantsJson
@@ -1167,7 +1167,7 @@ export const cmsService = {
         images: formData.images || [
           formData.image ||
           productsMemoryState[index].image ||
-          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
         ],
         tags: formData.tags
           ? Array.isArray(formData.tags)
@@ -3431,9 +3431,9 @@ export const cmsService = {
         slug: (session?.store?.storeName || 'omnistore-retail')
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-'),
-        logo: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80',
+        logo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg',
         favicon:
-          'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=64&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg',
         description:
           'Official flagship online storefront offering premium products with fast global shipping.',
         contactEmail: session?.merchant?.email || 'support@omnistore.com',
@@ -7115,15 +7115,15 @@ export const cmsService = {
             name: 'Cyber Kinetic Sneaker (Sample 3D Model)',
             description: 'High-density photogrammetric 3D scan reconstructed from 5 studio angles.',
             sourceImages: [
-              'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
-              'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80',
-              'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80',
-              'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=600&q=80',
-              'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=600&q=80',
+              'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1542291026-7eec264c27ff.jpg',
+              'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1608231387042-66d1773070a5.jpg',
+              'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1595950653106-6c9ebd614d3a.jpg',
+              'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584735935682-2f2b69dff9d2.jpg',
+              'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1515955656352-a1fa3ffcd111.jpg',
             ],
             modelUrl: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Shoe/glTF-Binary/Shoe.glb',
             usdzUrl: 'https://developer.apple.com/augmented-reality/quick-look/models/sneaker/sneaker.usdz',
-            thumbnailUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+            thumbnailUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1542291026-7eec264c27ff.jpg',
             status: 'COMPLETED',
             creditsCost: 1,
             polyCount: 18450,
@@ -7473,8 +7473,8 @@ export const cmsService = {
           type: 'studio_bg',
           title: 'Pedestal Studio Showcase',
           description: 'Staged on a minimalist architectural podium with directional key lighting and ambient studio glow.',
-          url: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1200&q=80',
-          previewUrl: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1200&q=80',
+          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1579546929518-9e396f3cc809.jpg',
+          previewUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1579546929518-9e396f3cc809.jpg',
           width: 1200,
           height: 1200,
           aspectRatio: '1:1',
@@ -7486,8 +7486,8 @@ export const cmsService = {
           type: 'lifestyle',
           title: 'Contextual Lifestyle Scene',
           description: 'Synthesized in an authentic photorealistic real-world environment matching the product category.',
-          url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80',
-          previewUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80',
+          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1513694203232-719a280e022f.jpg',
+          previewUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1513694203232-719a280e022f.jpg',
           width: 1400,
           height: 1050,
           aspectRatio: '4:3',
@@ -7499,8 +7499,8 @@ export const cmsService = {
           type: 'social_media',
           title: 'Social Media & Ad Creative',
           description: 'Aesthetic high-engagement framing optimized for Instagram feeds, Pinterest, and marketing banners.',
-          url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80',
-          previewUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80',
+          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg',
+          previewUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg',
           width: 1080,
           height: 1080,
           aspectRatio: '1:1',
@@ -8378,7 +8378,7 @@ export const cmsService = {
               {
                 title: titleCandidate,
                 subtitle: `Precision crafted for ${targetAudience}. Discover unmatched craftsmanship and everyday versatility.`,
-                imageUrl: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&q=80',
+                imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550745165-9bc0b252726f.jpg',
                 overlayOpacity: 45,
                 buttonText: 'Shop New Arrivals',
                 buttonUrl: '/products',
@@ -8416,7 +8416,7 @@ export const cmsService = {
                 price: '₹2,499',
                 compareAtPrice: '₹3,999',
                 discount: '37% OFF',
-                image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80',
+                image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
                 rating: 5,
                 ratingCount: 320,
                 badge: 'BESTSELLER',
@@ -8427,7 +8427,7 @@ export const cmsService = {
                 price: '₹4,999',
                 compareAtPrice: '₹6,499',
                 discount: '23% OFF',
-                image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80',
+                image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
                 rating: 5,
                 ratingCount: 184,
                 badge: 'NEW DROP',
@@ -8438,7 +8438,7 @@ export const cmsService = {
                 price: '₹5,999',
                 compareAtPrice: '₹7,999',
                 discount: '25% OFF',
-                image: 'https://images.unsplash.com/photo-1560393464-5c69a73c5770?w=500&q=80',
+                image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1560393464-5c69a73c5770.jpg',
                 rating: 5,
                 ratingCount: 245,
                 badge: 'TRENDING',
@@ -8462,7 +8462,7 @@ export const cmsService = {
                 role: 'Design Lead',
                 company: 'Studio Minimal',
                 rating: 5,
-                avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&q=80',
+                avatar: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1534528741775-53994a69daeb.jpg',
               },
               {
                 quote: 'Best purchase I made this year. High quality materials, responsive support, and seamless checkout.',
@@ -8470,7 +8470,7 @@ export const cmsService = {
                 role: 'Verified Buyer',
                 company: 'Vance Design',
                 rating: 5,
-                avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80',
+                avatar: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1507003211169-0a1dd7228f2d.jpg',
               },
             ],
           },
@@ -8595,7 +8595,7 @@ export const cmsService = {
           buttonUrl: '/products',
           secondaryButtonText: 'Learn More',
           secondaryButtonUrl: '#details',
-          backgroundImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&q=80',
+          backgroundImage: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg',
           alignment: 'center',
           height: 'large',
           overlayOpacity: 45,
@@ -8618,7 +8618,7 @@ export const cmsService = {
               role: 'Verified Buyer',
               company: 'San Francisco, CA',
               rating: 5,
-              avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&q=80',
+              avatar: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1534528741775-53994a69daeb.jpg',
             },
             {
               quote: 'A game changer for our daily routine. Beautifully designed, durable, and backed by prompt customer support.',
@@ -8626,7 +8626,7 @@ export const cmsService = {
               role: 'Design Director',
               company: 'London, UK',
               rating: 5,
-              avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80',
+              avatar: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1507003211169-0a1dd7228f2d.jpg',
             },
             {
               quote: 'Worth every single penny. Premium finishes and sustainable materials make this an absolute standout.',
@@ -8634,7 +8634,7 @@ export const cmsService = {
               role: 'Creative Producer',
               company: 'New York, NY',
               rating: 5,
-              avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&q=80',
+              avatar: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1517841905240-472988babdf9.jpg',
             },
           ],
         };
@@ -8809,10 +8809,10 @@ export const cmsService = {
         generatedData = {
           heading: 'Featured in Leading Global Publications',
           logos: [
-            { name: 'Vogue', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&q=80' },
-            { name: 'Forbes', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&q=80' },
-            { name: 'GQ', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&q=80' },
-            { name: 'Wired', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&q=80' },
+            { name: 'Vogue', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg' },
+            { name: 'Forbes', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg' },
+            { name: 'GQ', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg' },
+            { name: 'Wired', url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg' },
           ],
         };
         break;
@@ -8823,7 +8823,7 @@ export const cmsService = {
           heading: 'See The Craftsmanship in Action',
           subtitle: 'Watch how our master artisans bring every collection piece to life.',
           videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-          thumbnailUrl: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=1200&q=80',
+          thumbnailUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1579546929518-9e396f3cc809.jpg',
           aspectRatio: '16:9',
         };
         break;

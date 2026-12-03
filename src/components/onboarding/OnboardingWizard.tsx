@@ -329,7 +329,7 @@ export const OnboardingWizard: React.FC = () => {
               categoryName: formData.category,
               brandName: formData.storeName,
               status: 'ACTIVE',
-              image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+              image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
               description: 'High-fidelity audio with active noise cancellation and 40-hour battery life.',
             },
             {
@@ -340,7 +340,7 @@ export const OnboardingWizard: React.FC = () => {
               categoryName: formData.category,
               brandName: formData.storeName,
               status: 'ACTIVE',
-              image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80',
+              image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1553062407-98eeb64c6a62.jpg',
               description: 'Handcrafted water-resistant canvas and full-grain leather everyday carrier.',
             },
             {
@@ -351,7 +351,7 @@ export const OnboardingWizard: React.FC = () => {
               categoryName: formData.category,
               brandName: formData.storeName,
               status: 'ACTIVE',
-              image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80',
+              image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1587829741301-dc798b83add3.jpg',
               description: 'Hot-swappable custom tactile switches with RGB per-key backlighting.',
             },
           ];

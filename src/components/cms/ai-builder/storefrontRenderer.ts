@@ -160,7 +160,7 @@ export function renderStorefrontHtml({
       price: 320,
       comparePrice: 450,
       badge: 'BESTSELLER',
-      image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop',
+      image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
       description: 'Forged aircraft-grade titanium casing with anti-reflective sapphire crystal glass and quick-release quick-lock mechanism.',
     },
     {
@@ -170,7 +170,7 @@ export function renderStorefrontHtml({
       price: 450,
       comparePrice: 580,
       badge: 'NEW DROP',
-      image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&auto=format&fit=crop',
+      image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546868871-7041f2a55e12.jpg',
       description: 'Bespoke planar drivers with ultra-dense magnetic enclosure tuned for crystal clear acoustic separation and spatial imaging.',
     },
     {
@@ -180,7 +180,7 @@ export function renderStorefrontHtml({
       price: 145,
       comparePrice: 195,
       badge: 'HANDMADE',
-      image: 'https://images.unsplash.com/photo-1627123424574-724758594e93?w=600&auto=format&fit=crop',
+      image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1627123424574-724758594e93.jpg',
       description: 'Hand-stitched full grain vegetable tanned hide from Santa Croce with burnished edges and solid brass hardware.',
     },
     {
@@ -190,7 +190,7 @@ export function renderStorefrontHtml({
       price: 190,
       comparePrice: 240,
       badge: 'SELLING FAST',
-      image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&auto=format&fit=crop',
+      image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1572635196237-14b3f281503f.jpg',
       description: 'Japanese cellulose acetate with 100% UVA/UVB protection and hydrophobic anti-scratch coating.',
     },
   ];
@@ -1035,25 +1035,25 @@ function renderSectionHtml(
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="group cursor-pointer" onclick="filterProducts('Electronics')">
                   <div class="aspect-square rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=300&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1517336714731-489689fd1ca8.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" />
                   </div>
                   <div class="text-[11px] font-medium mt-1 truncate" style="color: var(--text-color);">Laptops & PCs</div>
                 </div>
                 <div class="group cursor-pointer" onclick="filterProducts('Electronics')">
                   <div class="aspect-square rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=300&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546868871-7041f2a55e12.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" />
                   </div>
                   <div class="text-[11px] font-medium mt-1 truncate" style="color: var(--text-color);">Smartwatches</div>
                 </div>
                 <div class="group cursor-pointer" onclick="filterProducts('Electronics')">
                   <div class="aspect-square rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" />
                   </div>
                   <div class="text-[11px] font-medium mt-1 truncate" style="color: var(--text-color);">Audio & ANC</div>
                 </div>
                 <div class="group cursor-pointer" onclick="filterProducts('Electronics')">
                   <div class="aspect-square rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <img src="https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=300&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1585060544812-6b45742d762f.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" />
                   </div>
                   <div class="text-[11px] font-medium mt-1 truncate" style="color: var(--text-color);">Smartphones</div>
                 </div>
@@ -1069,25 +1069,25 @@ function renderSectionHtml(
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="group cursor-pointer" onclick="filterProducts('Home')">
                   <div class="aspect-square rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <img src="https://images.unsplash.com/photo-1584269600519-112d071b35e6?w=300&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584269600519-112d071b35e6.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" />
                   </div>
                   <div class="text-[11px] font-medium mt-1 truncate" style="color: var(--text-color);">Air Fryers</div>
                 </div>
                 <div class="group cursor-pointer" onclick="filterProducts('Home')">
                   <div class="aspect-square rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" />
                   </div>
                   <div class="text-[11px] font-medium mt-1 truncate" style="color: var(--text-color);">Comfort Living</div>
                 </div>
                 <div class="group cursor-pointer" onclick="filterProducts('Home')">
                   <div class="aspect-square rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=300&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1507473885765-e6ed057f782c.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" />
                   </div>
                   <div class="text-[11px] font-medium mt-1 truncate" style="color: var(--text-color);">Lighting</div>
                 </div>
                 <div class="group cursor-pointer" onclick="filterProducts('Home')">
                   <div class="aspect-square rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=300&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1583394838336-acd977736f90.jpg" class="w-full h-full object-cover group-hover:scale-105 transition" />
                   </div>
                   <div class="text-[11px] font-medium mt-1 truncate" style="color: var(--text-color);">Vacuums</div>
                 </div>
@@ -1104,7 +1104,7 @@ function renderSectionHtml(
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white animate-pulse">UP TO 55% OFF</span>
               </div>
               <div class="aspect-video rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800 my-2">
-                <img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=500&auto=format&fit=crop" class="w-full h-full object-cover" />
+                <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546435770-a3e426bf472b.jpg" class="w-full h-full object-cover" />
               </div>
               <div class="text-xs font-bold line-clamp-1 mt-2" style="color: var(--text-color);">Mechanical RGB Gaming Keyboard Pro</div>
               <div class="flex items-center gap-2 mt-1">
@@ -1121,7 +1121,7 @@ function renderSectionHtml(
                 </div>
               </div>
             </div>
-            <button onclick="addToCart('Mechanical RGB Gaming Keyboard Pro', 79.99, 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=300&auto=format&fit=crop')" class="mt-4 w-full py-2 text-xs font-bold uppercase rounded shadow-md transition hover:brightness-105 cursor-pointer" style="background-color: var(--accent); color: #000000;">
+            <button onclick="addToCart('Mechanical RGB Gaming Keyboard Pro', 79.99, 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546435770-a3e426bf472b.jpg')" class="mt-4 w-full py-2 text-xs font-bold uppercase rounded shadow-md transition hover:brightness-105 cursor-pointer" style="background-color: var(--accent); color: #000000;">
               Claim Lightning Deal
             </button>
           </div>
@@ -1166,11 +1166,11 @@ function renderSectionHtml(
 
         <div class="flex gap-4 overflow-x-auto pb-4 scroll-smooth">
           ${[
-            { name: "Echo Wireless Smart Speaker 5th Gen", price: 39.99, orig: 79.99, off: "50% off", rating: 4.8, reviews: "24,800", img: "https://images.unsplash.com/photo-1543512214-318c7553f230?w=400&auto=format&fit=crop", claimed: 82 },
-            { name: "Sony WH-1000XM5 Noise Cancelling Headphones", price: 298.00, orig: 399.99, off: "25% off", rating: 4.9, reviews: "18,200", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&auto=format&fit=crop", claimed: 91 },
-            { name: "Ninja Air Fryer Pro XL 6-in-1", price: 89.99, orig: 149.99, off: "40% off", rating: 4.7, reviews: "9,400", img: "https://images.unsplash.com/photo-1584269600519-112d071b35e6?w=400&auto=format&fit=crop", claimed: 64 },
-            { name: "Apple Watch Series 9 GPS 45mm", price: 329.00, orig: 429.00, off: "23% off", rating: 4.9, reviews: "14,500", img: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400&auto=format&fit=crop", claimed: 77 },
-            { name: "Kindle Paperwhite 16GB Waterproof", price: 109.99, orig: 149.99, off: "27% off", rating: 4.8, reviews: "32,100", img: "https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=400&auto=format&fit=crop", claimed: 89 },
+            { name: "Echo Wireless Smart Speaker 5th Gen", price: 39.99, orig: 79.99, off: "50% off", rating: 4.8, reviews: "24,800", img: "https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1543512214-318c7553f230.jpg", claimed: 82 },
+            { name: "Sony WH-1000XM5 Noise Cancelling Headphones", price: 298.00, orig: 399.99, off: "25% off", rating: 4.9, reviews: "18,200", img: "https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg", claimed: 91 },
+            { name: "Ninja Air Fryer Pro XL 6-in-1", price: 89.99, orig: 149.99, off: "40% off", rating: 4.7, reviews: "9,400", img: "https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584269600519-112d071b35e6.jpg", claimed: 64 },
+            { name: "Apple Watch Series 9 GPS 45mm", price: 329.00, orig: 429.00, off: "23% off", rating: 4.9, reviews: "14,500", img: "https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546868871-7041f2a55e12.jpg", claimed: 77 },
+            { name: "Kindle Paperwhite 16GB Waterproof", price: 109.99, orig: 149.99, off: "27% off", rating: 4.8, reviews: "32,100", img: "https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1585060544812-6b45742d762f.jpg", claimed: 89 },
           ].map(d => `
             <div class="min-w-[240px] max-w-[240px] p-4 rounded-lg border flex flex-col justify-between shrink-0 hover:shadow-md transition" style="background-color: var(--background); border-color: var(--border);">
               <div class="aspect-square rounded overflow-hidden bg-white mb-3">
@@ -1303,7 +1303,7 @@ function renderSectionHtml(
             </div>
             <!-- Visual Hero Splash -->
             <div class="shrink-0 relative hidden lg:block w-96 aspect-4/3 rounded-xl overflow-hidden shadow-2xl border" style="border-color: var(--border);">
-              <img src="${content.heroImage || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800&auto=format&fit=crop'}" alt="Mega Deals" class="w-full h-full object-cover" />
+              <img src="${content.heroImage || 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1607082348824-0a96f2a4b9da.jpg'}" alt="Mega Deals" class="w-full h-full object-cover" />
               <div class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-black bg-rose-600 text-white shadow-lg">
                 UP TO 80% OFF
               </div>
@@ -1363,7 +1363,7 @@ function renderSectionHtml(
               <div class="relative rounded-2xl overflow-hidden shadow-2xl border aspect-[4/5] custom-card" style="border-color: var(--border);">
                 <img src="${
                   content.heroImage ||
-                  'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=800&auto=format&fit=crop'
+                  'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556228720-195a672e8a03.jpg'
                 }" alt="${escapeHtml(section.title)}" class="w-full h-full object-cover" />
                 <div class="absolute bottom-4 left-4 right-4 p-4 rounded-xl backdrop-blur-md border flex items-center justify-between" style="background-color: color-mix(in srgb, var(--card-bg) 85%, transparent); border-color: var(--border);">
                   <div>
@@ -1391,7 +1391,7 @@ function renderSectionHtml(
         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/60 pointer-events-none z-10"></div>
         <img src="${
           content.heroImage ||
-          'https://images.unsplash.com/photo-1556906781-9a412961c28c?w=1600&auto=format&fit=crop'
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1556906781-9a412961c28c.jpg'
         }" alt="${escapeHtml(section.title)}" class="absolute inset-0 w-full h-full object-cover opacity-50" />
 
         <div class="relative z-20 max-w-4xl mx-auto space-y-6 pt-12 pb-16 text-white">
@@ -1953,9 +1953,9 @@ function renderProductDescriptionPage(
         <div class="grid grid-cols-4 gap-3">
           ${[
             product.image,
-            'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop',
-            'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&auto=format&fit=crop',
-            'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546868871-7041f2a55e12.jpg',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           ]
             .map(
               (thumb, idx) => `
@@ -2232,7 +2232,7 @@ function renderStoryPage(brandName: string, tagline: string, theme: StorefrontTh
     </div>
 
     <div class="aspect-21/9 w-full rounded-2xl overflow-hidden border shadow-xl custom-card">
-      <img src="https://images.unsplash.com/photo-1513094735237-8f2714d57c13?w=1600&auto=format&fit=crop" alt="Atelier Workshop" class="w-full h-full object-cover" />
+      <img src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1513094735237-8f2714d57c13.jpg" alt="Atelier Workshop" class="w-full h-full object-cover" />
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">

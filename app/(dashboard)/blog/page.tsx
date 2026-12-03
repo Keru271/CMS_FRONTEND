@@ -132,7 +132,7 @@ export default function BlogManagementPage() {
           author: 'Store Editorial',
           tags,
           featuredImage:
-            'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=1200&q=80',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1499750310107-5fef28a66643.jpg',
           publishedAt: aiStatus === 'PUBLISHED' ? new Date().toISOString() : undefined,
         });
 

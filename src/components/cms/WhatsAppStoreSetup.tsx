@@ -155,7 +155,7 @@ export const WhatsAppStoreSetup: React.FC<WhatsAppStoreSetupProps> = ({
       slug: 'nova-tech',
       name: 'Nova Tech',
       tagline: 'High-tech minimal layout',
-      previewImage: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
+      previewImage: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550745165-9bc0b252726f.jpg',
       accentColor: '#3B82F6',
       badge: 'Bestseller',
       requiredTier: 'ALL',
@@ -620,9 +620,9 @@ export const WhatsAppStoreSetup: React.FC<WhatsAppStoreSetupProps> = ({
         timezone: 'Asia/Kolkata',
         logo:
           selectedTheme.previewImage ||
-          'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg',
         favicon:
-          'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=64&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg',
       };
 
       // Store was already created at email verification — skip creation, go straight to update

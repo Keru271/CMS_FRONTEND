@@ -525,7 +525,7 @@ export function ClaymorphicScreenRenderer({
                         className="relative h-40 rounded-2xl overflow-hidden group cursor-pointer shadow-md"
                       >
                         <img
-                          src="https://images.unsplash.com/photo-1544441893-675973e31985?w=600&auto=format&fit=crop&q=80"
+                          src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1544441893-675973e31985.jpg"
                           alt="Outerwear"
                           className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
                         />
@@ -539,7 +539,7 @@ export function ClaymorphicScreenRenderer({
                         className="relative h-40 rounded-2xl overflow-hidden group cursor-pointer shadow-md"
                       >
                         <img
-                          src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop&q=80"
+                          src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1542291026-7eec264c27ff.jpg"
                           alt="Footwear"
                           className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
                         />
@@ -553,7 +553,7 @@ export function ClaymorphicScreenRenderer({
                         className="relative h-40 rounded-2xl overflow-hidden group cursor-pointer shadow-md"
                       >
                         <img
-                          src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&auto=format&fit=crop&q=80"
+                          src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1553062407-98eeb64c6a62.jpg"
                           alt="Packs"
                           className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
                         />
@@ -582,7 +582,7 @@ export function ClaymorphicScreenRenderer({
                       >
                         <div className="w-full h-24 rounded-xl overflow-hidden bg-black/5">
                           <img
-                            src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=500&auto=format&fit=crop&q=80"
+                            src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1518895949257-7621c3c786d7.jpg"
                             alt="Weather Protection"
                             className="w-full h-full object-cover"
                           />
@@ -603,7 +603,7 @@ export function ClaymorphicScreenRenderer({
                       >
                         <div className="w-full h-24 rounded-xl overflow-hidden bg-black/5">
                           <img
-                            src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=500&auto=format&fit=crop&q=80"
+                            src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1558769132-cb1aea458c5e.jpg"
                             alt="Engineered Construction"
                             className="w-full h-full object-cover"
                           />
@@ -624,7 +624,7 @@ export function ClaymorphicScreenRenderer({
                       >
                         <div className="w-full h-24 rounded-xl overflow-hidden bg-black/5">
                           <img
-                            src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500&auto=format&fit=crop&q=80"
+                            src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584917865442-de89df76afd3.jpg"
                             alt="Breathable Performance"
                             className="w-full h-full object-cover"
                           />
@@ -648,7 +648,7 @@ export function ClaymorphicScreenRenderer({
                   >
                     <div className="h-44 rounded-2xl overflow-hidden shadow-md">
                       <img
-                        src="https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?w=800&auto=format&fit=crop&q=80"
+                        src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1486870591958-9b9d0d1dda99.jpg"
                         alt="Alta Via Trail"
                         className="w-full h-full object-cover"
                       />
@@ -679,7 +679,7 @@ export function ClaymorphicScreenRenderer({
                   {/* Panorama Alpine Banner (Outside is waiting) */}
                   <div className="relative h-40 rounded-3xl overflow-hidden shadow-lg group">
                     <img
-                      src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&auto=format&fit=crop&q=80"
+                      src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1464822759023-fed622ff2c3b.jpg"
                       alt="Alpine Vista"
                       className="w-full h-full object-cover"
                     />

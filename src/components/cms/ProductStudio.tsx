@@ -126,7 +126,7 @@ export const ProductStudio: React.FC = () => {
     name: '',
     description: '',
     images: [
-      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
     ],
     sku: '',
     price: '',
@@ -347,7 +347,7 @@ export const ProductStudio: React.FC = () => {
       description:
         '<h2>Product Overview</h2>\n<p>Engineered for maximum performance and luxury aesthetic.</p>',
       images: [
-        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       ],
       sku: `SKU-${Math.floor(100000 + Math.random() * 900000)}`,
       price: 199.99,
@@ -420,7 +420,7 @@ export const ProductStudio: React.FC = () => {
           ? prod.images
           : [
               prod.image ||
-                'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+                'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
             ],
       sku: prod.sku,
       price: prod.price,
@@ -1168,7 +1168,7 @@ export const ProductStudio: React.FC = () => {
                       prod.images && prod.images.length > 0
                         ? prod.images[0]
                         : prod.image ||
-                          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=200&q=80';
+                          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg';
 
                     return (
                       <tr

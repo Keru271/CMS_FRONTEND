@@ -427,7 +427,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
       videoUrl:
         'https://assets.mixkit.co/videos/preview/mixkit-set-of-plateaus-seen-from-the-sky-in-a-sunset-26070-large.mp4',
       posterUrl:
-        'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1600&auto=format&fit=crop',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1522335789203-aabd1fc54bc9.jpg',
       hasVideoBackground: true,
       stats: [
         { label: 'Verified Collectors', value: '25,000+' },
@@ -469,7 +469,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           videoUrl:
             'https://assets.mixkit.co/videos/preview/mixkit-set-of-plateaus-seen-from-the-sky-in-a-sunset-26070-large.mp4',
           poster:
-            'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           views: '48.2K',
         },
         {
@@ -479,7 +479,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           videoUrl:
             'https://assets.mixkit.co/videos/preview/mixkit-set-of-plateaus-seen-from-the-sky-in-a-sunset-26070-large.mp4',
           poster:
-            'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546868871-7041f2a55e12.jpg',
           views: '112K',
         },
         {
@@ -489,7 +489,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           videoUrl:
             'https://assets.mixkit.co/videos/preview/mixkit-set-of-plateaus-seen-from-the-sky-in-a-sunset-26070-large.mp4',
           poster:
-            'https://images.unsplash.com/photo-1627123424574-724758594e93?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1627123424574-724758594e93.jpg',
           views: '84.6K',
         },
         {
@@ -499,7 +499,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           videoUrl:
             'https://assets.mixkit.co/videos/preview/mixkit-set-of-plateaus-seen-from-the-sky-in-a-sunset-26070-large.mp4',
           poster:
-            'https://images.unsplash.com/photo-1508057198894-247b23fe5ade?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1508057198894-247b23fe5ade.jpg',
           views: '63.9K',
         },
       ],
@@ -520,7 +520,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           category: 'Titanium Core',
           price: 320,
           image:
-            'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           badge: 'Widget Drop',
         },
         {
@@ -528,7 +528,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           category: 'Acoustic Module',
           price: 450,
           image:
-            'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546868871-7041f2a55e12.jpg',
           badge: 'Bestseller',
         },
         {
@@ -536,7 +536,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           category: 'Leather Hide',
           price: 145,
           image:
-            'https://images.unsplash.com/photo-1627123424574-724758594e93?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1627123424574-724758594e93.jpg',
           badge: 'Handcrafted',
         },
         {
@@ -544,7 +544,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           category: 'Optics Module',
           price: 190,
           image:
-            'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1572635196237-14b3f281503f.jpg',
           badge: 'Selling Fast',
         },
       ],
@@ -568,7 +568,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           comparePrice: 1450,
           badge: 'Atelier Flagship',
           image:
-            'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1522335789203-aabd1fc54bc9.jpg',
           description: 'Automatic mechanical caliber with obsidian dial and sapphire crystal.',
         },
         {
@@ -578,7 +578,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           price: 1890,
           badge: 'Limited to 500',
           image:
-            'https://images.unsplash.com/photo-1508057198894-247b23fe5ade?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1508057198894-247b23fe5ade.jpg',
           description: 'Open-worked movement revealing the pulsating tourbillon escapement.',
         },
         {
@@ -588,7 +588,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           price: 195,
           badge: 'Hand-Stitched',
           image:
-            'https://images.unsplash.com/photo-1627123424574-724758594e93?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1627123424574-724758594e93.jpg',
           description: 'Supple vegetable-tanned Italian leather with quick-release deployment buckle.',
         },
         {
@@ -599,7 +599,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           comparePrice: 390,
           badge: 'Quiet Motor',
           image:
-            'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1546868871-7041f2a55e12.jpg',
           description: 'Silent Japanese rotor with customizable bi-directional TPD settings.',
         },
       ],

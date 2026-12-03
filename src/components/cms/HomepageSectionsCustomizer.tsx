@@ -50,7 +50,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         secondaryCtaLabel: 'Explore Rooms',
         secondaryCtaHref: '/collections',
         backgroundImage:
-          'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?q=80&w=1920&auto=format&fit=crop',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg',
       },
     },
     {
@@ -83,7 +83,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
             sub: 'Sofas, Lounges & Coffee Tables',
             count: '48 items',
             image:
-              'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?q=80&w=600&auto=format&fit=crop',
+              'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586023492125-27b2c045efd7.jpg',
             href: '/products?category=living-room',
           },
           {
@@ -91,7 +91,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
             sub: 'Platform Beds, Nightstands & Linens',
             count: '32 items',
             image:
-              'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=600&auto=format&fit=crop',
+              'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1616594039964-ae9021a400a0.jpg',
             href: '/products?category=bedroom',
           },
           {
@@ -99,7 +99,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
             sub: 'Solid Wood Dining Tables & Chairs',
             count: '24 items',
             image:
-              'https://images.unsplash.com/photo-1617806118233-18e1de247200?q=80&w=600&auto=format&fit=crop',
+              'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1617806118233-18e1de247200.jpg',
             href: '/products?category=dining',
           },
           {
@@ -107,7 +107,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
             sub: 'Ergonomic Desks, Bookshelves & Lamps',
             count: '40 items',
             image:
-              'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=600&auto=format&fit=crop',
+              'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1524758631624-e2822e304c36.jpg',
             href: '/products?category=office',
           },
         ],
@@ -141,7 +141,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         productName: 'Mid-Century Nordic Ergonomic Lounge Chair in Oat Bouclé',
         productCategory: 'Living Room',
         image:
-          'https://images.unsplash.com/photo-1580481077194-4d22223a502f?q=80&w=800&auto=format&fit=crop',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
         ctaLabel: 'Claim Deal Now →',
         ctaHref: '/products',
         hoursLeft: 14,
@@ -158,7 +158,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         lookbookDesc:
           'Every dining surface and armchair is shaped by hand using traditional mortise-and-tenon joints, sustainably harvested FSC European timber, and organic beeswax finishes.',
         lookbookImage:
-          'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1544816155-12df9643f363.jpg',
         ctaLabel: 'Explore Artisan Workshop',
         ctaHref: '/products',
       },
@@ -204,7 +204,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         secondaryCtaLabel: 'Explore Catalog',
         secondaryCtaHref: '/products',
         backgroundImage:
-          'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586023492125-27b2c045efd7.jpg',
       },
     },
     {
@@ -239,7 +239,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         lookbookDesc:
           'Every dining surface and armchair is shaped by hand using traditional mortise-and-tenon joints.',
         lookbookImage:
-          'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1544816155-12df9643f363.jpg',
         ctaLabel: 'Discover Specs',
         ctaHref: '/products',
       },
@@ -274,7 +274,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         secondaryCtaLabel: 'View Catalog',
         secondaryCtaHref: '/collections',
         backgroundImage:
-          'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1200&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1583511655857-d19b40a7a54e.jpg',
       },
     },
     {
@@ -298,7 +298,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         titlePrefix: 'Complete Care For',
         titleHighlight: 'Happy Pets!',
         image:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=800&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1548199973-03cce0bbc87b.jpg',
         tabs: [
           {
             title: 'Fun & Play',
@@ -354,7 +354,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
           { icon: '🩺', title: 'Health Checkup', desc: 'Personalized dietary consults and preventative health assessments.' },
         ],
         centerImage:
-          'https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=800&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1548767797-d8c844163c4c.jpg',
       },
     },
     {
@@ -399,7 +399,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         contactCtaLabel: 'Contact Now',
         contactCtaHref: '/contact',
         centerImage:
-          'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=800&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1537151608828-ea2b11777ee8.jpg',
         faqTitle: 'Frequently Asked Questions',
         faqs: [
           {
@@ -473,7 +473,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         secondaryCtaLabel: 'View Runway',
         secondaryCtaHref: '/collections',
         backgroundImage:
-          'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1490481651871-ab68de25d43d.jpg',
       },
     },
     {
@@ -541,7 +541,7 @@ export const DEFAULT_TEMPLATE_SECTIONS: Record<string, HomepageSection[]> = {
         secondaryCtaLabel: 'Explore Collections',
         secondaryCtaHref: '/collections',
         backgroundImage:
-          'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
+          'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg',
       },
     },
     {
@@ -635,7 +635,7 @@ const SECTION_LIBRARY: Array<{
       secondaryCtaLabel: 'Explore Rooms',
       secondaryCtaHref: '/collections',
       backgroundImage:
-        'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?q=80&w=1920&auto=format&fit=crop',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1555041469-a586c61ea9bc.jpg',
     },
   },
   {
@@ -653,7 +653,7 @@ const SECTION_LIBRARY: Array<{
       productName: 'Mid-Century Nordic Ergonomic Lounge Chair in Oat Bouclé',
       productCategory: 'Living Room',
       image:
-        'https://images.unsplash.com/photo-1580481077194-4d22223a502f?q=80&w=800&auto=format&fit=crop',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       ctaLabel: 'Claim Deal Now →',
       ctaHref: '/products',
       hoursLeft: 14,
@@ -675,7 +675,7 @@ const SECTION_LIBRARY: Array<{
           sub: 'Sofas, Lounges & Coffee Tables',
           count: '48 items',
           image:
-            'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?q=80&w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586023492125-27b2c045efd7.jpg',
           href: '/products?category=living-room',
         },
         {
@@ -683,7 +683,7 @@ const SECTION_LIBRARY: Array<{
           sub: 'Platform Beds, Nightstands & Linens',
           count: '32 items',
           image:
-            'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1616594039964-ae9021a400a0.jpg',
           href: '/products?category=bedroom',
         },
         {
@@ -691,7 +691,7 @@ const SECTION_LIBRARY: Array<{
           sub: 'Solid Wood Dining Tables & Chairs',
           count: '24 items',
           image:
-            'https://images.unsplash.com/photo-1617806118233-18e1de247200?q=80&w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1617806118233-18e1de247200.jpg',
           href: '/products?category=dining',
         },
         {
@@ -699,7 +699,7 @@ const SECTION_LIBRARY: Array<{
           sub: 'Ergonomic Desks, Bookshelves & Lamps',
           count: '40 items',
           image:
-            'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=600&auto=format&fit=crop',
+            'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1524758631624-e2822e304c36.jpg',
           href: '/products?category=office',
         },
       ],
@@ -740,7 +740,7 @@ const SECTION_LIBRARY: Array<{
       lookbookDesc:
         'Every dining surface and armchair is shaped by hand using traditional mortise-and-tenon joints, sustainably harvested timber, and organic beeswax.',
       lookbookImage:
-        'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1544816155-12df9643f363.jpg',
       ctaLabel: 'Explore Artisan Workshop',
       ctaHref: '/products',
     },
@@ -832,7 +832,7 @@ const SECTION_LIBRARY: Array<{
       titlePrefix: 'Complete Care For',
       titleHighlight: 'Happy Pets!',
       image:
-        'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=800&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1548199973-03cce0bbc87b.jpg',
       tabs: [
         {
           title: 'Fun & Play',
@@ -872,7 +872,7 @@ const SECTION_LIBRARY: Array<{
       contactCtaLabel: 'Contact Now',
       contactCtaHref: '/contact',
       centerImage:
-        'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=800&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1537151608828-ea2b11777ee8.jpg',
       faqTitle: 'Frequently Asked Questions',
       faqs: [
         {

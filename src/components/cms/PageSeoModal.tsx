@@ -57,7 +57,7 @@ export function PageSeoModal({
       setSlug(page.slug);
       setSeoTitle(page.seoTitle || page.title);
       setSeoDesc(page.seoDesc || `Explore ${page.title} at our store.`);
-      setOgImage(page.ogImage || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80');
+      setOgImage(page.ogImage || 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg');
       setIsPublished(page.isPublished);
     }
   }, [page]);

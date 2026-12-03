@@ -157,7 +157,7 @@ export const NavigationManager: React.FC = () => {
     badge: '',
     isMegaMenu: false,
     bannerImage:
-      'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=400&q=80',
+      'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1490481651871-ab68de25d43d.jpg',
     headline: 'Featured Collection 2026',
     buttonLabel: 'Explore Collection',
     buttonUrl: '/collections/all',
@@ -230,7 +230,7 @@ export const NavigationManager: React.FC = () => {
       badge: '',
       isMegaMenu: false,
       bannerImage:
-        'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=400&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1490481651871-ab68de25d43d.jpg',
       headline: 'Featured Collection 2026',
       buttonLabel: 'Explore Collection',
       buttonUrl: '/collections/all',
@@ -259,7 +259,7 @@ export const NavigationManager: React.FC = () => {
       isMegaMenu: !!item.isMegaMenu,
       bannerImage:
         item.megaMenuConfig?.bannerImage ||
-        'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=400&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1490481651871-ab68de25d43d.jpg',
       headline: item.megaMenuConfig?.headline || 'Featured Collection 2026',
       buttonLabel: item.megaMenuConfig?.buttonLabel || 'Explore Collection',
       buttonUrl: item.megaMenuConfig?.buttonUrl || '/collections/all',

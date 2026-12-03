@@ -39,7 +39,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'EMAIL',
     description: 'High-volume deliverability email API for automated order confirmations, password resets, and marketing campaigns.',
     developer: 'Mailgun by Sinch',
-    icon: 'https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1596526131083-e8c633c948d2.jpg',
     badge: 'Popular',
     websiteUrl: 'https://www.mailgun.com',
     docsUrl: 'https://documentation.mailgun.com',
@@ -61,7 +61,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'WHATSAPP',
     description: 'Direct multi-agent WhatsApp customer notifications, order confirmations, dispatch tracking, and 2-way live chat synced with your Wati inbox.',
     developer: 'Wati.io (Official)',
-    icon: 'https://images.unsplash.com/photo-1614680376593-902f749f7ffc?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
     badge: 'Popular',
     websiteUrl: 'https://www.wati.io',
     docsUrl: 'https://docs.wati.io/reference/introduction',
@@ -82,7 +82,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'EMAIL',
     description: 'Connect any corporate or private business mailbox (Google Workspace, Zoho Mail, Outlook 365, or private cPanel server) via standard SMTP.',
     developer: 'OmniStore Official',
-    icon: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1526374965328-7f61d4dc18c5.jpg',
     badge: 'Standard',
     websiteUrl: 'https://omnistore.io/docs/mailbox',
     docsUrl: 'https://omnistore.io/docs/mailbox',
@@ -106,7 +106,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'WHATSAPP',
     description: 'Direct enterprise connectivity with Meta WhatsApp Cloud Platform with zero third-party broker markups.',
     developer: 'Meta Platforms',
-    icon: 'https://images.unsplash.com/photo-1611746872915-64382b5c76da?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1611746872915-64382b5c76da.jpg',
     badge: 'Official',
     websiteUrl: 'https://developers.facebook.com/docs/whatsapp/cloud-api',
     docsUrl: 'https://developers.facebook.com/docs/whatsapp/cloud-api/reference',
@@ -126,7 +126,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'SHIPPING',
     description: 'Automated order shipment manifests, live courier tracking, NDR management, and COD remittances across 25+ couriers.',
     developer: 'Shiprocket',
-    icon: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586528116311-ad8dd3c8310d.jpg',
     badge: 'Logistics',
     websiteUrl: 'https://www.shiprocket.in',
     docsUrl: 'https://apidocs.shiprocket.in',
@@ -146,7 +146,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'SHIPPING',
     description: 'Direct courier integration for domestic express parcel shipping, NDR management, and surface freight across 18,500+ pin codes.',
     developer: 'Delhivery Ltd.',
-    icon: 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1578575437130-527eed3abbec.jpg',
     badge: 'Popular',
     websiteUrl: 'https://www.delhivery.com',
     docsUrl: 'https://developer.delhivery.com',
@@ -166,7 +166,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'SHIPPING',
     description: 'Premier air-express and priority courier logistics with automated AWB generation and time-definite delivery.',
     developer: 'Blue Dart Express Ltd.',
-    icon: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1549465220-1a8b9238cd48.jpg',
     badge: 'Express',
     websiteUrl: 'https://www.bluedart.com',
     docsUrl: 'https://www.bluedart.com/developer',
@@ -186,7 +186,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'SHIPPING',
     description: 'International and domestic express delivery, air cargo, and freight shipping across 220+ countries.',
     developer: 'FedEx Corp.',
-    icon: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1586528116311-ad8dd3c8310d.jpg',
     badge: 'Global',
     websiteUrl: 'https://www.fedex.com',
     docsUrl: 'https://developer.fedex.com',
@@ -206,7 +206,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'SHIPPING',
     description: 'Global air express parcel shipping, customs clearance, and end-to-end milestone tracking.',
     developer: 'DHL International GmbH',
-    icon: 'https://images.unsplash.com/photo-1616401784845-180882ba9ba8?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1616401784845-180882ba9ba8.jpg',
     badge: 'International',
     websiteUrl: 'https://www.dhl.com',
     docsUrl: 'https://developer.dhl.com',
@@ -226,7 +226,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'SMS',
     description: 'Send high-priority order dispatch OTPs, delivery alerts, and cart recovery SMS across 180+ countries.',
     developer: 'Twilio Inc.',
-    icon: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1516321318423-f06f85e504b3.jpg',
     badge: 'Popular',
     websiteUrl: 'https://www.twilio.com',
     docsUrl: 'https://www.twilio.com/docs/sms',
@@ -246,7 +246,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'PAYMENT',
     description: 'Accept domestic Indian payments with UPI (Google Pay, PhonePe, Paytm) at 0% MDR, 58+ banks NetBanking, cards, and instant settlements.',
     developer: 'Razorpay Software',
-    icon: 'https://images.unsplash.com/photo-1556742049-0a67c5574f73?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
     badge: 'Popular',
     websiteUrl: 'https://razorpay.com',
     docsUrl: 'https://razorpay.com/docs/api',
@@ -268,7 +268,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     category: 'PAYMENT',
     description: 'Accept international payments from 200+ countries and 25+ currencies via PayPal Wallet, Pay in 4 (BNPL), and global debit/credit cards.',
     developer: 'PayPal Inc.',
-    icon: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=128&auto=format&fit=crop&q=80',
+    icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1559526324-4b87b5e36e44.jpg',
     badge: 'Global',
     websiteUrl: 'https://www.paypal.com',
     docsUrl: 'https://developer.paypal.com/docs/api',
@@ -789,7 +789,7 @@ export const AppStudio: React.FC = () => {
                       <div className="flex items-start justify-between gap-3 mb-3.5">
                         <div className="flex items-center gap-3">
                           <Image
-                            src={app.icon || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=128'}
+                            src={app.icon || 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg'}
                             alt={app.name}
                             width={48}
                             height={48}
@@ -925,7 +925,7 @@ export const AppStudio: React.FC = () => {
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
                         <Image
-                          src={inst.icon || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=128'}
+                          src={inst.icon || 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg'}
                           alt={inst.name}
                           width={48}
                           height={48}
@@ -1155,7 +1155,7 @@ export const AppStudio: React.FC = () => {
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-3">
                 <Image
-                  src={selectedApp.icon || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=128'}
+                  src={selectedApp.icon || 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg'}
                   alt={selectedApp.name}
                   width={40}
                   height={40}

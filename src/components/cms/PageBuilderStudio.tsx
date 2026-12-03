@@ -284,7 +284,7 @@ const BLOCK_LIBRARY: {
         {
           title: 'Unleash Next-Gen Performance',
           subtitle: 'Crafted for creators and innovators with aerospace-grade precision.',
-          imageUrl: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550745165-9bc0b252726f.jpg',
           overlayOpacity: 45,
           buttonText: 'Shop New Arrivals',
           buttonUrl: '/products',
@@ -295,7 +295,7 @@ const BLOCK_LIBRARY: {
         {
           title: 'Pure Aesthetic Elegance',
           subtitle: 'Designed to elevate your everyday lifestyle with seamless craftsmanship.',
-          imageUrl: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg',
           overlayOpacity: 50,
           buttonText: 'Discover Collection',
           buttonUrl: '/collections',
@@ -306,7 +306,7 @@ const BLOCK_LIBRARY: {
         {
           title: 'Exclusive Weekend Flash Drop',
           subtitle: 'Save up to 40% on top trending categories. Limited quantities available.',
-          imageUrl: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=1600&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1472851294608-062f824d29cc.jpg',
           overlayOpacity: 40,
           buttonText: 'Claim 40% Off',
           buttonUrl: '/products',
@@ -332,7 +332,7 @@ const BLOCK_LIBRARY: {
           price: '$149.00',
           compareAtPrice: '$199.00',
           discount: '25% OFF',
-          image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80',
+          image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
           rating: 5,
           ratingCount: 320,
           badge: 'BESTSELLER',
@@ -343,7 +343,7 @@ const BLOCK_LIBRARY: {
           price: '$299.00',
           compareAtPrice: '$349.00',
           discount: '15% OFF',
-          image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80',
+          image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           rating: 5,
           ratingCount: 184,
           badge: 'NEW DROP',
@@ -354,7 +354,7 @@ const BLOCK_LIBRARY: {
           price: '$249.00',
           compareAtPrice: '$329.00',
           discount: '24% OFF',
-          image: 'https://images.unsplash.com/photo-1560393464-5c69a73c5770?w=500&q=80',
+          image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1560393464-5c69a73c5770.jpg',
           rating: 5,
           ratingCount: 245,
           badge: 'TRENDING',
@@ -365,7 +365,7 @@ const BLOCK_LIBRARY: {
           price: '$79.00',
           compareAtPrice: '$99.00',
           discount: '20% OFF',
-          image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80',
+          image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1542291026-7eec264c27ff.jpg',
           rating: 4,
           ratingCount: 96,
           badge: 'SALE',
@@ -476,7 +476,7 @@ const BLOCK_LIBRARY: {
           title: 'Footwear & Runners',
           subtitle: 'Over 140+ Styles',
           badge: 'POPULAR',
-          imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1542291026-7eec264c27ff.jpg',
           url: '/collections/footwear',
           height: '320px',
         },
@@ -484,7 +484,7 @@ const BLOCK_LIBRARY: {
           title: 'Smart Tech Gear',
           subtitle: 'Engineered Precision',
           badge: 'NEW',
-          imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           url: '/collections/tech',
           height: '320px',
         },
@@ -492,7 +492,7 @@ const BLOCK_LIBRARY: {
           title: 'Audio & Acoustics',
           subtitle: 'Pure High-Fidelity Sound',
           badge: 'SAVE 30%',
-          imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
           url: '/collections/audio',
           height: '320px',
         },
@@ -511,25 +511,25 @@ const BLOCK_LIBRARY: {
       subtitle: 'Tag your photos with #MyStyle to be featured on our official feed',
       items: [
         {
-          imageUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1515886657613-9f3515b0c78f.jpg',
           likes: '1.4k',
           comments: '98',
           caption: 'Summer drop styling ✨',
         },
         {
-          imageUrl: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1483985988355-763728e1935b.jpg',
           likes: '2.8k',
           comments: '142',
           caption: 'Everyday essentials curated.',
         },
         {
-          imageUrl: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=500&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1490481651871-ab68de25d43d.jpg',
           likes: '980',
           comments: '64',
           caption: 'Crafted with premium cotton.',
         },
         {
-          imageUrl: 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=500&q=80',
+          imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1445205170230-053b83016050.jpg',
           likes: '3.1k',
           comments: '210',
           caption: 'Minimal silhouettes in motion.',
@@ -569,7 +569,7 @@ const BLOCK_LIBRARY: {
       buttonUrl: '/products',
       secondaryButtonText: 'Learn More',
       secondaryButtonUrl: '/pages/about',
-      backgroundImage: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&q=80',
+      backgroundImage: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550745165-9bc0b252726f.jpg',
       overlayOpacity: 50,
       textAlign: 'center',
       minHeight: '520px',
@@ -605,7 +605,7 @@ const BLOCK_LIBRARY: {
         'Every detail is crafted with purpose. Stress-tested for durability, refined for beauty.',
       buttonText: 'Discover Our Story',
       buttonUrl: '/pages/about',
-      imageUrl: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=1000&q=80',
+      imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1514432324607-a09d9b4aefdd.jpg',
       imagePosition: 'right',
     },
   },
@@ -776,19 +776,19 @@ const BLOCK_LIBRARY: {
         {
           name: 'Premium Wireless Earbuds',
           price: '₹4,999',
-          image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80',
+          image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
           url: '/products',
         },
         {
           name: 'Ultra-Slim Smart Watch',
           price: '₹12,999',
-          image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80',
+          image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           url: '/products',
         },
         {
           name: 'Noise-Canceling Headphones',
           price: '₹8,499',
-          image: 'https://images.unsplash.com/photo-1560393464-5c69a73c5770?w=400&q=80',
+          image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1560393464-5c69a73c5770.jpg',
           url: '/products',
         },
       ],
@@ -842,27 +842,27 @@ const BLOCK_LIBRARY: {
       columns: 3,
       images: [
         {
-          url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80',
+          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1542291026-7eec264c27ff.jpg',
           alt: 'Product 1',
         },
         {
-          url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80',
+          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg',
           alt: 'Product 2',
         },
         {
-          url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80',
+          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
           alt: 'Product 3',
         },
         {
-          url: 'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=600&q=80',
+          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1491553895911-0055eca6402d.jpg',
           alt: 'Product 4',
         },
         {
-          url: 'https://images.unsplash.com/photo-1560393464-5c69a73c5770?w=600&q=80',
+          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1560393464-5c69a73c5770.jpg',
           alt: 'Product 5',
         },
         {
-          url: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&q=80',
+          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1514432324607-a09d9b4aefdd.jpg',
           alt: 'Product 6',
         },
       ],
@@ -1636,7 +1636,7 @@ function BlockInspector({
                   title: 'New Promotional Slide',
                   subtitle: 'Add compelling subtitle and calls to action.',
                   imageUrl:
-                    'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&q=80',
+                    'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1441986300917-64674bd600d8.jpg',
                   buttonText: 'Shop Now',
                   buttonUrl: '/products',
                   textAlign: 'center',
@@ -1720,7 +1720,7 @@ function BlockInspector({
                   name: 'New Featured Product',
                   price: '$129.00',
                   compareAtPrice: '$169.00',
-                  image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80',
+                  image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
                   badge: 'NEW',
                   rating: 5,
                   url: '/products',
@@ -2045,7 +2045,7 @@ function BlockInspector({
                   title: 'New Collection',
                   subtitle: 'Discover more styles',
                   badge: 'TRENDING',
-                  imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80',
+                  imageUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1542291026-7eec264c27ff.jpg',
                   url: '/collections',
                 })
               }
@@ -2124,7 +2124,7 @@ function BlockInspector({
               onClick={() =>
                 addListItem('items', {
                   imageUrl:
-                    'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&q=80',
+                    'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1515886657613-9f3515b0c78f.jpg',
                   likes: '1.2k',
                   comments: '56',
                   caption: 'Community lookbook',
@@ -3073,7 +3073,7 @@ function BlockPreviewInner({
         <div
           className="absolute inset-0 bg-cover bg-center transition-all duration-700"
           style={{
-            backgroundImage: `url(${activeSlide.imageUrl || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&q=80'})`,
+            backgroundImage: `url(${activeSlide.imageUrl || 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1550745165-9bc0b252726f.jpg'})`,
           }}
         />
         <div

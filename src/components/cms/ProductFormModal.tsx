@@ -129,7 +129,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       status: initialProduct?.status || 'active',
       image:
         initialProduct?.image ||
-        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+        'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       description: initialProduct?.description || '',
       tags: initialProduct?.tags ? initialProduct.tags.join(', ') : '',
       // SEO Governance Fields
@@ -273,7 +273,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const effectiveOgImage =
     formik.values.ogImage ||
     formik.values.image ||
-    'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80';
+    'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg';
 
   if (!isOpen) return null;
 
