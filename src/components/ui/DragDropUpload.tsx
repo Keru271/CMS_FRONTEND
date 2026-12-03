@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Upload, X, CheckCircle2, AlertCircle, Image as ImageIcon, Loader2, Link2 } from 'lucide-react';
 import { cmsService } from '@/src/services/cmsService';
+import ImageCropModal from '@/src/components/ui/ImageCropModal';
 
 interface DragDropUploadProps {
   /** Called with the CDN URL or dataUrl after a successful upload */
@@ -26,6 +27,8 @@ interface DragDropUploadProps {
   previewShape?: 'rect' | 'rectangle' | 'square' | 'favicon';
   /** Allow switching between Drag & Drop and manual URL input */
   showUrlToggle?: boolean;
+  /** Open interactive crop & resize modal before uploading (defaults to true for LOGO) */
+  enableCrop?: boolean;
   /** Optional className override for the outer container */
   className?: string;
 }
@@ -42,6 +45,7 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
   accept = 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif',
   previewShape = 'rect',
   showUrlToggle = true,
+  enableCrop,
   className = '',
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -52,6 +56,7 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isUrlMode, setIsUrlMode] = useState(false);
   const [urlInputValue, setUrlInputValue] = useState('');
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
 
   // Sync with currentUrl when changed externally
   useEffect(() => {
@@ -67,6 +72,41 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
 
   const activeUrl = uploadedUrl || currentUrl || null;
   const previewSrc = localPreview || activeUrl;
+
+  const uploadProcessedFile = useCallback(
+    (fileToUpload: File) => {
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUrl = e.target?.result as string;
+        setLocalPreview(dataUrl);
+        setIsUploading(true);
+
+        try {
+          const result = await cmsService.uploadMedia(fileToUpload, folder, fileType);
+          const effectiveUrl = result.url || result.cdnUrl;
+          if (!effectiveUrl || effectiveUrl.startsWith('data:')) {
+            throw new Error('Server did not return a hosted file URL.');
+          }
+          setUploadedUrl(effectiveUrl);
+          setLocalPreview(null);
+          setUrlInputValue(effectiveUrl);
+          onUploadComplete(effectiveUrl);
+        } catch (err: any) {
+          console.error('Server upload failed:', err);
+          const serverMsg =
+            err?.response?.data?.message ||
+            err?.message ||
+            'Upload failed. Please try again.';
+          setError(serverMsg);
+          setLocalPreview(null);
+        } finally {
+          setIsUploading(false);
+        }
+      };
+      reader.readAsDataURL(fileToUpload);
+    },
+    [folder, fileType, onUploadComplete],
+  );
 
   const validateAndUpload = useCallback(
     async (file: File) => {
@@ -89,37 +129,15 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
         return;
       }
 
-      // Show instant local preview & process upload
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const dataUrl = e.target?.result as string;
-        setLocalPreview(dataUrl);
-        setIsUploading(true);
+      const shouldCrop = (enableCrop ?? fileType === 'LOGO') && file.type !== 'image/svg+xml' && fileExt !== '.svg';
+      if (shouldCrop) {
+        setPendingCropFile(file);
+        return;
+      }
 
-        try {
-          const result = await cmsService.uploadMedia(file, folder, fileType);
-          const effectiveUrl = result.url || result.cdnUrl || dataUrl;
-          setUploadedUrl(effectiveUrl);
-          setUrlInputValue(effectiveUrl);
-          onUploadComplete(effectiveUrl);
-        } catch (err: any) {
-          console.warn('Server upload failed, persisting client dataUrl preview:', err);
-          if (dataUrl) {
-            setUploadedUrl(dataUrl);
-            setUrlInputValue(dataUrl);
-            onUploadComplete(dataUrl);
-            setError(null);
-          } else {
-            setError(err?.message || 'Upload failed. Please try again.');
-            setLocalPreview(null);
-          }
-        } finally {
-          setIsUploading(false);
-        }
-      };
-      reader.readAsDataURL(file);
+      uploadProcessedFile(file);
     },
-    [accept, folder, fileType, maxSizeMB, onUploadComplete],
+    [accept, enableCrop, fileType, maxSizeMB, uploadProcessedFile],
   );
 
   const onDrop = useCallback(
@@ -267,9 +285,15 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
           {previewSrc && !isUploading ? (
             <div className="relative flex flex-col items-center gap-2 w-full">
               <div
-                className={`relative overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm ${previewClass}`}
+                className={`relative overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm ${
+                  fileType === 'LOGO' ? 'w-36 h-16 rounded-xl bg-white dark:bg-slate-900 p-1.5' : previewClass
+                }`}
               >
-                <img src={previewSrc} alt="Uploaded preview" className="w-full h-full object-cover" />
+                <img
+                  src={previewSrc}
+                  alt="Uploaded preview"
+                  className={`w-full h-full ${fileType === 'LOGO' ? 'object-contain' : 'object-cover'}`}
+                />
               </div>
               <div className="flex items-center justify-between w-full px-1">
                 <div className="flex items-center gap-1.5">
@@ -348,6 +372,17 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
       )}
 
       {(hint || helperText) && <p className="text-[10px] text-slate-400">{hint || helperText}</p>}
+
+      {pendingCropFile && (
+        <ImageCropModal
+          file={pendingCropFile}
+          onCancel={() => setPendingCropFile(null)}
+          onConfirm={(croppedFile) => {
+            setPendingCropFile(null);
+            uploadProcessedFile(croppedFile);
+          }}
+        />
+      )}
     </div>
   );
 };

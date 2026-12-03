@@ -614,18 +614,19 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                     <span>Store Logo</span>
                   </h3>
                   <span className="text-[10px] font-bold text-slate-400">
-                    Rec: 512x512 PNG / SVG
+                    Rec: 360×120 or 256×256 PNG / SVG
                   </span>
                 </div>
 
                 <DragDropUpload
                   folder="logos"
                   fileType="LOGO"
+                  enableCrop
                   currentUrl={formData.logo || undefined}
                   onUploadComplete={(url) => {
                     void handlePersistAsset('logo', url);
                   }}
-                  hint="PNG or SVG with transparent background recommended."
+                  hint="Raster logos are cropped & sized to fit your storefront header cleanly."
                   previewShape="square"
                   maxSizeMB={5}
                 />
@@ -681,11 +682,12 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                 <DragDropUpload
                   folder="logos"
                   fileType="FAVICON"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif,image/x-icon,image/vnd.microsoft.icon,.ico"
                   currentUrl={formData.favicon || undefined}
                   onUploadComplete={(url) => {
                     void handlePersistAsset('favicon', url);
                   }}
-                  hint="ICO or 32×32 PNG for best browser compatibility."
+                  hint="ICO, PNG, WebP, or SVG for best browser compatibility."
                   previewShape="favicon"
                   maxSizeMB={1}
                 />

@@ -4906,9 +4906,9 @@ export const cmsService = {
     fileType: string = 'IMAGE',
   ): Promise<{ url: string; cdnUrl: string; fileName: string }> {
     const formData = new FormData();
-    formData.append('file', file);
     formData.append('folder', folder);
     formData.append('fileType', fileType);
+    formData.append('file', file);
 
     const response = await apiClient.post<{
       url: string;
