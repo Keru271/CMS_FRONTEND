@@ -248,10 +248,61 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: t('nav.customers', 'Customers'),
       icon: Users,
     },
+    {
+      id: 'ai-analytics',
+      path: '/analytics',
+      label: t('nav.analytics_conversion', 'Analytics'),
+      icon: TrendingUp,
+    },
   ];
 
   // Branched Modules Navigation
   const navGroups: NavGroup[] = [
+    {
+      id: 'growth',
+      label: t('nav.group.growth', 'Growth & Conversion'),
+      icon: TrendingUp,
+      items: [
+        {
+          id: 'ai-analytics',
+          path: '/analytics',
+          label: t('nav.analytics_conversion', 'Conversion & Funnel'),
+          sublabel: 'Funnel, drop-offs & AI QA',
+          icon: TrendingUp,
+        },
+        {
+          id: 'automations',
+          path: '/automations',
+          label: t('nav.automations', 'Automations & Cart Recovery'),
+          sublabel: 'Workflows & cart recovery',
+          icon: Zap,
+          badge: 'New',
+        },
+        {
+          id: 'optimization',
+          path: '/optimization',
+          label: t('nav.optimization', 'Insights & A/B Tests'),
+          sublabel: 'Diagnostics & experiments',
+          icon: Target,
+          badge: 'New',
+        },
+        {
+          id: 'referrals',
+          path: '/referrals',
+          label: t('nav.referrals', 'Plans & Referrals'),
+          sublabel: 'Entitlements & referral rewards',
+          icon: Gift,
+          badge: 'New',
+        },
+        {
+          id: 'bookings',
+          path: '/bookings',
+          label: t('nav.bookings', 'Service Bookings'),
+          sublabel: 'Appointments & digital assets',
+          icon: CheckSquare,
+        },
+      ],
+    },
     {
       id: 'ai',
       label: t('nav.group.ai', 'AI Intelligence'),
@@ -411,9 +462,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {
               id: 'ai-analytics',
               path: '/analytics',
-              label: t('nav.ai_analytics_qa', 'AI Analytics & QA'),
-              sublabel: 'Natural language store QA',
+              label: t('nav.ai_analytics_qa', 'Analytics & Conversion'),
+              sublabel: 'Funnel, cohort & AI QA',
               icon: Sparkles,
+            },
+            {
+              id: 'optimization',
+              path: '/optimization',
+              label: t('nav.optimization', 'Insights & A/B Tests'),
+              sublabel: 'Diagnostics & experiments',
+              icon: Target,
+              badge: 'New',
             },
             {
               id: 'image-studio',
@@ -637,6 +696,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               icon: Megaphone,
             },
             {
+              id: 'automations',
+              path: '/automations',
+              label: t('nav.automations', 'Automations & Cart Recovery'),
+              icon: Zap,
+              badge: 'New',
+            },
+            {
               id: 'discounts',
               path: '/discounts',
               label: t('nav.discounts', 'Discounts'),
@@ -814,6 +880,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
               icon: Zap,
             },
             {
+              id: 'referrals',
+              path: '/referrals',
+              label: t('nav.referrals', 'Plans & Referrals'),
+              icon: Gift,
+              badge: 'New',
+            },
+            {
+              id: 'bookings',
+              path: '/bookings',
+              label: t('nav.bookings', 'Service Bookings'),
+              icon: CheckSquare,
+            },
+            {
               id: 'apps',
               path: '/apps',
               label: t('nav.apps_integrations', 'Apps & Integrations'),
@@ -857,6 +936,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    growth: true,
     ai: false,
     catalog: false,
     storefront: false,
@@ -912,7 +992,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       navId === 'inventory-prediction' ||
       navId === 'pricing-insights' ||
       navId === 'customer-segmentation' ||
-      navId === 'campaign-optimization'
+      navId === 'campaign-optimization' ||
+      navId === 'optimization' ||
+      navId === 'automations' ||
+      navId === 'referrals' ||
+      navId === 'bookings'
     ) return true;
 
     if (userRole === 'STOCK_CHECKER') {
