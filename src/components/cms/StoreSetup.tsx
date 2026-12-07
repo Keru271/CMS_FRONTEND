@@ -117,6 +117,7 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
   const [initialData, setInitialData] = useState<StoreSetupData | null>(null);
   const currentStoreTarget = {
     slug: formData?.slug || activeStore?.slug,
+    storeUrl: formData?.storeUrl !== undefined ? formData.storeUrl : activeStore?.storeUrl,
     customDomain: formData?.customDomain || activeStore?.customDomain,
     id: activeStore?.id,
   };
@@ -554,6 +555,39 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                 </div>
                 <p className="text-[10px] text-slate-400">
                   Your default storefront address URL on the platform.
+                </p>
+              </div>
+
+              {/* Official Store URL (storeUrl) */}
+              <div className="md:col-span-2 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+                    Official Store URL <span className="text-[10px] font-mono text-indigo-600 dark:text-indigo-400">(storeurl)</span>
+                  </label>
+                  {formData.storeUrl && (
+                    <a
+                      href={publicStorefrontUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                    >
+                      <span>Open Storefront</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+                <div className="relative">
+                  <Globe className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="url"
+                    value={formData.storeUrl || ''}
+                    onChange={(e) => handleChange('storeUrl', e.target.value.trim())}
+                    placeholder="e.g. https://mystore.com or http://localhost:3001"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50/50 dark:bg-card text-xs font-mono font-semibold text-slate-800 dark:text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-accent transition-all"
+                  />
+                </div>
+                <p className="text-[10px] text-slate-400">
+                  Your official storefront URL. Wherever you link to your storefront from the CMS, it will redirect to this URL.
                 </p>
               </div>
 

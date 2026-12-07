@@ -17,8 +17,12 @@ import {
   Sparkles,
   Layers,
   CreditCard,
+  Globe,
+  ExternalLink,
+  Save,
 } from 'lucide-react';
 import { cmsService } from '@/src/services/cmsService';
+import { getStorefrontUrl } from '@/src/utils/storefront';
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -26,10 +30,45 @@ export default function SettingsPage() {
   const initialTab = searchParams.get('tab') === 'store' ? 'store' : 'preferences';
   const [activeMainTab, setActiveMainTab] = useState<'preferences' | 'store'>(initialTab);
   const [copied, setCopied] = useState(false);
+  const [storeUrlInput, setStoreUrlInput] = useState('');
+  const [isSavingStoreUrl, setIsSavingStoreUrl] = useState(false);
+  const [storeUrlSavedMsg, setStoreUrlSavedMsg] = useState<string | null>(null);
 
-  const { merchantData, activeStore } = useCMSContext();
+  const { merchantData, setMerchantData, activeStore, setActiveStore } = useCMSContext();
 
   const storeId = activeStore?.id || merchantData?.store?.id || cmsService.getActiveStoreId() || '';
+
+  useEffect(() => {
+    const currentUrl = activeStore?.storeUrl || merchantData?.store?.storeUrl || '';
+    setStoreUrlInput(currentUrl);
+  }, [activeStore?.storeUrl, merchantData?.store?.storeUrl]);
+
+  const handleSaveStoreUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingStoreUrl(true);
+    setStoreUrlSavedMsg(null);
+    try {
+      const trimmed = storeUrlInput.trim();
+      const updated = await cmsService.updateStoreSetup({ storeUrl: trimmed || null });
+      const nextUrl = updated.storeUrl ?? (trimmed || null);
+      if (activeStore) {
+        setActiveStore({ ...activeStore, storeUrl: nextUrl });
+      }
+      if (merchantData?.store) {
+        setMerchantData({
+          ...merchantData,
+          store: { ...merchantData.store, storeUrl: nextUrl },
+        });
+      }
+      setStoreUrlSavedMsg('Official Store URL saved!');
+      setTimeout(() => setStoreUrlSavedMsg(null), 3000);
+    } catch (err: any) {
+      console.error('Failed to save storeUrl:', err);
+      setStoreUrlSavedMsg('Failed to save Store URL.');
+    } finally {
+      setIsSavingStoreUrl(false);
+    }
+  };
 
   const handleCopyStoreId = async () => {
     if (!storeId) return;
@@ -264,6 +303,67 @@ export default function SettingsPage() {
               </div>
             </div>
           )}
+
+          {/* Official Store URL (storeurl) Configuration */}
+          <form
+            onSubmit={handleSaveStoreUrl}
+            className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-3 shadow-xs"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <label
+                  htmlFor="settings-storeurl-input"
+                  className="text-xs font-sans font-bold text-slate-900 flex items-center gap-1.5"
+                >
+                  <Globe className="w-4 h-4 text-indigo-600" />
+                  <span>Official Store URL</span>
+                  <span className="text-[10px] font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md border border-indigo-100">
+                    storeurl
+                  </span>
+                </label>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  All storefront links across the CMS will redirect to this official store URL.
+                </p>
+              </div>
+              <a
+                href={getStorefrontUrl({
+                  ...(activeStore || merchantData?.store),
+                  storeUrl: storeUrlInput.trim() || activeStore?.storeUrl || merchantData?.store?.storeUrl,
+                })}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 shrink-0"
+              >
+                <span>Open Storefront</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <input
+                id="settings-storeurl-input"
+                type="text"
+                value={storeUrlInput}
+                onChange={(e) => setStoreUrlInput(e.target.value)}
+                placeholder="https://mystore.com or http://localhost:3001"
+                className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="submit"
+                disabled={isSavingStoreUrl}
+                className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-[#00E5FF] text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer shrink-0"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{isSavingStoreUrl ? 'Saving...' : 'Save Store URL'}</span>
+              </button>
+            </div>
+
+            {storeUrlSavedMsg && (
+              <p className="text-xs font-semibold text-emerald-700">
+                {storeUrlSavedMsg}
+              </p>
+            )}
+          </form>
         </div>
       )}
     </div>

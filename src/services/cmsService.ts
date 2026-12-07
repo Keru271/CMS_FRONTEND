@@ -3471,8 +3471,8 @@ export const cmsService = {
   },
 
   // Update Store Setup details
-  async updateStoreSetup(data: StoreSetupData): Promise<StoreSetupData> {
-    let result = data;
+  async updateStoreSetup(data: Partial<StoreSetupData>): Promise<StoreSetupData> {
+    let result = { ...(_cachedStoreSetup || {}), ...data } as StoreSetupData;
     try {
       const response = await apiClient.put<StoreSetupData>('/stores/setup', data);
       if (response.data && response.data.name) {
@@ -3492,11 +3492,12 @@ export const cmsService = {
 
     const session = this.getMerchantSession();
     if (session && session.store) {
-      session.store.storeName = result.name;
-      session.store.currency = result.currency;
+      if (result.name) session.store.storeName = result.name;
+      if (result.currency) session.store.currency = result.currency;
       if (result.activeTemplateSlug) {
         session.store.activeTemplateSlug = result.activeTemplateSlug;
       }
+      if ('storeUrl' in result) session.store.storeUrl = result.storeUrl ?? null;
       if (result.contactEmail) session.store.supportEmail = result.contactEmail;
       if (result.contactPhone) session.store.supportPhone = result.contactPhone;
       this.saveMerchantSession(session);

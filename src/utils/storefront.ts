@@ -2,10 +2,11 @@
  * miordr Multi-Tenant Storefront URL Resolver
  *
  * Resolves the storefront URL for any store according to the following precedence:
- * 1. Store's configured custom domain (e.g. "nova-horizon-goods.onlinestore.io" or "aurafit.miordr.store")
- * 2. Next.js environment storefront base URL (process.env.NEXT_PUBLIC_STOREFRONT_URL), excluding obsolete static demo URLs
- * 3. In browser environments: current window origin when deployed on a public host
- * 4. Local development fallback: "http://localhost:3001"
+ * 1. Store's configured official `storeUrl` in settings
+ * 2. Store's configured custom domain (e.g. "nova-horizon-goods.onlinestore.io" or "aurafit.miordr.store")
+ * 3. Next.js environment storefront base URL (process.env.NEXT_PUBLIC_STOREFRONT_URL), excluding obsolete static demo URLs
+ * 4. In browser environments: current window origin when deployed on a public host
+ * 5. Local development fallback: "http://localhost:3001"
  *
  * Automatically attaches store identification query parameters (`storeSlug`, `storeId`) when using a multi-tenant base URL,
  * so Edge middleware in storefront-frontend immediately recognizes the tenant and persists session cookies.
@@ -13,6 +14,7 @@
 
 export interface StorefrontTarget {
   slug?: string | null;
+  storeUrl?: string | null;
   customDomain?: string | null;
   id?: string | null;
   name?: string | null;
@@ -56,7 +58,34 @@ export function getStorefrontUrl(
 ): string {
   const cleanPath = path ? (path.startsWith('/') ? path : `/${path}`) : '';
 
-  // 1. Prioritize verified/configured custom domain if available on the store
+  // 1. Prioritize official storeUrl configured in Store Settings
+  const rawStoreUrl = store?.storeUrl?.trim();
+  if (rawStoreUrl) {
+    let normalizedBase = rawStoreUrl.replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(normalizedBase)) {
+      const isLocal = /^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(normalizedBase);
+      normalizedBase = `${isLocal ? 'http' : 'https'}://${normalizedBase}`;
+    }
+
+    let url = `${normalizedBase}${cleanPath}`;
+
+    if (queryParams && Object.keys(queryParams).length > 0) {
+      const search = new URLSearchParams();
+      Object.entries(queryParams).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') {
+          search.set(k, String(v));
+        }
+      });
+      const qs = search.toString();
+      if (qs) {
+        url += (url.includes('?') ? '&' : '?') + qs;
+      }
+    }
+
+    return url;
+  }
+
+  // 2. Prioritize verified/configured custom domain if available on the store
   const rawCustomDomain = store?.customDomain?.trim();
   if (rawCustomDomain) {
     const cleanDomain = rawCustomDomain

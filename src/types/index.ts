@@ -514,6 +514,7 @@ export interface StoreDetails {
   supportEmail?: string;
   supportPhone?: string;
   activeTemplateSlug?: string | null;
+  storeUrl?: string | null;
   customDomain?: string | null;
   domainStatus?: string;
 }
@@ -539,6 +540,7 @@ export interface StoreSetupData {
   socialYoutube?: string | null;
   socialTiktok?: string | null;
   socialPinterest?: string | null;
+  storeUrl?: string | null;
   customDomain?: string | null;
   domainStatus?: string;
   currency: string;
@@ -744,6 +746,7 @@ export interface CMSStore {
   description?: string | null;
   logoUrl?: string | null;
   activeTemplateSlug?: string | null;
+  storeUrl?: string | null;
   customDomain?: string | null;
   domainStatus?: string | null;
   template?: {

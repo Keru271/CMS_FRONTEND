@@ -260,6 +260,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             status: currentStatus,
             supportEmail: user.email,
             supportPhone: user.mobileNumber,
+            storeUrl: currentActiveStore.storeUrl || null,
             customDomain: currentActiveStore.customDomain || null,
             domainStatus: currentActiveStore.domainStatus || undefined,
             activeTemplateSlug: currentActiveStore.activeTemplateSlug || null,

@@ -6,9 +6,24 @@ import { StoreSetup } from '@/src/components/cms/StoreSetup';
 import { StoreSetupData } from '@/src/types';
 
 function StoreSetupContent() {
-  const { merchantData, setMerchantData } = useCMSContext();
+  const { merchantData, setMerchantData, activeStore, setActiveStore, refreshStores } = useCMSContext();
 
   const handleSaved = (updated: StoreSetupData) => {
+    if (activeStore) {
+      setActiveStore({
+        ...activeStore,
+        name: updated.name || activeStore.name,
+        slug: updated.slug || activeStore.slug,
+        currency: updated.currency || activeStore.currency,
+        description: updated.description ?? activeStore.description,
+        storeUrl: updated.storeUrl ?? null,
+        customDomain: updated.customDomain ?? activeStore.customDomain,
+        domainStatus: updated.domainStatus ?? activeStore.domainStatus,
+        activeTemplateSlug: updated.activeTemplateSlug ?? activeStore.activeTemplateSlug,
+      });
+    }
+    void refreshStores().catch(() => {});
+
     if (merchantData) {
       setMerchantData({
         ...merchantData,
@@ -22,6 +37,8 @@ function StoreSetupContent() {
           status: merchantData.store?.status || 'ACTIVE',
           supportEmail: updated.contactEmail || merchantData.store?.supportEmail || '',
           supportPhone: updated.contactPhone || merchantData.store?.supportPhone || '',
+          storeUrl: updated.storeUrl ?? null,
+          customDomain: updated.customDomain ?? merchantData.store?.customDomain ?? null,
           activeTemplateSlug: updated.activeTemplateSlug || merchantData.store?.activeTemplateSlug,
         },
         ...(updated.activeTemplateSlug ? {
