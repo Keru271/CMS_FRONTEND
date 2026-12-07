@@ -557,6 +557,11 @@ export const BillingStudio: React.FC = () => {
                       ? 'Annual Plan'
                       : 'Monthly Plan'}
                 </span>
+                {(subscription.referralDiscountPercent ?? 0) > 0 && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+                    {subscription.referralDiscountPercent}% Referral Discount Active on Next Billing Cycle
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
                 <span>

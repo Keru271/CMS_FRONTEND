@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Eye,
   EyeOff,
+  Gift,
 } from 'lucide-react';
 import { MerchantUser } from '@/src/types';
 import { cmsService } from '@/src/services/cmsService';
@@ -53,6 +54,7 @@ const registerSchema = Yup.object({
     .matches(numberRegExp, 'Password must contain at least 1 number')
     .matches(specialCharRegExp, 'Password must contain at least 1 special character')
     .required('Password is required'),
+  referralCode: Yup.string().optional(),
 });
 
 const loginSchema = Yup.object({
@@ -114,6 +116,8 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
       const res = await cmsService.googleAuth({
         googleAccessToken: tokenResponse.access_token,
         mode: authMode === 'signup' ? 'signup' : 'signin',
+        referralCode:
+          authMode === 'signup' ? registerFormik.values.referralCode?.trim() || undefined : undefined,
       });
 
       if (res.user) {
@@ -156,6 +160,7 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
       mobileNumber: '',
       email: '',
       password: '',
+      referralCode: '',
     },
     validationSchema: registerSchema,
     onSubmit: async (values) => {
@@ -182,6 +187,16 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
   });
 
   const pwdStrength = getPasswordStrength(registerFormik.values.password);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || authMode !== 'signup') return;
+    const params = new URLSearchParams(window.location.search);
+    const refParam = params.get('ref') || params.get('referralCode');
+    if (refParam && refParam.trim()) {
+      registerFormik.setFieldValue('referralCode', refParam.trim().toUpperCase());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authMode]);
 
   // LOGIN FORMIK
   const loginFormik = useFormik({
@@ -813,6 +828,27 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
                       </div>
                     </div>
                   )}
+                </div>
+
+                {/* Referral Code (Optional) */}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                    Referral Code <span className="text-slate-400 font-normal normal-case">(Optional)</span>
+                  </label>
+                  <div className="relative">
+                    <Gift className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      name="referralCode"
+                      value={registerFormik.values.referralCode}
+                      onChange={(e) =>
+                        registerFormik.setFieldValue('referralCode', e.target.value.toUpperCase())
+                      }
+                      onBlur={registerFormik.handleBlur}
+                      placeholder="e.g. MIORDR-A1B2C3"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#3A3A3C] bg-slate-50 dark:bg-[#1C1C1E] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                    />
+                  </div>
                 </div>
 
                 <Button

@@ -2670,6 +2670,7 @@ export const cmsService = {
       response = await apiClient.post<RegisterResponse>('/users/register', {
         googleAccessToken: merchant.googleAccessToken,
         login_type: merchant.login_type,
+        referralCode: merchant.referralCode?.trim() || undefined,
       });
     } else {
       fullName = `${merchant.firstName || ''} ${merchant.lastName || ''}`.trim();
@@ -2682,6 +2683,7 @@ export const cmsService = {
         email: merchant.email,
         password: merchant.password,
         login_type: merchant.login_type,
+        referralCode: merchant.referralCode?.trim() || undefined,
       });
     }
 
@@ -2713,6 +2715,7 @@ export const cmsService = {
     token?: string;
     password?: string;
     mode?: 'signin' | 'signup' | 'login' | 'register';
+    referralCode?: string;
   }): Promise<{
     requiresVerification: boolean;
     accessToken?: string;

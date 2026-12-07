@@ -487,6 +487,7 @@ export interface MerchantUser {
   preferences?: UserPreferences;
   preferencesJson?: string | null;
   googleAccessToken?: string;
+  referralCode?: string;
   permissions?: {
     canManageProducts?: boolean;
     canManageInventory?: boolean;
@@ -1691,6 +1692,7 @@ export interface StoreSubscriptionData {
   planPaymentMethodDetails: string;
   planStatus: 'ACTIVE' | 'TRIAL' | 'PAST_DUE' | 'CANCELLED' | string;
   planTransactionFeePercent: number;
+  referralDiscountPercent?: number;
   apiPlanActive?: boolean;
   apiPlanStatus?: string;
   apiPlanRenewsAt?: string | null;

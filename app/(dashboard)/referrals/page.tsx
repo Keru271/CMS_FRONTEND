@@ -25,12 +25,14 @@ interface ReferralRecord {
   status: string;
   rewardAmountMinor: number;
   currency: string;
+  discountApplied?: boolean;
   createdAt: string;
 }
 
 export default function ReferralsAndUsagePage() {
   const [entitlements, setEntitlements] = useState<EntitlementsData | null>(null);
   const [referralCode, setReferralCode] = useState<string>('');
+  const [availableDiscountPercent, setAvailableDiscountPercent] = useState<number>(0);
   const [referrals, setReferrals] = useState<ReferralRecord[]>([]);
   const [applyCode, setApplyCode] = useState('');
   const [copied, setCopied] = useState(false);
@@ -44,6 +46,7 @@ export default function ReferralsAndUsagePage() {
       ]);
       setEntitlements(entRes.data);
       setReferralCode(refRes.data?.referralCode || '');
+      setAvailableDiscountPercent(refRes.data?.availableDiscountPercent || 0);
       setReferrals(refRes.data?.referrals || []);
     } catch {}
   };
@@ -181,7 +184,14 @@ export default function ReferralsAndUsagePage() {
         </div>
 
         <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Referred Merchants</h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Referred Merchants</h3>
+            {availableDiscountPercent > 0 && (
+              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                {availableDiscountPercent}% Off Next Billing Cycle Unlocked
+              </span>
+            )}
+          </div>
           {referrals.length === 0 ? (
             <p className="mt-3 text-xs text-zinc-500">No referred merchants yet.</p>
           ) : (
@@ -189,13 +199,27 @@ export default function ReferralsAndUsagePage() {
               {referrals.map((r) => (
                 <div key={r.id} className="flex items-center justify-between rounded-lg border border-zinc-100 p-2.5 text-xs dark:border-zinc-800">
                   <span className="font-mono text-zinc-700 dark:text-zinc-300">{r.referralCode}</span>
-                  <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                    {r.status}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {r.status === 'REWARDED' && (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                        {r.discountApplied ? '10% Discount Redeemed' : '10% Off Next Cycle'}
+                      </span>
+                    )}
+                    <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                      {r.status}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
           )}
+
+          <div className="mt-4 rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-2.5 text-[11px] leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-400">
+            <span className="font-semibold text-zinc-800 dark:text-zinc-200">How referral status works:</span>{' '}
+            <span className="font-medium text-zinc-700 dark:text-zinc-300">PENDING</span> while the referred store is still on a free/starter plan and not live yet;{' '}
+            <span className="font-medium text-zinc-700 dark:text-zinc-300">APPROVED</span> once their store goes live;{' '}
+            <span className="font-medium text-emerald-700 dark:text-emerald-400">REWARDED</span> once they upgrade to a paid plan (unlocking <span className="font-semibold">10% off</span> your next billing cycle).
+          </div>
         </div>
       </div>
     </div>
