@@ -1326,10 +1326,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         style={{
           width: collapsed ? undefined : (mobileOpen ? undefined : `${sidebarWidth}px`),
         }}
-        className={`relative bg-white dark:bg-[#121212] border-r border-slate-200 dark:border-[#2C2C2E] h-screen max-h-screen flex flex-col ${isResizing ? 'select-none' : 'transition-[width] duration-150'
+        className={`bg-white dark:bg-[#121212] border-r border-slate-200 dark:border-[#2C2C2E] flex flex-col ${isResizing ? 'select-none' : 'transition-[width] duration-150'
           } p-3 sm:p-4 pb-safe ${mobileOpen
-            ? 'fixed inset-y-0 left-0 w-72 sm:w-80 max-w-[85vw] shadow-2xl bg-white dark:bg-[#121212] z-50 animate-in slide-in-from-left duration-200'
-            : 'hidden md:flex sticky top-0 z-20 shrink-0'
+            ? 'fixed inset-y-0 left-0 h-[100dvh] max-h-[100dvh] w-72 sm:w-80 max-w-[85vw] shadow-2xl z-50 animate-in slide-in-from-left duration-200'
+            : 'hidden md:flex sticky top-0 h-screen max-h-screen z-20 shrink-0'
           } ${collapsed ? 'md:w-20' : ''}`}
       >
         {/* Top Brand Header */}
