@@ -1454,7 +1454,7 @@ export const cmsService = {
   // Delete Category via Axios
   async deleteCategory(
     id: string,
-    options?: { productAction?: 'delete' | 'reassign'; targetId?: string },
+    options?: { productAction?: 'delete' | 'reassign' | 'unassign'; targetId?: string },
   ): Promise<boolean> {
     inFlightCategoriesPromise = null;
     try {
@@ -1564,7 +1564,7 @@ export const cmsService = {
 
   async deleteBrand(
     id: string,
-    options?: { productAction?: 'delete' | 'reassign'; targetId?: string },
+    options?: { productAction?: 'delete' | 'reassign' | 'unassign'; targetId?: string },
   ): Promise<boolean> {
     inFlightBrandsPromise = null;
     try {
@@ -1673,7 +1673,7 @@ export const cmsService = {
 
   async deleteCollection(
     id: string,
-    options?: { productAction?: 'delete' | 'reassign'; targetId?: string },
+    options?: { productAction?: 'delete' | 'reassign' | 'unassign'; targetId?: string },
   ): Promise<boolean> {
     inFlightCollectionsPromise = null;
     try {

@@ -70,7 +70,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
     name: string;
     productCount: number;
   } | null>(null);
-  const [deleteProductAction, setDeleteProductAction] = useState<'reassign' | 'delete'>('reassign');
+  const [deleteProductAction, setDeleteProductAction] = useState<'reassign' | 'unassign' | 'delete'>('reassign');
   const [deleteTargetId, setDeleteTargetId] = useState<string>('');
   const [deleteModalError, setDeleteModalError] = useState<string | null>(null);
 
@@ -1509,6 +1509,32 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
 
                         <label
                           className={`block p-3.5 rounded-2xl border transition cursor-pointer ${
+                            deleteProductAction === 'unassign'
+                              ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20'
+                              : 'border-slate-200 dark:border-border hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <input
+                              type="radio"
+                              name="deleteProductAction"
+                              checked={deleteProductAction === 'unassign'}
+                              onChange={() => setDeleteProductAction('unassign')}
+                              className="mt-0.5 accent-indigo-600"
+                            />
+                            <div>
+                              <span className="block text-xs font-bold text-slate-900 dark:text-foreground">
+                                Remove from {deleteModal.type} (assign to nothing)
+                              </span>
+                              <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                                Keeps all {deleteModal.productCount} product{deleteModal.productCount > 1 ? 's' : ''} in your catalog with no {deleteModal.type} assigned.
+                              </span>
+                            </div>
+                          </div>
+                        </label>
+
+                        <label
+                          className={`block p-3.5 rounded-2xl border transition cursor-pointer ${
                             deleteProductAction === 'delete'
                               ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20'
                               : 'border-slate-200 dark:border-border hover:border-slate-300'
@@ -1567,9 +1593,11 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
                 <span>
                   {deleteModal.productCount > 0 && deleteProductAction === 'delete'
                     ? `Delete ${deleteModal.type} & Products`
-                    : deleteModal.productCount > 0
-                      ? `Reassign & Delete`
-                      : `Delete`}
+                    : deleteModal.productCount > 0 && deleteProductAction === 'unassign'
+                      ? `Unassign & Delete`
+                      : deleteModal.productCount > 0
+                        ? `Reassign & Delete`
+                        : `Delete`}
                 </span>
               </button>
             </div>
