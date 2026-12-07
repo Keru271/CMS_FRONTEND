@@ -100,7 +100,10 @@ export type CMSView =
   | 'referrals'
   | 'bookings'
   | 'developer'
-  | 'docs';
+  | 'docs'
+  | 'migrations'
+  | 'operations'
+  | 'b2b';
 
 interface SidebarProps {
   currentView?: CMSView;
@@ -832,6 +835,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
           badge: 'New',
         },
         {
+          id: 'migrations',
+          path: '/migrations',
+          label: 'Migration Center',
+          sublabel: 'Shopify, Woo, Wix, CSV',
+          icon: GitBranch,
+          badge: 'New',
+        },
+        {
+          id: 'operations',
+          path: '/operations',
+          label: 'Operations & Backups',
+          sublabel: 'Health, Rollback, Restore',
+          icon: ShieldAlert,
+          badge: 'New',
+        },
+        {
+          id: 'b2b',
+          path: '/b2b',
+          label: 'B2B & Wholesale',
+          sublabel: 'Companies, Price Lists, POs',
+          icon: Store,
+          badge: 'New',
+        },
+        {
           id: 'developer',
           path: '/developer',
           label: t('nav.developer', 'Developer Studio'),
@@ -906,6 +933,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
               label: t('nav.marketplace_channels', 'Selling Channels'),
               sublabel: 'Amazon, Flipkart, Meesho',
               icon: Globe,
+              badge: 'New',
+            },
+            {
+              id: 'migrations',
+              path: '/migrations',
+              label: 'Migration Center',
+              sublabel: 'Shopify, Woo, Wix, CSV',
+              icon: GitBranch,
+              badge: 'New',
+            },
+            {
+              id: 'operations',
+              path: '/operations',
+              label: 'Operations & Backups',
+              sublabel: 'Health, Rollback, Restore',
+              icon: ShieldAlert,
+              badge: 'New',
+            },
+            {
+              id: 'b2b',
+              path: '/b2b',
+              label: 'B2B & Wholesale',
+              sublabel: 'Companies, Price Lists, POs',
+              icon: Store,
               badge: 'New',
             },
             {
