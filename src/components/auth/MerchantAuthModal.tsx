@@ -169,7 +169,7 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
         if (response.verificationToken) {
           setLatestToken(response.verificationToken);
         }
-        onSuccess({ ...values, storeId: response.storeId || undefined }, 'register');
+        onSuccess({ ...values, storeId: response.storeId || undefined }, 'verify');
       } catch (err: any) {
         const msg =
           err.response?.data?.message || err.message || 'Registration failed. Please try again.';
