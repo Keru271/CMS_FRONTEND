@@ -758,8 +758,8 @@ export const ThemeManager: React.FC = () => {
   );
   const [previewPage, setPreviewPage] = useState<'home' | 'plp' | 'pdp' | 'cart'>('home');
   const [activeTab, setActiveTab] = useState<
-    'templates' | 'sections' | 'colors' | 'typography' | 'headerFooter' | 'notificationBanner'
-  >('templates');
+    'colors' | 'typography' | 'headerFooter' | 'notificationBanner'
+  >('colors');
   const [sectionsMap, setSectionsMap] = useState<Record<string, HomepageSection[]>>({});
   const [availableForms, setAvailableForms] = useState<CMSForm[]>([]);
   const [toastMessage, setToastMessage] = useState<{
@@ -1990,26 +1990,16 @@ export const ThemeManager: React.FC = () => {
         </div>
         <div className="flex items-center gap-1.5 p-1.5 bg-slate-100/80 dark:bg-accent/40 rounded-2xl border border-slate-200/80 dark:border-border/60 overflow-x-auto no-scrollbar">
           {[
-            {
-              id: 'templates',
-              label: '1. Templates & Preview',
-              icon: Layout,
-            },
-            {
-              id: 'sections',
-              label: '2. Homepage & Sections',
-              icon: Layers,
-            },
-            { id: 'colors', label: '3. Color Scheme', icon: Palette },
-            { id: 'typography', label: '4. Typography & Fonts', icon: Type },
+            { id: 'colors', label: '1. Color Scheme', icon: Palette },
+            { id: 'typography', label: '2. Typography & Fonts', icon: Type },
             {
               id: 'headerFooter',
-              label: '5. Header & Footer',
+              label: '3. Header & Footer',
               icon: Sliders,
             },
             {
               id: 'notificationBanner',
-              label: '6. Notification & Banner',
+              label: '4. Notification & Banner',
               icon: Megaphone,
             },
           ].map((tab) => {
@@ -2035,227 +2025,6 @@ export const ThemeManager: React.FC = () => {
           })}
         </div>
       </div>
-      {activeTab === 'templates' && (
-        <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-foreground flex items-center gap-2">
-                <Layout className="w-5 h-5 text-indigo-600" />
-                <span>All Storefront Multi-Tenant Templates</span>
-              </h2>
-              <p className="text-xs text-slate-500">
-                Click "Live Preview" on any template below to explore its responsive desktop,
-                tablet, and mobile interface with sample catalog items.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold border border-indigo-200 dark:border-indigo-800">
-                {templates.length} Templates Ready
-              </span>
-            </div>
-          </div>
-          {templates?.length === 0 ? (
-            <div className="py-20 px-6 text-center rounded-3xl border-2 border-dashed border-slate-200 dark:border-border/80 bg-white dark:bg-card space-y-4 max-w-xl mx-auto shadow-sm">
-              <div className="w-16 h-16 rounded-3xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 mx-auto flex items-center justify-center shadow-xs">
-                <Palette className="w-8 h-8" />
-              </div>
-              <div className="space-y-1.5">
-                <h4 className="text-lg font-black text-slate-900 dark:text-foreground">
-                  No Storefront Templates Available
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                  There are currently 0 templates in your database catalog. New templates created in Master Admin or submitted via API will automatically appear here.
-                </p>
-              </div>
-              <div className="pt-2 flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => loadData()}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-accent text-slate-800 dark:text-slate-200 text-xs font-bold transition flex items-center gap-2 cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Check Catalog</span>
-                </button>
-                <a
-                  href="http://localhost:3002/templates"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-2 transition cursor-pointer shadow-xs"
-                >
-                  <span>Open Master Admin</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {templates.map((tmpl) => {
-                const isPublished =
-                  themeConfig.activeTemplateSlug === tmpl.slug ||
-                  themeConfig.activeTemplateSlug === tmpl.id;
-                const isPublishing = publishingSlug === tmpl.slug || publishingSlug === tmpl.id;
-                const isUnlocked = isTemplateUnlocked(userPlan, tmpl.requiredTier);
-                const tierInfo = getTierBadgeInfo(tmpl.requiredTier);
-
-                return (
-                  <div
-                    key={tmpl.id}
-                    className={`rounded-3xl border transition-all duration-300 overflow-hidden flex flex-col justify-between bg-white dark:bg-card ${
-                      isPublished
-                        ? 'border-indigo-600 ring-2 ring-indigo-600/30 shadow-xl'
-                        : isUnlocked
-                          ? 'border-slate-200/80 dark:border-border hover:border-indigo-300 shadow-sm hover:shadow-md'
-                          : 'border-slate-200/60 dark:border-border/60 shadow-sm opacity-95'
-                    }`}
-                  >
-                    <div className="space-y-4">
-                      <div className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-accent group">
-                        <img
-                          src={tmpl.previewImage}
-                          alt={tmpl.name}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-                        
-                        {/* Top Badges */}
-                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            {isPublished ? (
-                              <span className="px-3 py-1 rounded-full bg-emerald-500 text-white font-black text-[10px] uppercase tracking-wider flex items-center gap-1 shadow-md">
-                                <CheckCircle2 className="w-3 h-3" />
-                                <span>Active Theme</span>
-                              </span>
-                            ) : tmpl.badge ? (
-                              <span className="px-3 py-1 rounded-full bg-slate-900/90 text-white font-extrabold text-[10px] uppercase tracking-wider backdrop-blur-xs">
-                                {tmpl.badge}
-                              </span>
-                            ) : null}
-                          </div>
-
-                          {/* Tier Badge */}
-                          <span className={`px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider backdrop-blur-md shadow-xs flex items-center gap-1 ${
-                            isUnlocked 
-                              ? tierInfo.color 
-                              : 'bg-amber-500/90 text-white border-amber-600 shadow-amber-500/20'
-                          }`}>
-                            {!isUnlocked && <Lock className="w-2.5 h-2.5" />}
-                            <span>{tierInfo.label}</span>
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="p-5 space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="font-black text-base text-slate-900 dark:text-foreground">
-                              {tmpl.name}
-                            </h3>
-                            <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                              {tmpl.tagline}
-                            </p>
-                          </div>
-                          {(() => {
-                            const demoLink = (tmpl.demoUrl && !tmpl.demoUrl.includes('demo.owntheshop.com') && !tmpl.demoUrl.includes('serene-croissant'))
-                              ? tmpl.demoUrl
-                              : getStorefrontUrl(activeStore, '/', { previewTemplate: tmpl.slug || tmpl.id });
-                            return (
-                              <a
-                                href={demoLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold flex items-center gap-1 transition-all border border-indigo-200/50 dark:border-indigo-800/50"
-                                title="Open live template demo site"
-                              >
-                                <ExternalLink className="w-3 h-3" />
-                                <span>Live Demo</span>
-                              </a>
-                            );
-                          })()}
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
-                          {tmpl.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-4 pt-0 flex flex-wrap sm:flex-nowrap items-center gap-2 border-t border-slate-100 dark:border-border mt-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPreviewTemplate(tmpl);
-                          setPreviewPage('home');
-                        }}
-                        className="flex-1 min-w-[90px] py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center gap-1.5 transition-all"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Mock Preview</span>
-                      </button>
-
-                      {(() => {
-                        const demoLink = (tmpl.demoUrl && !tmpl.demoUrl.includes('demo.owntheshop.com') && !tmpl.demoUrl.includes('serene-croissant'))
-                          ? tmpl.demoUrl
-                          : getStorefrontUrl(activeStore, '/', { previewTemplate: tmpl.slug || tmpl.id });
-                        return (
-                          <a
-                            href={demoLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex-1 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-black flex items-center justify-center gap-1.5 transition-all border border-emerald-200 text-center"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            <span>Live Demo</span>
-                          </a>
-                        );
-                      })()}
-
-                      {isPublished ? (
-                        <button
-                          type="button"
-                          disabled
-                          className="px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold flex items-center gap-1.5 border border-emerald-200 cursor-default"
-                        >
-                          <Check className="w-4 h-4" />
-                          <span>Published</span>
-                        </button>
-                      ) : !isUnlocked ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            showToast(
-                              `Template "${tmpl.name}" requires the ${(tmpl.requiredTier || 'PRO').toUpperCase()} plan. Please upgrade your store subscription.`,
-                              'error'
-                            );
-                          }}
-                          className="flex-1 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
-                          title={`Requires ${tmpl.requiredTier || 'PRO'} plan`}
-                        >
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>Requires {tmpl.requiredTier || 'PRO'}</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handlePublishTemplate(tmpl.slug || tmpl.id)}
-                          disabled={isPublishing}
-                          className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {isPublishing ? (
-                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Sparkles className="w-3.5 h-3.5" />
-                          )}
-                          <span>Publish</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-      {activeTab !== 'templates' && (
         <div className="space-y-4">
           {/* Mobile/Tablet View Switcher (< lg) */}
           <div className="flex lg:hidden items-center justify-center p-1 bg-slate-100 dark:bg-accent rounded-2xl max-w-sm mx-auto shadow-xs">
@@ -2289,42 +2058,6 @@ export const ThemeManager: React.FC = () => {
             <div
               className={`lg:col-span-5 space-y-6 ${mobileEditorView === 'preview' ? 'hidden lg:block' : 'block'}`}
             >
-              {activeTab === 'sections' && themeConfig && (
-                <div className="space-y-4">
-                  <div className="p-4 rounded-3xl bg-gradient-to-r from-amber-500/10 via-indigo-500/10 to-amber-500/10 border border-amber-400/30 flex items-center justify-between gap-4 shadow-sm">
-                    <div className="space-y-0.5">
-                      <h4 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-amber-500" />
-                        <span>Fullscreen Visual Studio Mode</span>
-                      </h4>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Open in an expansive email-builder style workspace with live canvas & inspector.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsHomepageStudioOpen(true)}
-                      className="px-4 py-2 rounded-xl bg-[#ffd100] hover:bg-[#ffc400] text-slate-950 text-xs font-black shrink-0 shadow-md transition transform active:scale-95 cursor-pointer whitespace-nowrap"
-                    >
-                      Open Fullscreen Studio ↗
-                    </button>
-                  </div>
-
-                  <HomepageSectionsCustomizer
-                    templateSlug={themeConfig.activeTemplateSlug || 'mincom'}
-                    templateName={activeTemplate?.name || 'Store Theme'}
-                    sections={getActiveTemplateSections(themeConfig.activeTemplateSlug || 'mincom')}
-                    availableForms={availableForms}
-                    selectedSectionId={selectedSectionId}
-                    onSelectSection={(id, type, idx) => {
-                      setSelectedSectionId(id);
-                      postHighlightToIframe(id, type, idx);
-                    }}
-                    onChange={handleSectionsChange}
-                    onResetToDefault={handleResetSectionsToDefault}
-                  />
-                </div>
-              )}
               {activeTab === 'colors' && (
                 <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-sm space-y-6">
                   <div className="border-b border-slate-100 dark:border-border pb-3">
@@ -3008,7 +2741,6 @@ export const ThemeManager: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
       {/* ── LIVE HOSTED SITE PREVIEW MODAL ─────────────────────────────── */}
       {livePreviewTemplate && (
         <div className="fixed inset-0 z-[60] bg-black/90 backdrop-blur-lg flex flex-col animate-in fade-in">

@@ -52,6 +52,15 @@ export const ForgotPasswordFlow: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  // Cooldown countdown timer for Resend Code
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
   // Auto-read email or token from URL params if present
   useEffect(() => {
     const urlEmail = searchParams.get('email');
@@ -167,8 +176,10 @@ export const ForgotPasswordFlow: React.FC = () => {
   });
 
   // Resend Code Handler
+  const [isResending, setIsResending] = useState(false);
   const handleResendCode = async () => {
-    if (resendCooldown > 0 || !email) return;
+    if (resendCooldown > 0 || isResending || !email) return;
+    setIsResending(true);
     setServerError(null);
     setResendSuccessMsg(null);
     try {
@@ -179,17 +190,10 @@ export const ForgotPasswordFlow: React.FC = () => {
       }
       setResendSuccessMsg('A fresh verification code has been sent!');
       setResendCooldown(30);
-      const timer = setInterval(() => {
-        setResendCooldown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
     } catch (err: any) {
       setServerError(err.response?.data?.message || 'Failed to resend reset code.');
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -430,13 +434,17 @@ export const ForgotPasswordFlow: React.FC = () => {
 
                     <button
                       type="button"
-                      disabled={resendCooldown > 0}
+                      disabled={resendCooldown > 0 || isResending}
                       onClick={handleResendCode}
-                      className="text-slate-900 dark:text-[#00E5FF] font-bold hover:underline disabled:opacity-50 flex items-center gap-1 cursor-pointer"
+                      className="text-slate-900 dark:text-[#00E5FF] font-bold hover:underline disabled:opacity-50 flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
                     >
-                      <RefreshCw className="w-3 h-3" />
+                      <RefreshCw className={`w-3 h-3 ${isResending ? 'animate-spin' : ''}`} />
                       <span>
-                        {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend Code'}
+                        {isResending
+                          ? 'Sending...'
+                          : resendCooldown > 0
+                            ? `Resend in ${resendCooldown}s`
+                            : 'Resend Code'}
                       </span>
                     </button>
                   </div>
