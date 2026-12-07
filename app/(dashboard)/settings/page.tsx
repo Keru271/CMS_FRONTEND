@@ -16,6 +16,7 @@ import {
   Hash,
   Sparkles,
   Layers,
+  CreditCard,
 } from 'lucide-react';
 import { cmsService } from '@/src/services/cmsService';
 
@@ -129,6 +130,15 @@ export default function SettingsPage() {
           >
             <Store className="w-3.5 h-3.5" />
             <span>Store Identity</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => router.push('/settings/checkout')}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60"
+          >
+            <CreditCard className="w-3.5 h-3.5" />
+            <span>Checkout</span>
           </button>
         </div>
       </div>
