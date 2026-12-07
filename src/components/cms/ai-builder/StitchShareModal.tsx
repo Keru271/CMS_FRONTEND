@@ -29,7 +29,7 @@ export function StitchShareModal({
 
   const shareUrl = typeof window !== 'undefined'
     ? `${window.location.origin}/ai-builder?project=${encodeURIComponent(projectTitle)}`
-    : `https://omnistore.shop/ai-builder?project=${encodeURIComponent(projectTitle)}`;
+    : `https://miordr.com/ai-builder?project=${encodeURIComponent(projectTitle)}`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(shareUrl);

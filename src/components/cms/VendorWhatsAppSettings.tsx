@@ -452,7 +452,7 @@ export const VendorWhatsAppSettings: React.FC<VendorWhatsAppSettingsProps> = ({
                     </a>
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    Click &ldquo;Create App&rdquo; → Select &ldquo;Other&rdquo; → Select App Type &ldquo;Business&rdquo; → Name your app (e.g. <em>OmniStore Notifications</em>).
+                    Click &ldquo;Create App&rdquo; → Select &ldquo;Other&rdquo; → Select App Type &ldquo;Business&rdquo; → Name your app (e.g. <em>miordr Notifications</em>).
                   </p>
                 </div>
 
@@ -580,7 +580,7 @@ export const VendorWhatsAppSettings: React.FC<VendorWhatsAppSettingsProps> = ({
                 <span>🎉 Order Confirmed!</span>
               </div>
               <p className="text-[11px] text-slate-700 leading-relaxed font-sans">
-                Hi John, your order <strong>#84920</strong> (₹1,499) is confirmed at OmniStore.
+                Hi John, your order <strong>#84920</strong> (₹1,499) is confirmed at miordr.
               </p>
               <div className="p-2 rounded-xl bg-white border border-emerald-100 text-[10px] font-mono text-emerald-700 truncate">
                 📦 Track package: https://omni.link/track/84920

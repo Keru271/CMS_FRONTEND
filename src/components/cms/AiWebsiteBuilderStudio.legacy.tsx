@@ -371,7 +371,7 @@ export function AiWebsiteBuilderStudio({
   const [isDeployModalOpen, setIsDeployModalOpen] = useState(false);
   const [isDeploying, setIsDeploying] = useState(false);
   const [deployStep, setDeployStep] = useState(0);
-  const [customProjectSlug, setCustomProjectSlug] = useState('omnistore-storefront');
+  const [customProjectSlug, setCustomProjectSlug] = useState('miordr-storefront');
 
   // Storefront Multi-Page Navigation State (Home, Catalog, PDP, Story, Reviews)
   const [activePage, setActivePage] = useState<string>('home');
@@ -1585,7 +1585,7 @@ export function AiWebsiteBuilderStudio({
             subtitle: tagline,
             enabled: true,
             contentJson: {
-              copyright: `© ${new Date().getFullYear()} ${brandName}. Powered by OmniStore Headless Engine.`,
+              copyright: `© ${new Date().getFullYear()} ${brandName}. Powered by miordr Headless Engine.`,
               contactEmail: storeSetup?.contactEmail || undefined,
               contactPhone: storeSetup?.contactPhone || undefined,
               address:
@@ -2284,7 +2284,7 @@ export function AiWebsiteBuilderStudio({
                 <div className="w-6 h-6 rounded-lg bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
                   <Sparkles className="w-3.5 h-3.5 text-white" />
                 </div>
-                <span className="font-bold text-sm tracking-tight">OmniStore AI Website Builder</span>
+                <span className="font-bold text-sm tracking-tight">miordr AI Website Builder</span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                   Next.js 16 Storefront Engine
                 </span>
@@ -2308,7 +2308,7 @@ export function AiWebsiteBuilderStudio({
                 What would you like to build?
               </h1>
               <p className="text-sm sm:text-base text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-                Describe your brand vision, aesthetic, and products. OmniStore will engineer a complete
+                Describe your brand vision, aesthetic, and products. miordr will engineer a complete
                 headless storefront application structured on our Next.js 16 App Router & multi-template architecture.
               </p>
             </div>
@@ -2337,7 +2337,7 @@ export function AiWebsiteBuilderStudio({
                       </span>
                     </div>
                     <p className="text-[11px] text-zinc-400 truncate mt-0.5">
-                      {storeSetup.description || 'OmniStore Merchant Platform'}
+                      {storeSetup.description || 'miordr Merchant Platform'}
                     </p>
                   </div>
                 </div>
@@ -2681,7 +2681,7 @@ export function AiWebsiteBuilderStudio({
                     ) : (
                       <div className="w-4 h-4 rounded-full border border-zinc-700 shrink-0" />
                     )}
-                    <span>Binding OmniStore Headless E-Commerce API client</span>
+                    <span>Binding miordr Headless E-Commerce API client</span>
                   </div>
 
                   <div className={`flex items-center gap-3 p-2 rounded-lg ${buildingStep >= 5 ? 'text-zinc-200' : 'text-zinc-500'}`}>
@@ -3667,7 +3667,7 @@ export function AiWebsiteBuilderStudio({
                     <div className="flex-1 max-w-md flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/50 border border-slate-800 text-[11px] font-mono text-zinc-300">
                       <span className="text-emerald-400 text-[10px]">https://</span>
                       <span className="text-zinc-400 truncate hidden sm:inline">
-                        {project.brandName.toLowerCase().replace(/[^a-z0-9]/g, '-')}.omnistore.shop
+                        {project.brandName.toLowerCase().replace(/[^a-z0-9]/g, '-')}.miordr.com
                       </span>
 
                       {/* Interactive Route Dropdown */}
@@ -4016,7 +4016,7 @@ export function AiWebsiteBuilderStudio({
             </div>
 
             <p className="text-xs text-zinc-400 leading-relaxed">
-              OmniStore will package your autonomous Next.js 16 website application files and deploy them directly
+              miordr will package your autonomous Next.js 16 website application files and deploy them directly
               to Vercel's global edge network with custom domain support.
             </p>
 

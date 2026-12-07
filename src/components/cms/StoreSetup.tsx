@@ -549,7 +549,7 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                     className="w-full px-3 py-2.5 bg-transparent text-xs font-mono font-bold text-slate-800 dark:text-foreground focus:outline-none"
                   />
                   <span className="px-3 text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-accent border-l border-slate-200 dark:border-border py-2.5 select-none shrink-0">
-                    .omnistore.com
+                    .miordr.com
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-400">
@@ -1071,7 +1071,7 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                     Value / Target
                   </span>
                   <span className="text-xs font-mono font-black text-teal-600 dark:text-teal-400 truncate">
-                    cname.omnistore.com
+                    cname.miordr.com
                   </span>
                 </div>
               </div>

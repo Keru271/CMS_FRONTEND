@@ -332,7 +332,7 @@ export const UserPreferencesStudio: React.FC = () => {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2 mt-1.5">
-              <p className="text-xs text-slate-500 font-sans">{email || 'merchant@omnistore.com'}</p>
+              <p className="text-xs text-slate-500 font-sans">{email || 'merchant@miordr.com'}</p>
               {storeId && (
                 <>
                   <span className="text-slate-300 hidden sm:inline">•</span>

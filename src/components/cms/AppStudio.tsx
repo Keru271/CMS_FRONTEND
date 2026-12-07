@@ -48,7 +48,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
       { key: 'domain', label: 'Sending Domain', type: 'text', placeholder: 'mg.yourstore.com', description: 'Verified sending domain configured in Mailgun DNS', required: true },
       { key: 'region', label: 'API Region', type: 'select', options: [{ label: 'US (United States)', value: 'US' }, { label: 'EU (Europe)', value: 'EU' }], defaultValue: 'US', required: true },
       { key: 'fromEmail', label: 'From Email Address', type: 'text', placeholder: 'orders@yourstore.com', description: 'The email address shown in the customer inbox From header', required: true },
-      { key: 'fromName', label: 'Sender Display Name', type: 'text', placeholder: 'OmniStore Support', required: false },
+      { key: 'fromName', label: 'Sender Display Name', type: 'text', placeholder: 'miordr Support', required: false },
     ],
     supportedEvents: ['ORDER_CONFIRMATION', 'ORDER_SHIPPED', 'ORDER_DELIVERED', 'ORDER_CANCELLED', 'PASSWORD_RESET', 'ABANDONED_CART'],
     isInstalled: false,
@@ -81,7 +81,7 @@ const FALLBACK_APPS: CMSMarketplaceApp[] = [
     name: 'Custom Mailbox (SMTP / IMAP)',
     category: 'EMAIL',
     description: 'Connect any corporate or private business mailbox (Google Workspace, Zoho Mail, Outlook 365, or private cPanel server) via standard SMTP.',
-    developer: 'OmniStore Official',
+    developer: 'miordr Official',
     icon: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1526374965328-7f61d4dc18c5.jpg',
     badge: 'Standard',
     websiteUrl: 'https://omnistore.io/docs/mailbox',
@@ -1190,7 +1190,7 @@ export const AppStudio: React.FC = () => {
                 <div className="leading-relaxed text-indigo-900">
                   {installedApps.some((i) => i.slug === selectedApp.slug)
                     ? 'Credentials are encrypted with AES-256 and only accessed when routing order triggers or test pings.'
-                    : 'Enter provider credentials below. Omnistore requires a successful live authentication handshake before installing and activating the integration.'}
+                    : 'Enter provider credentials below. miordr requires a successful live authentication handshake before installing and activating the integration.'}
                 </div>
               </div>
 

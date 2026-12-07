@@ -1512,7 +1512,7 @@ export const ThreeDStudio: React.FC = () => {
             <div className="p-4 bg-slate-50 dark:bg-accent/40 rounded-2xl border border-slate-200 dark:border-border inline-block mx-auto">
               <img
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
-                  arQrModalModel.usdzUrl || arQrModalModel.modelUrl || 'https://omnistore.com'
+                  arQrModalModel.usdzUrl || arQrModalModel.modelUrl || 'https://miordr.com'
                 )}`}
                 alt="AR QR Code"
                 className="w-44 h-44 mx-auto rounded-lg"

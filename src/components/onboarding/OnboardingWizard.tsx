@@ -389,7 +389,7 @@ export const OnboardingWizard: React.FC = () => {
               ⚡
             </div>
             <div>
-              <span className="font-sans font-bold text-base text-zinc-950 block">OmniStore CMS</span>
+              <span className="font-sans font-bold text-base text-zinc-950 block">miordr CMS</span>
               <span className="text-[11px] text-zinc-500 font-mono block">Storefront Launch Onboarding</span>
             </div>
           </div>
@@ -533,7 +533,7 @@ export const OnboardingWizard: React.FC = () => {
                       placeholder="my-store"
                       className="bg-transparent text-zinc-950 font-bold focus:outline-none flex-1 px-1"
                     />
-                    <span className="text-zinc-500 select-none">.omnistore.internal</span>
+                    <span className="text-zinc-500 select-none">.miordr.internal</span>
                   </div>
                 </div>
 
@@ -594,7 +594,7 @@ export const OnboardingWizard: React.FC = () => {
                   Where is your business located?
                 </h2>
                 <p className="text-xs text-zinc-600 mt-1">
-                  OmniStore formats all catalog pricing, payment gateway settlements, and cart totals in this currency.
+                  miordr formats all catalog pricing, payment gateway settlements, and cart totals in this currency.
                 </p>
               </div>
 
@@ -904,7 +904,7 @@ export const OnboardingWizard: React.FC = () => {
                   <div>
                     <span className="text-[10px] font-mono uppercase text-zinc-500 block">Storefront Name</span>
                     <h3 className="text-lg font-bold text-zinc-950">{formData.storeName}</h3>
-                    <span className="text-xs text-zinc-700 font-mono font-semibold">https://{formData.slug}.omnistore.internal</span>
+                    <span className="text-xs text-zinc-700 font-mono font-semibold">https://{formData.slug}.miordr.internal</span>
                   </div>
                   <span className="px-3 py-1 rounded-md bg-black text-white border border-black text-xs font-mono font-black uppercase">
                     ✓ Verified
@@ -1011,7 +1011,7 @@ export const OnboardingWizard: React.FC = () => {
 
       {/* Footer copyright */}
       <footer className="py-4 text-center text-xs text-zinc-500 font-mono border-t border-zinc-200 bg-white">
-        OmniStore CMS Engine • Headless E-Commerce Platform
+        miordr CMS Engine • Headless E-Commerce Platform
       </footer>
 
       {/* AI Store Builder Modal */}

@@ -70,7 +70,7 @@ export function StitchExportModal({
 </head>
 <body class="p-8">
   <h1 class="text-3xl font-bold mb-4">${projectTitle}</h1>
-  <p class="text-sm opacity-70 mb-8">${screens.length} Screens Generated with OmniStore AI Vision</p>
+  <p class="text-sm opacity-70 mb-8">${screens.length} Screens Generated with miordr AI Vision</p>
   <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
     ${screens
       .map(

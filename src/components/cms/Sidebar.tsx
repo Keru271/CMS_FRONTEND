@@ -1022,7 +1022,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     });
   }, [pathname]);
 
-  const storeName = merchantData?.store?.storeName || 'OmniStore';
+  const storeName = merchantData?.store?.storeName || 'miordr';
   const userRole = (merchantData?.merchant?.role || 'OWNER').toUpperCase();
   const userPermissions = merchantData?.merchant?.permissions || null;
   const isOwnerOrAdmin = userRole === 'OWNER' || userRole === 'ADMIN' || userRole === 'MERCHANT';

@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'OmniStore CMS — Master Control Dashboard',
+  title: 'miordr CMS — Master Control Dashboard',
   description:
     'High-performance multi-tenant E-Commerce Management Platform built with Next.js, Fastify, and Tailwind CSS.',
 };

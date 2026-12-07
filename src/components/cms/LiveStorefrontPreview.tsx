@@ -63,12 +63,12 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
         '@graph': [
           {
             '@type': 'Organization',
-            name: setup.name || 'OmniStore',
+            name: setup.name || 'miordr',
             ...(setup.description ? { description: setup.description } : {}),
           },
           {
             '@type': 'WebSite',
-            name: theme?.seoSiteTitle || setup.name || 'OmniStore',
+            name: theme?.seoSiteTitle || setup.name || 'miordr',
           },
         ],
       });
@@ -328,7 +328,7 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
   const accentColor = sectionThemeProps.themeAccentColor || theme?.themeAccentColor || '#0f172a';
   const bgColor = sectionThemeProps.pageBgColor || theme?.themeBackgroundColor || '#ffffff';
   const textColor = sectionThemeProps.pageTextColor || theme?.themeTextColor || '#0f172a';
-  const storeName = setup?.name || 'OmniStore';
+  const storeName = setup?.name || 'miordr';
   const currency = setup?.currency || 'USD';
   const currencySymbol = currency === 'INR' ? '₹' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : '$';
 

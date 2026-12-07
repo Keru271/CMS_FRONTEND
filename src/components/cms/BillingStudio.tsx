@@ -219,7 +219,7 @@ export const BillingStudio: React.FC = () => {
             key: orderData.keyId,
             amount: orderData.amountPaise,
             currency: orderData.currency || 'INR',
-            name: 'OmniStore Cloud',
+            name: 'miordr Cloud',
             description: `${tier.name} Plan Subscription (${billingCycle.toLowerCase()})`,
             image: 'https://cdn-icons-png.flaticon.com/512/888/888879.png',
             order_id: orderData.orderId,
@@ -1563,7 +1563,7 @@ export const BillingStudio: React.FC = () => {
                 <div className="flex justify-between">
                   <span className="text-slate-500">Store Name:</span>
                   <strong className="text-slate-900">
-                    {subscription?.storeName || 'OmniStore India'}
+                    {subscription?.storeName || 'miordr India'}
                   </strong>
                 </div>
                 <div className="flex justify-between">

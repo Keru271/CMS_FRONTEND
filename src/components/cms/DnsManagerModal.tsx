@@ -230,7 +230,7 @@ export function DnsManagerModal({ isOpen, onClose, onDomainUpdated }: Props) {
             <div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">Domain & DNS Management</h2>
               <p className="text-[11px] text-slate-500">
-                OmniStore full DNS service, custom domains, nameservers, and auto-renewing SSL
+                miordr full DNS service, custom domains, nameservers, and auto-renewing SSL
               </p>
             </div>
           </div>
@@ -253,7 +253,7 @@ export function DnsManagerModal({ isOpen, onClose, onDomainUpdated }: Props) {
             <>
               {/* TOP CARDS: DEFAULT SUBDOMAIN + CUSTOM DOMAIN STATUS */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* 1. Default OmniStore Subdomain */}
+                {/* 1. Default miordr Subdomain */}
                 <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xs">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
@@ -412,7 +412,7 @@ export function DnsManagerModal({ isOpen, onClose, onDomainUpdated }: Props) {
                     </h3>
                   </div>
                   <p className="text-[11px] text-slate-600 leading-relaxed">
-                    Log in to your domain registrar (GoDaddy, Namecheap, Cloudflare, etc.) and replace your current nameservers with OmniStore's primary DNS cluster:
+                    Log in to your domain registrar (GoDaddy, Namecheap, Cloudflare, etc.) and replace your current nameservers with miordr's primary DNS cluster:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     {dnsData.expectedNameservers.map((ns) => (

@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import { AppStudio } from '@/src/components/cms/AppStudio';
 
 export const metadata: Metadata = {
-  title: 'Apps & Integrations Marketplace | OmniStore CMS',
+  title: 'Apps & Integrations Marketplace | miordr CMS',
   description: 'Install and configure third-party apps like Mailgun, Mailbox, and Wati for messaging and notifications.',
 };
 

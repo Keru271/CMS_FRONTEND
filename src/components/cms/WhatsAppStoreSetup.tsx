@@ -140,7 +140,7 @@ export const WhatsAppStoreSetup: React.FC<WhatsAppStoreSetupProps> = ({
     merchantData?.store?.tagline || 'Next-generation tech for modern living.',
   );
   const [contactEmail, setContactEmail] = useState(
-    merchantData?.store?.supportEmail || merchantData?.merchant?.email || 'support@omnistore.com',
+    merchantData?.store?.supportEmail || merchantData?.merchant?.email || 'support@miordr.com',
   );
   const [contactPhone, setContactPhone] = useState(
     merchantData?.store?.supportPhone || merchantData?.merchant?.mobileNumber || '+91 98765 43210',
@@ -260,7 +260,7 @@ export const WhatsAppStoreSetup: React.FC<WhatsAppStoreSetupProps> = ({
     {
       id: 'msg-welcome-1',
       sender: 'assistant',
-      text: `👋 Hey there! Welcome to the **OmniStore WhatsApp Setup Concierge**.\n\nI'll guide you step-by-step to get your online storefront, business contact info, and theme fully configured in under 2 minutes! ⚡`,
+      text: `👋 Hey there! Welcome to the **miordr WhatsApp Setup Concierge**.\n\nI'll guide you step-by-step to get your online storefront, business contact info, and theme fully configured in under 2 minutes! ⚡`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       type: 'text',
     },
@@ -607,7 +607,7 @@ export const WhatsAppStoreSetup: React.FC<WhatsAppStoreSetupProps> = ({
         slug: cleanSlug,
         description: tagline || 'Official Store',
         currency: currency || 'INR',
-        contactEmail: contactEmail || 'support@omnistore.com',
+        contactEmail: contactEmail || 'support@miordr.com',
         contactPhone: contactPhone || '+91 98765 43210',
         addressStreet: addrParts.street,
         addressCity: addrParts.city,
@@ -651,7 +651,7 @@ export const WhatsAppStoreSetup: React.FC<WhatsAppStoreSetupProps> = ({
           headerShowSearch: true,
           headerShowCurrency: true,
           footerStyle: 'multi-column',
-          footerCopyright: `© ${new Date().getFullYear()} ${storeName || 'OmniStore'}. All rights reserved.`,
+          footerCopyright: `© ${new Date().getFullYear()} ${storeName || 'miordr'}. All rights reserved.`,
           footerShowSocial: true,
           footerShowNewsletter: true,
           footerShowPaymentBadges: true,

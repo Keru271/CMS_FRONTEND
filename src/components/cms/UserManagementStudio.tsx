@@ -274,7 +274,7 @@ export const UserManagementStudio: React.FC = () => {
   const { planName, maxStaff } = usePlanAccess();
   const [members, setMembers] = useState<CMSStoreMember[]>([]);
   const [owner, setOwner] = useState<CMSStoreMember | null>(null);
-  const [storeName, setStoreName] = useState('OmniStore');
+  const [storeName, setStoreName] = useState('miordr');
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<{
@@ -353,7 +353,7 @@ export const UserManagementStudio: React.FC = () => {
     setIsLoading(true);
     try {
       const data = await cmsService.getStoreMembers();
-      setStoreName(data.storeName || 'OmniStore');
+      setStoreName(data.storeName || 'miordr');
       setOwner(data.owner || null);
       setMembers(data.members || []);
     } catch (err) {
@@ -963,7 +963,7 @@ export const UserManagementStudio: React.FC = () => {
                       required
                       value={addForm.email}
                       onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
-                      placeholder="alex@omnistore.com"
+                      placeholder="alex@miordr.com"
                       className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                     />
                   </div>
@@ -1470,7 +1470,7 @@ export const UserManagementStudio: React.FC = () => {
                   onClick={() => {
                     const portalUrl = typeof window !== 'undefined' ? `${window.location.origin}/login` : 'http://localhost:3000/login';
                     navigator.clipboard.writeText(
-                      `OmniStore CMS Login Credentials:\nRole: ${createdCredentials.role}\nEmail: ${createdCredentials.email}\nPassword: ${createdCredentials.password}\nPortal: ${portalUrl}`,
+                      `miordr CMS Login Credentials:\nRole: ${createdCredentials.role}\nEmail: ${createdCredentials.email}\nPassword: ${createdCredentials.password}\nPortal: ${portalUrl}`,
                     );
                     showToast('Credentials copied to clipboard!', 'success');
                   }}

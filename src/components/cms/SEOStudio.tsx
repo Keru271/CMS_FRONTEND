@@ -115,7 +115,7 @@ export const SEOStudio: React.FC = () => {
   const [appliedDescKeyword, setAppliedDescKeyword] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
 
-  const storeName = merchantData?.store?.storeName || 'OmniStore';
+  const storeName = merchantData?.store?.storeName || 'miordr';
   const storeDomain = formatStorefrontDisplay(
     getStorefrontUrl(activeStore || merchantData?.store),
   );

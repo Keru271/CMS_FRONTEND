@@ -255,7 +255,7 @@ export const PageManager: React.FC = () => {
         ...formData,
         title: newTitle,
         slug: newSlug,
-        metaTitle: newTitle ? `${newTitle} | ${activeStore?.name || 'OmniStore'}` : '',
+        metaTitle: newTitle ? `${newTitle} | ${activeStore?.name || 'miordr'}` : '',
       });
     } else {
       setFormData({ ...formData, title: newTitle });
@@ -1244,7 +1244,7 @@ export const PageManager: React.FC = () => {
                             </div>
                             <div className="flex flex-col leading-none">
                               <span className="text-base sm:text-lg font-black tracking-tight uppercase">
-                                OmniStore Retail
+                                miordr Retail
                               </span>
                               <span className="text-[8px] tracking-[0.2em] font-bold text-indigo-400 uppercase mt-0.5">
                                 FURNITURE & LIVING
@@ -1459,7 +1459,7 @@ export const PageManager: React.FC = () => {
                                 Store Information
                               </h4>
                               <p className="text-slate-400 text-[11px] leading-relaxed">
-                                Official OmniStore Flagship. Crafted for modern mindful living.
+                                Official miordr Flagship. Crafted for modern mindful living.
                               </p>
                             </div>
                           </div>
@@ -1467,7 +1467,7 @@ export const PageManager: React.FC = () => {
                           {/* Copyright & Badges */}
                           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
                             <p>
-                              © {new Date().getFullYear()} OmniStore Retail. All rights reserved.
+                              © {new Date().getFullYear()} miordr Retail. All rights reserved.
                             </p>
                             <div className="flex items-center gap-2">
                               <span className="px-2 py-0.5 bg-[#23272a] rounded text-[10px] font-bold text-white border border-[#373e45]">

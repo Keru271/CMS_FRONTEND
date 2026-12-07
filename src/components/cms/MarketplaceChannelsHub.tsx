@@ -457,7 +457,7 @@ export const MarketplaceChannelsHub: React.FC = () => {
                     Connect {editingChannel.baseName}
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    Maintain catalog, stock, and orders from OmniStore CMS
+                    Maintain catalog, stock, and orders from miordr CMS
                   </p>
                 </div>
               </div>
@@ -525,7 +525,7 @@ export const MarketplaceChannelsHub: React.FC = () => {
                     className="w-4 h-4 rounded text-indigo-600"
                   />
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
-                    Import external orders into OmniStore Orders
+                    Import external orders into miordr Orders
                   </span>
                 </label>
               </div>

@@ -67,7 +67,7 @@ const DEFAULT_PRESETS: Record<string, ProviderPreset> = {
       },
       {
         title: 'Step 2: Generate an App Password',
-        instruction: 'Navigate to App Passwords. Give your password a name like "OmniStore CMS" and click Create.',
+        instruction: 'Navigate to App Passwords. Give your password a name like "miordr CMS" and click Create.',
         link: 'https://myaccount.google.com/apppasswords',
         linkText: 'Direct App Passwords Page ↗',
       },

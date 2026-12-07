@@ -155,14 +155,14 @@ export const NotificationStudio: React.FC = () => {
     if (!template) return '';
     return template
       .replace(/{{customer_name}}/g, 'Ananya Sharma')
-      .replace(/{{store_name}}/g, 'OmniStore India')
+      .replace(/{{store_name}}/g, 'miordr India')
       .replace(/{{order_number}}/g, 'ORD-98421')
       .replace(/{{total_amount}}/g, '₹4,999')
       .replace(/{{carrier}}/g, 'BlueDart Express')
       .replace(/{{tracking_number}}/g, 'BD-982103-IN')
-      .replace(/{{tracking_url}}/g, 'https://track.omnistore.shop/BD-982103-IN')
+      .replace(/{{tracking_url}}/g, 'https://track.miordr.com/BD-982103-IN')
       .replace(/{{order_items}}/g, '• 1x AeroPulse Wireless Headphones\n• 1x Velvet Atelier Bag')
-      .replace(/{{recovery_url}}/g, 'https://omnistore.shop/checkout/recover?token=rec_98214')
+      .replace(/{{recovery_url}}/g, 'https://miordr.com/checkout/recover?token=rec_98214')
       .replace(/{{otp_code}}/g, '849201')
       .replace(/{{refund_amount}}/g, '₹1,499')
       .replace(/{{cancellation_reason}}/g, 'Customer requested item swap');
@@ -789,7 +789,7 @@ export const NotificationStudio: React.FC = () => {
                     <div className="bg-[#0b141a] p-4 sm:p-5 rounded-2xl border border-emerald-900/30 space-y-2 max-w-md mx-auto">
                       <div className="flex items-center justify-between text-[11px] text-slate-400 pb-2 border-b border-white/10">
                         <span className="font-bold text-emerald-400">
-                          OmniStore Verified Business ✓
+                          miordr Verified Business ✓
                         </span>
                         <span>12:45 PM</span>
                       </div>

@@ -1830,7 +1830,7 @@ export const ShippingStudio: React.FC = () => {
             </div>
 
             <div className="p-4 border-2 border-black rounded-xl space-y-3 font-mono text-center">
-              <div className="text-lg font-black tracking-widest border-b pb-1">OMNISTORE SHIPPING</div>
+              <div className="text-lg font-black tracking-widest border-b pb-1">MIORDR SHIPPING</div>
               <div className="text-left text-xs space-y-1">
                 <div>
                   <strong>SHIP TO:</strong> Customer Delivery

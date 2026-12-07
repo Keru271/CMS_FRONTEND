@@ -1315,7 +1315,7 @@ export const OrderStudio: React.FC = () => {
                 </div>
                 <div className="text-right text-xs">
                   <span className="font-extrabold text-slate-900 block">
-                    OmniStore Merchant Platform
+                    miordr Merchant Platform
                   </span>
                   <span className="text-slate-500 block">Date: {selectedOrder.createdAt}</span>
                 </div>

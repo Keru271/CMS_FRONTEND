@@ -15,7 +15,7 @@ export interface GeneratedCodeFile {
  */
 export function generateNextjsProjectFiles(project: StorefrontProject): GeneratedCodeFile[] {
   const { brandName, tagline, theme } = project;
-  const projectSlug = brandName.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'omnistore-website';
+  const projectSlug = brandName.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'miordr-website';
 
   const isMarketplace =
     project.sections.some(
@@ -169,7 +169,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'd3np7brhs8m17p.cloudfront.net' },
       { protocol: 'https', hostname: '**.cloudfront.net' },
-      { protocol: 'https', hostname: 'cdn.omnistore.shop' },
+      { protocol: 'https', hostname: 'cdn.miordr.com' },
     ],
   },
 };
@@ -1296,7 +1296,7 @@ export default function Footer() {
 className = "max-w-7xl mx-auto mt-12 pt-6 border-t flex flex-col sm:flex-row justify-between text-xs"
 style = {{ borderColor: 'var(--theme-border)', color: 'var(--theme-muted)' }}
       >
-  <p>© { new Date().getFullYear() } ${ brandName }. Powered by OmniStore.</p>
+  <p>© { new Date().getFullYear() } ${ brandName }. Powered by miordr.</p>
     < div className = "flex gap-4 mt-2 sm:mt-0" >
       <a href="#" className = "hover:underline" > Privacy Policy </a>
         < a href = "#" className = "hover:underline" > Terms of Service </a>
@@ -1308,9 +1308,9 @@ style = {{ borderColor: 'var(--theme-border)', color: 'var(--theme-muted)' }}
     },
     {
       file: 'lib/api.ts',
-      description: 'Headless OmniStore REST API client with automatic fallback simulation',
-      data: `// OmniStore Headless E-Commerce Client
-const API_URL = process.env.NEXT_PUBLIC_OMNISTORE_API_URL || 'https://api.omnistore.shop';
+      description: 'Headless miordr REST API client with automatic fallback simulation',
+      data: `// miordr Headless E-Commerce Client
+const API_URL = process.env.NEXT_PUBLIC_MIORDR_API_URL || 'https://api.miordr.com';
 const STORE_ID = process.env.NEXT_PUBLIC_STORE_ID || 'store_default';
 
 export async function fetchStoreProducts(category?: string) {
@@ -1322,7 +1322,7 @@ export async function fetchStoreProducts(category?: string) {
     if (!res.ok) throw new Error('Catalog fetch error');
     return await res.json();
   } catch (err) {
-    console.warn('[OmniStore Client] Utilizing local catalog cache:', err);
+    console.warn('[miordr Client] Utilizing local catalog cache:', err);
     const files: GeneratedCodeFile[] = [];
   }
 }

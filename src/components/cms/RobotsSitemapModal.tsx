@@ -75,7 +75,7 @@ export function RobotsSitemapModal({ isOpen, onClose, domainUrl }: RobotsSitemap
 
   const applyPreset = (presetType: 'standard' | 'allow_all' | 'block_ai') => {
     if (presetType === 'standard') {
-      setRobotsTxt(`# OmniStore Standard E-Commerce Robots.txt
+      setRobotsTxt(`# miordr Standard E-Commerce Robots.txt
 User-agent: *
 Allow: /
 Disallow: /cart
@@ -86,14 +86,14 @@ Disallow: /api/
 Sitemap: ${sitemapUrl}
 `);
     } else if (presetType === 'allow_all') {
-      setRobotsTxt(`# OmniStore Public Robots.txt
+      setRobotsTxt(`# miordr Public Robots.txt
 User-agent: *
 Allow: /
 
 Sitemap: ${sitemapUrl}
 `);
     } else if (presetType === 'block_ai') {
-      setRobotsTxt(`# OmniStore Search-Only (Block AI Web Crawlers)
+      setRobotsTxt(`# miordr Search-Only (Block AI Web Crawlers)
 User-agent: *
 Allow: /
 Disallow: /cart

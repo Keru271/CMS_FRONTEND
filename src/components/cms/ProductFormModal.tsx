@@ -79,7 +79,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const { activeStore, merchantData, currencySymbol = '₹' } = useCMSContext();
   const isEditing = !!initialProduct;
 
-  const storeName = merchantData?.store?.storeName || 'OmniStore';
+  const storeName = merchantData?.store?.storeName || 'miordr';
   const storeDomain = formatStorefrontDisplay(
     getStorefrontUrl(activeStore || merchantData?.store),
   );
@@ -256,7 +256,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   };
 
   const effectiveSeoTitle =
-    formik.values.seoTitle || formik.values.name || 'Product Title | OmniStore';
+    formik.values.seoTitle || formik.values.name || 'Product Title | miordr';
   const effectiveSeoDesc =
     formik.values.seoDescription ||
     (formik.values.description
@@ -914,7 +914,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                     <input
                       type="text"
                       name="seoTitle"
-                      placeholder="e.g. AeroPulse Noise-Cancelling Headphones | OmniStore"
+                      placeholder="e.g. AeroPulse Noise-Cancelling Headphones | miordr"
                       value={formik.values.seoTitle}
                       onChange={(e) => {
                         formik.handleChange(e);

@@ -864,7 +864,7 @@ export function WebsiteBuilderStudio() {
             Available on Paid Plans
           </span>
           <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mt-4 tracking-tight">
-            Unlock the OmniStore Website Builder
+            Unlock the miordr Website Builder
           </h1>
           <p className="text-slate-600 max-w-xl mx-auto mt-4 text-base leading-relaxed">
             Create, customize, and deploy isolated Next.js storefronts on Netlify with full Git ownership, section-based visual editing, AI page updates, and custom DNS management.

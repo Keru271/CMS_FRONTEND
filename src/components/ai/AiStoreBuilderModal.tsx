@@ -745,7 +745,7 @@ export function AiStoreBuilderModal({
                           Search Preview
                         </span>
                         <div className="p-4 bg-white border border-zinc-200 rounded-2xl space-y-1 shadow-xs">
-                          <span className="text-xs text-zinc-500 font-mono block">https://{blueprint.brand?.suggestedSlug || 'store'}.omnistore.internal</span>
+                          <span className="text-xs text-zinc-500 font-mono block">https://{blueprint.brand?.suggestedSlug || 'store'}.miordr.internal</span>
                           <h4 className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer">
                             {blueprint.seo.siteTitle}
                           </h4>

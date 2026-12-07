@@ -1,5 +1,5 @@
 /**
- * OmniStore Multi-Tenant Storefront URL Resolver
+ * miordr Multi-Tenant Storefront URL Resolver
  *
  * Resolves the storefront URL for any store according to the following precedence:
  * 1. Store's configured custom domain (e.g. "nova-horizon-goods.onlinestore.io" or "aurafit.miordr.store")

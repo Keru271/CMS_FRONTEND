@@ -62,7 +62,7 @@ export default function PublicFormPage() {
       <div className="max-w-2xl mx-auto space-y-6">
         <PublicFormRenderer form={form} />
         <div className="text-center text-xs text-slate-400">
-          Powered by OmniStore Forms Platform
+          Powered by miordr Forms Platform
         </div>
       </div>
     </div>

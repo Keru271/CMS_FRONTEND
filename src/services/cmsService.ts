@@ -3056,7 +3056,7 @@ export const cmsService = {
             currency: backendUser.storeMemberships[0].store.currency || 'USD',
           }
           : {
-            storeName: 'OmniStore Flagship',
+            storeName: 'miordr Flagship',
             currency: 'USD',
           });
 
@@ -3180,7 +3180,7 @@ export const cmsService = {
             currency: backendUser.storeMemberships[0].store.currency || 'USD',
           }
           : {
-            storeName: 'OmniStore Flagship',
+            storeName: 'miordr Flagship',
             currency: 'USD',
           });
 
@@ -3427,7 +3427,7 @@ export const cmsService = {
 
       const session = this.getMerchantSession();
       const defaultData: StoreSetupData = {
-        name: session?.store?.storeName || 'OmniStore Retail',
+        name: session?.store?.storeName || 'miordr Retail',
         slug: (session?.store?.storeName || 'omnistore-retail')
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-'),
@@ -3436,7 +3436,7 @@ export const cmsService = {
           'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg',
         description:
           'Official flagship online storefront offering premium products with fast global shipping.',
-        contactEmail: session?.merchant?.email || 'support@omnistore.com',
+        contactEmail: session?.merchant?.email || 'support@miordr.com',
         contactPhone: session?.merchant?.mobileNumber || '+1 (555) 019-2834',
         addressStreet: '742 Evergreen Terrace, Suite 100',
         addressCity: 'San Francisco',
@@ -3450,7 +3450,7 @@ export const cmsService = {
         socialYoutube: 'https://youtube.com/@omnistore',
         socialTiktok: 'https://tiktok.com/@omnistore',
         socialPinterest: 'https://pinterest.com/omnistore',
-        customDomain: 'shop.omnistore.com',
+        customDomain: 'shop.miordr.com',
         domainStatus: 'ACTIVE',
         currency: session?.store?.currency || 'USD',
         language: 'en-US',
@@ -3532,7 +3532,7 @@ export const cmsService = {
           headerShowCurrency: response.data.headerShowCurrency !== false,
           footerStyle: response.data.footerStyle || 'multi-column',
           footerCopyright:
-            response.data.footerCopyright || '© 2026 OmniStore. All rights reserved.',
+            response.data.footerCopyright || '© 2026 miordr. All rights reserved.',
           footerShowSocial: response.data.footerShowSocial !== false,
           footerShowNewsletter: response.data.footerShowNewsletter !== false,
           footerShowPaymentBadges: response.data.footerShowPaymentBadges !== false,
@@ -3580,7 +3580,7 @@ export const cmsService = {
       headerShowSearch: true,
       headerShowCurrency: true,
       footerStyle: 'multi-column',
-      footerCopyright: `© ${new Date().getFullYear()} ${session?.store?.storeName || 'OmniStore'}. All rights reserved.`,
+      footerCopyright: `© ${new Date().getFullYear()} ${session?.store?.storeName || 'miordr'}. All rights reserved.`,
       footerShowSocial: true,
       footerShowNewsletter: true,
       footerShowPaymentBadges: true,
@@ -3669,9 +3669,9 @@ export const cmsService = {
           title: 'Home',
           slug: '/',
           content:
-            '<h1>Welcome to OmniStore</h1><p>Discover our curated collection of premium goods.</p>',
+            '<h1>Welcome to miordr</h1><p>Discover our curated collection of premium goods.</p>',
           pageType: 'SYSTEM',
-          metaTitle: 'OmniStore | Official Flagship Store',
+          metaTitle: 'miordr | Official Flagship Store',
           metaDescription: 'Shop high quality products with express shipping.',
           status: 'PUBLISHED',
         },
@@ -3681,7 +3681,7 @@ export const cmsService = {
           slug: '/products',
           content: '<h1>Product Catalog</h1><p>Browse all available products.</p>',
           pageType: 'SYSTEM',
-          metaTitle: 'All Products | OmniStore',
+          metaTitle: 'All Products | miordr',
           metaDescription: 'Browse our complete catalog of electronics and fashion.',
           status: 'PUBLISHED',
         },
@@ -3691,7 +3691,7 @@ export const cmsService = {
           slug: '/collections',
           content: '<h1>Featured Collections</h1><p>Explore curated product groupings.</p>',
           pageType: 'SYSTEM',
-          metaTitle: 'Collections | OmniStore',
+          metaTitle: 'Collections | miordr',
           metaDescription: 'Explore curated product collections.',
           status: 'PUBLISHED',
         },
@@ -3701,7 +3701,7 @@ export const cmsService = {
           slug: '/product/[id]',
           content: '<h1>Product Details</h1><p>High-resolution gallery, specs, and reviews.</p>',
           pageType: 'SYSTEM',
-          metaTitle: 'Product Details | OmniStore',
+          metaTitle: 'Product Details | miordr',
           metaDescription: 'Product specifications and buyer reviews.',
           status: 'PUBLISHED',
         },
@@ -3711,7 +3711,7 @@ export const cmsService = {
           slug: '/cart',
           content: '<h1>Shopping Cart</h1><p>Review items before checking out.</p>',
           pageType: 'SYSTEM',
-          metaTitle: 'Shopping Cart | OmniStore',
+          metaTitle: 'Shopping Cart | miordr',
           metaDescription: 'View items in your cart.',
           status: 'PUBLISHED',
         },
@@ -3721,7 +3721,7 @@ export const cmsService = {
           slug: '/checkout',
           content: '<h1>Secure Checkout</h1><p>Enter shipping details and payment info.</p>',
           pageType: 'SYSTEM',
-          metaTitle: 'Checkout | OmniStore',
+          metaTitle: 'Checkout | miordr',
           metaDescription: 'Complete your order securely.',
           status: 'PUBLISHED',
         },
@@ -3731,7 +3731,7 @@ export const cmsService = {
           slug: '/404',
           content: '<h1>404 - Page Not Found</h1><p>The requested page could not be located.</p>',
           pageType: 'SYSTEM',
-          metaTitle: '404 Not Found | OmniStore',
+          metaTitle: '404 Not Found | miordr',
           metaDescription: 'Page not found.',
           status: 'PUBLISHED',
         },
@@ -3740,9 +3740,9 @@ export const cmsService = {
           title: 'About Us',
           slug: '/pages/about',
           content:
-            '<h2>Our Brand Story</h2><p>OmniStore delivers sustainable, premium quality merchandise directly to customers worldwide.</p>',
+            '<h2>Our Brand Story</h2><p>miordr delivers sustainable, premium quality merchandise directly to customers worldwide.</p>',
           pageType: 'BRAND',
-          metaTitle: 'About Us | OmniStore',
+          metaTitle: 'About Us | miordr',
           metaDescription: 'Learn about our story and mission.',
           status: 'PUBLISHED',
         },
@@ -3751,9 +3751,9 @@ export const cmsService = {
           title: 'Contact Us',
           slug: '/pages/contact',
           content:
-            '<h2>Contact Support</h2><p>Reach out to support@omnistore.com or call +1 555-019-2834.</p>',
+            '<h2>Contact Support</h2><p>Reach out to support@miordr.com or call +1 555-019-2834.</p>',
           pageType: 'BRAND',
-          metaTitle: 'Contact Us | OmniStore',
+          metaTitle: 'Contact Us | miordr',
           metaDescription: 'Get in touch with customer support.',
           status: 'PUBLISHED',
         },
@@ -3764,7 +3764,7 @@ export const cmsService = {
           content:
             '<h2>FAQ & Help Center</h2><p>Answers regarding shipping, returns, and orders.</p>',
           pageType: 'BRAND',
-          metaTitle: 'FAQ | OmniStore',
+          metaTitle: 'FAQ | miordr',
           metaDescription: 'Frequently asked questions and support answers.',
           status: 'PUBLISHED',
         },
@@ -3775,7 +3775,7 @@ export const cmsService = {
           content:
             '<h2>Privacy Policy</h2><p>We respect customer data privacy and protection rules.</p>',
           pageType: 'POLICY',
-          metaTitle: 'Privacy Policy | OmniStore',
+          metaTitle: 'Privacy Policy | miordr',
           metaDescription: 'Privacy policy and cookie guidelines.',
           status: 'PUBLISHED',
         },
@@ -3785,7 +3785,7 @@ export const cmsService = {
           slug: '/policies/terms-and-conditions',
           content: '<h2>Terms of Service</h2><p>Terms and conditions governing store usage.</p>',
           pageType: 'POLICY',
-          metaTitle: 'Terms & Conditions | OmniStore',
+          metaTitle: 'Terms & Conditions | miordr',
           metaDescription: 'Store terms of service.',
           status: 'PUBLISHED',
         },
@@ -3796,7 +3796,7 @@ export const cmsService = {
           content:
             '<h2>Shipping Policy</h2><p>Orders dispatched within 24-48 hours with full tracking.</p>',
           pageType: 'POLICY',
-          metaTitle: 'Shipping Policy | OmniStore',
+          metaTitle: 'Shipping Policy | miordr',
           metaDescription: 'Shipping rates and delivery timelines.',
           status: 'PUBLISHED',
         },
@@ -3807,7 +3807,7 @@ export const cmsService = {
           content:
             '<h2>Refund & Return Policy</h2><p>30-day money-back return policy on unused items.</p>',
           pageType: 'POLICY',
-          metaTitle: 'Refund Policy | OmniStore',
+          metaTitle: 'Refund Policy | miordr',
           metaDescription: 'Returns and refund rules.',
           status: 'PUBLISHED',
         },
@@ -3817,7 +3817,7 @@ export const cmsService = {
           slug: '/pages/summer-lookbook-2026',
           content: '<h2>Summer Apparel Drop</h2><p>Explore exclusive summer styles.</p>',
           pageType: 'CUSTOM',
-          metaTitle: 'Summer Lookbook | OmniStore',
+          metaTitle: 'Summer Lookbook | miordr',
           metaDescription: 'Explore seasonal fashion drops.',
           status: 'PUBLISHED',
         },
@@ -4970,11 +4970,11 @@ export const cmsService = {
 
     return {
       storeId: 'store-default',
-      storeName: 'OmniStore Flagship',
+      storeName: 'miordr Flagship',
       owner: {
         id: 'owner-default',
         name: 'Store Owner',
-        email: 'owner@omnistore.com',
+        email: 'owner@miordr.com',
         role: 'OWNER',
         customRoleTitle: 'Store Owner / Primary Account Holder',
         status: 'ACTIVE',
@@ -5173,7 +5173,7 @@ export const cmsService = {
       return {
         isConnected: true,
         accountId: 'acc_M98K28D91',
-        merchantName: 'OmniStore India Flagship',
+        merchantName: 'miordr India Flagship',
         kycStatus: 'VERIFIED',
         connectedAt: new Date().toISOString(),
         mode: 'TEST / SANDBOX',
@@ -5236,7 +5236,7 @@ export const cmsService = {
       return {
         isConnected: true,
         accountId: 'acct_1N9xStandardStripe',
-        merchantName: 'OmniStore Global Direct',
+        merchantName: 'miordr Global Direct',
         chargesEnabled: true,
         payoutsEnabled: true,
         country: 'US',
@@ -5511,7 +5511,7 @@ export const cmsService = {
     } catch {
       return {
         storeId: 'store-1',
-        storeName: 'OmniStore India',
+        storeName: 'miordr India',
         plan: 'GROWTH',
         planConfig: {
           id: 'GROWTH',
@@ -5767,8 +5767,8 @@ export const cmsService = {
     } catch {
       return {
         storeId: 'store-1',
-        storeName: 'OmniStore India',
-        primaryDomain: 'omnistore.shop',
+        storeName: 'miordr India',
+        primaryDomain: 'miordr.com',
         originConfig: {
           aRecordExpected: '76.76.21.21',
           cnameExpected: 'cname.omnistore-edge.com',
@@ -5790,7 +5790,7 @@ export const cmsService = {
         domains: [
           {
             id: 'dom-1',
-            domain: 'store.omnistore.shop',
+            domain: 'store.miordr.com',
             isPrimary: true,
             autoRedirectWww: false,
             sslStatus: 'SSL_ACTIVE',
@@ -5810,7 +5810,7 @@ export const cmsService = {
                 value: 'cname.omnistore-edge.com',
                 ttl: 300,
                 status: 'VALID',
-                description: 'Subdomain proxy routing to OmniStore Edge CDN',
+                description: 'Subdomain proxy routing to miordr Edge CDN',
               },
               {
                 type: 'TXT',
@@ -5835,7 +5835,7 @@ export const cmsService = {
               edgeCacheTtl: 3600,
               edgeCdnRegion: 'BOM_MUMBAI',
               edgeDeploymentStatus: 'DEPLOYED',
-              edgeDeploymentUrl: 'https://store.omnistore.shop',
+              edgeDeploymentUrl: 'https://store.miordr.com',
               lastDeployedAt: new Date().toISOString(),
             },
             lastCheckedAt: new Date().toISOString(),
@@ -6020,7 +6020,7 @@ export const cmsService = {
     } catch {
       return {
         storeId: storeId || 'store-1',
-        storeName: 'OmniStore',
+        storeName: 'miordr',
         whatsappPhoneNumberId: '',
         whatsappBusinessAccountId: '',
         whatsappSupportNumber: '',
@@ -7365,7 +7365,7 @@ export const cmsService = {
     const rawName = (params.productName || '').trim();
     const rawCat = (params.category || '').trim();
     const keywordsStr = Array.isArray(params.keywords) ? params.keywords.join(', ') : (params.keywords || '');
-    const brand = params.brandName || 'OmniStore';
+    const brand = params.brandName || 'miordr';
 
     let kwList: string[] = keywordsStr.split(/[,;\n]+/).map(k => k.trim()).filter(Boolean);
     let name = rawName;

@@ -555,7 +555,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
     name: 'Curated Catalog & Live Inventory',
     type: 'products',
     title: 'Featured Masterpieces',
-    subtitle: 'Synchronized live with OmniStore headless e-commerce inventory.',
+    subtitle: 'Synchronized live with miordr headless e-commerce inventory.',
     enabled: true,
     contentJson: {
       categories: ['All', 'Timepieces', 'Straps', 'Accessories'],
@@ -685,7 +685,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
     contentJson: {
       items: [
         {
-          q: 'How does the OmniStore instant checkout & WhatsApp order work?',
+          q: 'How does the miordr instant checkout & WhatsApp order work?',
           a: 'You can complete your acquisition directly in our encrypted checkout or tap "Order via WhatsApp" to communicate 1-on-1 with a concierge member who will confirm availability, custom sizing, and payment link.',
         },
         {
@@ -749,7 +749,7 @@ export const INITIAL_SECTIONS: StorefrontSection[] = [
           links: ['Our 1984 Heritage', 'Privacy Policy', 'Terms of Acquisition', 'Sustainability'],
         },
       ],
-      copyright: '© 2026 Velvet Haute S.A. All rights reserved. Powered by OmniStore Headless Engine.',
+      copyright: '© 2026 Velvet Haute S.A. All rights reserved. Powered by miordr Headless Engine.',
     },
   },
 ];

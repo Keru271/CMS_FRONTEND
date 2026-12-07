@@ -1776,7 +1776,7 @@ function renderSectionHtml(
         <div class="pt-12 mt-12 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style="border-color: var(--border); color: var(--text-muted);">
           <p>© ${new Date().getFullYear()} ${escapeHtml(brandName)}. All rights reserved.</p>
           <div class="flex items-center gap-4">
-            <span>Powered by OmniStore Commerce Engine</span>
+            <span>Powered by miordr Commerce Engine</span>
           </div>
         </div>
       </footer>`;
@@ -1822,7 +1822,7 @@ function renderProductsListingPage(
           All Products & Curated Drops
         </h1>
         <p class="text-xs sm:text-sm mt-1 max-w-2xl" style="color: var(--text-muted);">
-          Synchronized directly with live OmniStore inventory, dynamic currency pricing, and worldwide fulfillment.
+          Synchronized directly with live miordr inventory, dynamic currency pricing, and worldwide fulfillment.
         </p>
       </div>
       <div class="text-xs font-semibold" style="color: var(--text-muted);">
@@ -2149,7 +2149,7 @@ function renderProductDescriptionPage(
             </tr>
             <tr class="border-b" style="border-color: var(--border);">
               <td class="py-2.5 font-bold" style="color: var(--text-muted);">Compatibility</td>
-              <td class="py-2.5">OmniStore Quick-Release Pins (20mm & 22mm interchangeable)</td>
+              <td class="py-2.5">miordr Quick-Release Pins (20mm & 22mm interchangeable)</td>
             </tr>
           </tbody>
         </table>

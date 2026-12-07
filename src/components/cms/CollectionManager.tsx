@@ -161,7 +161,7 @@ export const CollectionManager: React.FC = () => {
         ...formData,
         name: newName,
         slug: generatedSlug,
-        metaTitle: `${newName} Collection | OmniStore`,
+        metaTitle: `${newName} Collection | miordr`,
       });
     } else {
       setFormData({ ...formData, name: newName });

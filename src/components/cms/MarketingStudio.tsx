@@ -311,7 +311,7 @@ const SMS_TEMPLATE_PRESETS = [
 export const MarketingStudio: React.FC = () => {
   const { isStarter } = usePlanAccess();
   let currencySymbol = '₹';
-  let storeName = 'OmniStore';
+  let storeName = 'miordr';
   try {
     const cmsCtx = useCMSContext();
     currencySymbol = cmsCtx.currencySymbol || '₹';
@@ -1973,7 +1973,7 @@ export const MarketingStudio: React.FC = () => {
                           </div>
                           <div>
                             <div className="flex items-center gap-1 text-xs font-extrabold leading-tight">
-                              <span>{storeName || 'OmniStore'}</span>
+                              <span>{storeName || 'miordr'}</span>
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400" />
                             </div>
                             <span className="text-[10px] text-emerald-100 opacity-90 block">
@@ -2156,7 +2156,7 @@ export const MarketingStudio: React.FC = () => {
                           {/* Brand Banner */}
                           <div className="text-center pb-4 border-b border-slate-100 dark:border-slate-800">
                             <span className="text-lg font-black tracking-tight text-indigo-600 dark:text-indigo-400 uppercase">
-                              {storeName || 'OMNISTORE'}
+                              {storeName || 'MIORDR'}
                             </span>
                           </div>
 
@@ -2184,7 +2184,7 @@ export const MarketingStudio: React.FC = () => {
 
                           {/* Email Footer */}
                           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-[10px] text-slate-400 space-y-1">
-                            <p>© {new Date().getFullYear()} {storeName || 'OmniStore'}. All rights reserved.</p>
+                            <p>© {new Date().getFullYear()} {storeName || 'miordr'}. All rights reserved.</p>
                             <p>You received this email because you opted in to marketing broadcasts.</p>
                           </div>
                         </div>

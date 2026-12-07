@@ -1,5 +1,5 @@
 /**
- * Pure Web Audio API Sound Synthesizer for OmniStore Live Notifications
+ * Pure Web Audio API Sound Synthesizer for miordr Live Notifications
  * Provides crisp, zero-latency, elegant chimes with zero external file dependencies.
  */
 
