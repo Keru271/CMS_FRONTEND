@@ -1308,7 +1308,8 @@ export const cmsService = {
             id: c.id,
             name: c.name,
             slug: c.slug,
-            icon: c.icon || '📦',
+            icon: c.icon || '',
+            image: c.image || '',
             description: c.description || '',
             productCount: c.productCount || 0,
             createdAt: c.createdAt
@@ -1345,7 +1346,8 @@ export const cmsService = {
           .toLowerCase()
           .trim()
           .replace(/[^a-z0-9]/g, '-'),
-      icon: data.icon || '📦',
+      icon: data.icon || '',
+      ...(data.image !== undefined && { image: data.image }),
       description: data.description || '',
     };
 
@@ -1357,7 +1359,8 @@ export const cmsService = {
           id: c.id,
           name: c.name,
           slug: c.slug,
-          icon: c.icon || '📦',
+          icon: c.icon || '',
+          image: c.image || '',
           description: c.description || '',
           productCount: 0,
           createdAt: c.createdAt
@@ -1398,7 +1401,8 @@ export const cmsService = {
     const payload = {
       ...(data.name && { name: data.name }),
       ...(data.slug && { slug: data.slug }),
-      ...(data.icon && { icon: data.icon }),
+      ...(data.icon !== undefined && { icon: data.icon }),
+      ...(data.image !== undefined && { image: data.image }),
       ...(data.description !== undefined && { description: data.description }),
     };
 
@@ -1410,7 +1414,8 @@ export const cmsService = {
           id: c.id,
           name: c.name,
           slug: c.slug,
-          icon: c.icon || '📦',
+          icon: c.icon || '',
+          image: c.image || '',
           description: c.description || '',
           productCount: c.productCount || 0,
           createdAt: c.createdAt
@@ -7425,6 +7430,14 @@ export const cmsService = {
       suggestedPrice: 79.0,
       suggestedCategory: cat,
     };
+  },
+
+  async generateAiImage(prompt: string): Promise<{ imageDataUri: string; text?: string }> {
+    const response = await apiClient.post<{ imageDataUri: string; text?: string }>(
+      '/ai/generate-image',
+      { prompt },
+    );
+    return response.data;
   },
 
   /**
