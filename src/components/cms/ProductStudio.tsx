@@ -2493,7 +2493,15 @@ export const ProductStudio: React.FC = () => {
                               : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
                           }`}
                         >
-                          <span className="text-sm">{catObj?.icon || '📦'}</span>
+                          {catObj?.image ? (
+                            <img
+                              src={catObj.image}
+                              alt={catName}
+                              className="w-4 h-4 rounded object-cover shrink-0"
+                            />
+                          ) : (
+                            <Tag className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          )}
                           <span>{catName}</span>
                           {isPrimary ? (
                             <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-md">
@@ -2570,7 +2578,15 @@ export const ProductStudio: React.FC = () => {
                                   }`}
                                 >
                                   <span className="flex items-center gap-2 truncate">
-                                    <span>{cat.icon || '📦'}</span>
+                                    {cat.image ? (
+                                      <img
+                                        src={cat.image}
+                                        alt={cat.name}
+                                        className="w-4 h-4 rounded object-cover shrink-0"
+                                      />
+                                    ) : (
+                                      <Tag className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                    )}
                                     <span className="truncate">{cat.name}</span>
                                   </span>
                                   {isSelected ? (
@@ -3169,36 +3185,20 @@ export const ProductStudio: React.FC = () => {
                   />
                 </div>
 
-                {/* Slug & Icon Grid */}
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-2 space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                      URL Slug
-                    </label>
-                    <input
-                      type="text"
-                      value={quickCategoryData.slug}
-                      onChange={(e) =>
-                        setQuickCategoryData({ ...quickCategoryData, slug: e.target.value })
-                      }
-                      placeholder="wireless-audio"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50/70 dark:bg-background text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 focus:bg-white dark:focus:bg-card focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                      Icon Emoji
-                    </label>
-                    <input
-                      type="text"
-                      value={quickCategoryData.icon}
-                      onChange={(e) =>
-                        setQuickCategoryData({ ...quickCategoryData, icon: e.target.value })
-                      }
-                      placeholder="📦"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50/70 dark:bg-background text-xs text-center font-bold text-slate-900 dark:text-foreground focus:bg-white dark:focus:bg-card focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
-                    />
-                  </div>
+                {/* URL Slug */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+                    URL Slug
+                  </label>
+                  <input
+                    type="text"
+                    value={quickCategoryData.slug}
+                    onChange={(e) =>
+                      setQuickCategoryData({ ...quickCategoryData, slug: e.target.value })
+                    }
+                    placeholder="wireless-audio"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50/70 dark:bg-background text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 focus:bg-white dark:focus:bg-card focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                  />
                 </div>
 
                 {/* Category Image Drag & Drop Feature */}

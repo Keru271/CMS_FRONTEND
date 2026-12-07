@@ -58,10 +58,21 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
   const [categoryFormData, setCategoryFormData] = useState<CategoryFormData>({
     name: '',
     slug: '',
-    icon: '📦',
+    icon: '',
     image: '',
     description: '',
   });
+
+  // Delete / Product Reassignment Modal State (WEB-115)
+  const [deleteModal, setDeleteModal] = useState<{
+    type: 'category' | 'brand' | 'collection';
+    id: string;
+    name: string;
+    productCount: number;
+  } | null>(null);
+  const [deleteProductAction, setDeleteProductAction] = useState<'reassign' | 'delete'>('reassign');
+  const [deleteTargetId, setDeleteTargetId] = useState<string>('');
+  const [deleteModalError, setDeleteModalError] = useState<string | null>(null);
 
   // Brand Modal State
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
@@ -199,7 +210,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
   const handleOpenCreateCategory = () => {
     setEditingCategory(null);
     setCategoryModalError(null);
-    setCategoryFormData({ name: '', slug: '', icon: '📦', image: '', description: '' });
+    setCategoryFormData({ name: '', slug: '', icon: '', image: '', description: '' });
     setIsCategoryModalOpen(true);
   };
 
@@ -209,7 +220,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
     setCategoryFormData({
       name: cat.name,
       slug: cat.slug,
-      icon: cat.icon || '📦',
+      icon: cat.icon || '',
       image: cat.image || '',
       description: cat.description || '',
     });
@@ -230,7 +241,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
             .trim()
             .replace(/[^a-z0-9]/g, '-')
         ).toLowerCase(),
-        icon: categoryFormData.icon || '📦',
+        icon: categoryFormData.icon || '',
         image: categoryFormData.image || undefined,
         description: categoryFormData.description,
       };
@@ -254,21 +265,85 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
     }
   };
 
-  const handleDeleteCategory = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete category "${name}"?`)) return;
+  const openDeleteModal = (
+    type: 'category' | 'brand' | 'collection',
+    id: string,
+    name: string,
+    productCount = 0,
+  ) => {
+    setDeleteModalError(null);
+    const alternatives =
+      type === 'category'
+        ? categories.filter((c) => c.id !== id)
+        : type === 'brand'
+          ? brands.filter((b) => b.id !== id)
+          : collections.filter((c) => c.id !== id);
+    setDeleteProductAction(alternatives.length > 0 ? 'reassign' : 'delete');
+    setDeleteTargetId(alternatives[0]?.id || '');
+    setDeleteModal({ type, id, name, productCount });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteModal) return;
+    const { type, id, name, productCount } = deleteModal;
+    setDeleteModalError(null);
+
+    if (productCount > 0 && deleteProductAction === 'reassign' && !deleteTargetId) {
+      setDeleteModalError(`Please select another ${type} to reassign the products to.`);
+      return;
+    }
+
+    const options =
+      productCount > 0
+        ? {
+            productAction: deleteProductAction,
+            targetId: deleteProductAction === 'reassign' ? deleteTargetId : undefined,
+          }
+        : undefined;
+
     try {
       setDeletingId(id);
       setIsSaving(true);
-      await cmsService.deleteCategory(id);
-      showToast(`Category "${name}" deleted!`, 'success');
+      if (type === 'category') {
+        await cmsService.deleteCategory(id, options);
+        showToast(`Category "${name}" deleted!`, 'success');
+      } else if (type === 'brand') {
+        await cmsService.deleteBrand(id, options);
+        showToast(`Brand "${name}" deleted!`, 'success');
+      } else {
+        await cmsService.deleteCollection(id, options);
+        showToast(`Collection "${name}" deleted!`, 'success');
+      }
+      setDeleteModal(null);
       await loadAllData();
     } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || 'Failed to delete category.';
+      const data = err?.response?.data;
+      if (err?.response?.status === 409 && data?.code === 'HAS_ASSIGNED_PRODUCTS') {
+        const alternatives =
+          type === 'category'
+            ? categories.filter((c) => c.id !== id)
+            : type === 'brand'
+              ? brands.filter((b) => b.id !== id)
+              : collections.filter((c) => c.id !== id);
+        if (!deleteTargetId && alternatives[0]?.id) {
+          setDeleteTargetId(alternatives[0].id);
+        }
+        setDeleteProductAction(alternatives.length > 0 ? 'reassign' : 'delete');
+        setDeleteModal({ ...deleteModal, productCount: data.productCount || 1 });
+        return;
+      }
+      const msg = data?.message || err.message || `Failed to delete ${type}.`;
+      setDeleteModalError(msg);
       showToast(msg, 'error');
     } finally {
       setDeletingId(null);
       setIsSaving(false);
     }
+  };
+
+  const handleDeleteCategory = (id: string, name: string) => {
+    const cat = categories.find((c) => c.id === id);
+    openDeleteModal('category', id, name, cat?.productCount || 0);
   };
 
   // --- BRANDS HANDLERS ---
@@ -339,21 +414,9 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
     }
   };
 
-  const handleDeleteBrand = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete brand "${name}"?`)) return;
-    try {
-      setDeletingId(id);
-      setIsSaving(true);
-      await cmsService.deleteBrand(id);
-      showToast(`Brand "${name}" deleted!`, 'success');
-      await loadAllData();
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || 'Failed to delete brand.';
-      showToast(msg, 'error');
-    } finally {
-      setDeletingId(null);
-      setIsSaving(false);
-    }
+  const handleDeleteBrand = (id: string, name: string) => {
+    const brand = brands.find((b) => b.id === id);
+    openDeleteModal('brand', id, name, brand?.productCount || 0);
   };
 
   // --- COLLECTIONS HANDLERS ---
@@ -430,21 +493,9 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
     }
   };
 
-  const handleDeleteCollection = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete collection "${name}"?`)) return;
-    try {
-      setDeletingId(id);
-      setIsSaving(true);
-      await cmsService.deleteCollection(id);
-      showToast(`Collection "${name}" deleted!`, 'success');
-      await loadAllData();
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || 'Failed to delete collection.';
-      showToast(msg, 'error');
-    } finally {
-      setDeletingId(null);
-      setIsSaving(false);
-    }
+  const handleDeleteCollection = (id: string, name: string) => {
+    const coll = collections.find((c) => c.id === id);
+    openDeleteModal('collection', id, name, coll?.productCount || 0);
   };
 
   // Filtered lists by search query
@@ -648,8 +699,8 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
                           />
                         </div>
                       ) : (
-                        <span className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/60 flex items-center justify-center text-xl shrink-0">
-                          {cat.icon || '📦'}
+                        <span className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+                          <Tag className="w-4 h-4" />
                         </span>
                       )}
                       <div>
@@ -944,37 +995,20 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
                   />
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-2 space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                      URL Slug *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={categoryFormData.slug}
-                      onChange={(e) =>
-                        setCategoryFormData({ ...categoryFormData, slug: e.target.value })
-                      }
-                      placeholder="footwear-sneakers"
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent/40 text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                      Icon Emoji
-                    </label>
-                    <input
-                      type="text"
-                      value={categoryFormData.icon}
-                      onChange={(e) =>
-                        setCategoryFormData({ ...categoryFormData, icon: e.target.value })
-                      }
-                      placeholder="👟"
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent/40 text-xs font-bold text-center text-slate-900 dark:text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+                    URL Slug *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={categoryFormData.slug}
+                    onChange={(e) =>
+                      setCategoryFormData({ ...categoryFormData, slug: e.target.value })
+                    }
+                    placeholder="footwear-sneakers"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent/40 text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
                 </div>
 
                 {/* Category Image — Drag & Drop */}
@@ -1370,6 +1404,175 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete & Product Assignment Confirmation Modal (WEB-115) */}
+      {deleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="px-6 py-4 bg-rose-50/70 dark:bg-rose-950/30 border-b border-rose-200/60 dark:border-rose-900/50 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                  <AlertCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-slate-900 dark:text-foreground capitalize">
+                    Delete {deleteModal.type}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {deleteModal.name}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isSaving && setDeleteModal(null)}
+                className="p-1.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-accent text-slate-500 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {deleteModalError && (
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold">
+                  {deleteModalError}
+                </div>
+              )}
+
+              {deleteModal.productCount > 0 ? (
+                <>
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <strong className="text-slate-900 dark:text-white">
+                      {deleteModal.productCount} product{deleteModal.productCount > 1 ? 's' : ''}
+                    </strong>{' '}
+                    {deleteModal.productCount > 1 ? 'are' : 'is'} currently assigned to{' '}
+                    <strong className="text-slate-900 dark:text-white">"{deleteModal.name}"</strong>.
+                    Choose what to do with {deleteModal.productCount > 1 ? 'them' : 'it'} before deleting:
+                  </p>
+
+                  {(() => {
+                    const alternatives =
+                      deleteModal.type === 'category'
+                        ? categories.filter((c) => c.id !== deleteModal.id)
+                        : deleteModal.type === 'brand'
+                          ? brands.filter((b) => b.id !== deleteModal.id)
+                          : collections.filter((c) => c.id !== deleteModal.id);
+
+                    return (
+                      <div className="space-y-3">
+                        <label
+                          className={`block p-3.5 rounded-2xl border transition cursor-pointer ${
+                            deleteProductAction === 'reassign'
+                              ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20'
+                              : 'border-slate-200 dark:border-border hover:border-slate-300'
+                          } ${alternatives.length === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <input
+                              type="radio"
+                              name="deleteProductAction"
+                              checked={deleteProductAction === 'reassign'}
+                              disabled={alternatives.length === 0}
+                              onChange={() => setDeleteProductAction('reassign')}
+                              className="mt-0.5 accent-indigo-600"
+                            />
+                            <div className="flex-1 space-y-2">
+                              <span className="block text-xs font-bold text-slate-900 dark:text-foreground">
+                                Assign products to another {deleteModal.type}
+                              </span>
+                              {alternatives.length > 0 ? (
+                                <select
+                                  value={deleteTargetId}
+                                  onChange={(e) => {
+                                    setDeleteProductAction('reassign');
+                                    setDeleteTargetId(e.target.value);
+                                  }}
+                                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-accent text-xs font-semibold text-slate-900 dark:text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                >
+                                  {alternatives.map((alt) => (
+                                    <option key={alt.id} value={alt.id}>
+                                      {alt.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <span className="block text-[11px] text-slate-500">
+                                  No other {deleteModal.type} available to reassign to.
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </label>
+
+                        <label
+                          className={`block p-3.5 rounded-2xl border transition cursor-pointer ${
+                            deleteProductAction === 'delete'
+                              ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20'
+                              : 'border-slate-200 dark:border-border hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <input
+                              type="radio"
+                              name="deleteProductAction"
+                              checked={deleteProductAction === 'delete'}
+                              onChange={() => setDeleteProductAction('delete')}
+                              className="mt-0.5 accent-rose-600"
+                            />
+                            <div>
+                              <span className="block text-xs font-bold text-rose-700 dark:text-rose-400">
+                                Delete assigned product{deleteModal.productCount > 1 ? 's' : ''} also
+                              </span>
+                              <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                                Permanently deletes the {deleteModal.type} and all {deleteModal.productCount} assigned product{deleteModal.productCount > 1 ? 's' : ''}.
+                              </span>
+                            </div>
+                          </div>
+                        </label>
+                      </div>
+                    );
+                  })()}
+                </>
+              ) : (
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  Are you sure you want to delete {deleteModal.type}{' '}
+                  <strong className="text-slate-900 dark:text-white">"{deleteModal.name}"</strong>?
+                </p>
+              )}
+            </div>
+
+            <div className="px-6 py-4 bg-slate-50/80 dark:bg-accent/20 border-t border-slate-200/80 dark:border-border flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setDeleteModal(null)}
+                disabled={isSaving}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-accent text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={isSaving}
+                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
+              >
+                {isSaving ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {deleteModal.productCount > 0 && deleteProductAction === 'delete'
+                    ? `Delete ${deleteModal.type} & Products`
+                    : deleteModal.productCount > 0
+                      ? `Reassign & Delete`
+                      : `Delete`}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       )}

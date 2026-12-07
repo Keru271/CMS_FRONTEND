@@ -480,8 +480,8 @@ export const UserPreferencesStudio: React.FC = () => {
                   <input
                     type="text"
                     value={customRoleTitle}
-                    onChange={(e) => setCustomRoleTitle(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-sans text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100 transition-all shadow-xs"
+                    disabled
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-sans text-slate-500 cursor-not-allowed shadow-xs"
                     placeholder="e.g. Chief Merchant & Operations Lead"
                   />
                 </div>

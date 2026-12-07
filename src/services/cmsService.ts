@@ -1447,10 +1447,17 @@ export const cmsService = {
   },
 
   // Delete Category via Axios
-  async deleteCategory(id: string): Promise<boolean> {
+  async deleteCategory(
+    id: string,
+    options?: { productAction?: 'delete' | 'reassign'; targetId?: string },
+  ): Promise<boolean> {
     inFlightCategoriesPromise = null;
     try {
-      await apiClient.delete(`/categories/${id}`);
+      const params = new URLSearchParams();
+      if (options?.productAction) params.set('productAction', options.productAction);
+      if (options?.targetId) params.set('targetId', options.targetId);
+      const qs = params.toString();
+      await apiClient.delete(`/categories/${id}${qs ? `?${qs}` : ''}`);
       categoriesMemoryState = categoriesMemoryState.filter((c) => c.id !== id);
       return true;
     } catch (err: any) {
@@ -1550,10 +1557,17 @@ export const cmsService = {
     throw new Error('Brand update failed');
   },
 
-  async deleteBrand(id: string): Promise<boolean> {
+  async deleteBrand(
+    id: string,
+    options?: { productAction?: 'delete' | 'reassign'; targetId?: string },
+  ): Promise<boolean> {
     inFlightBrandsPromise = null;
     try {
-      await apiClient.delete(`/brands/${id}`);
+      const params = new URLSearchParams();
+      if (options?.productAction) params.set('productAction', options.productAction);
+      if (options?.targetId) params.set('targetId', options.targetId);
+      const qs = params.toString();
+      await apiClient.delete(`/brands/${id}${qs ? `?${qs}` : ''}`);
       return true;
     } catch (err: any) {
       if (err.response) {
@@ -1652,10 +1666,17 @@ export const cmsService = {
     throw new Error('Collection update failed');
   },
 
-  async deleteCollection(id: string): Promise<boolean> {
+  async deleteCollection(
+    id: string,
+    options?: { productAction?: 'delete' | 'reassign'; targetId?: string },
+  ): Promise<boolean> {
     inFlightCollectionsPromise = null;
     try {
-      await apiClient.delete(`/collections/${id}`);
+      const params = new URLSearchParams();
+      if (options?.productAction) params.set('productAction', options.productAction);
+      if (options?.targetId) params.set('targetId', options.targetId);
+      const qs = params.toString();
+      await apiClient.delete(`/collections/${id}${qs ? `?${qs}` : ''}`);
       return true;
     } catch (err: any) {
       if (err.response) {
