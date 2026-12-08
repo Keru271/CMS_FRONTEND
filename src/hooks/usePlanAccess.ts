@@ -12,7 +12,6 @@ export interface PlanAccess {
   isEnterprise: boolean;
   isAgency: boolean;
   isApi: boolean;
-  hasApiTier: boolean;
   canUseCustomDomain: boolean;
   canUseDeveloperApi: boolean;
   canUseWebhooks: boolean;
@@ -59,7 +58,6 @@ export function usePlanAccess(): PlanAccess {
   const isEnterprise = plan === 'ENTERPRISE';
   const isAgency = plan === 'AGENCY';
   const isApi = false;
-  const hasApiTier = true; // Developer API is available without an add-on plan
 
   return {
     plan,
@@ -76,7 +74,6 @@ export function usePlanAccess(): PlanAccess {
     isEnterprise,
     isAgency,
     isApi,
-    hasApiTier,
     canUseCustomDomain: isGrowth || isEnterprise || isAgency,
     canUseDeveloperApi: true,
     canUseWebhooks: true,

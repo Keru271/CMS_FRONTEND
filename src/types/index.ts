@@ -1693,19 +1693,6 @@ export interface StoreSubscriptionData {
   planStatus: 'ACTIVE' | 'TRIAL' | 'PAST_DUE' | 'CANCELLED' | string;
   planTransactionFeePercent: number;
   referralDiscountPercent?: number;
-  apiPlanActive?: boolean;
-  apiPlanStatus?: string;
-  apiPlanRenewsAt?: string | null;
-  apiPlanStartedAt?: string | null;
-  apiTier?: {
-    active: boolean;
-    status: string;
-    name?: string;
-    priceMonthly?: number;
-    currency?: string;
-    startedAt?: string | null;
-    renewsAt?: string | null;
-  };
   usage: {
     products: {
       current: number;
