@@ -1335,19 +1335,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Top Brand Header */}
         <div className="flex items-center justify-between px-2 pt-1 h-10 shrink-0 mb-3">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            {/* Logo Badge */}
-            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#1E1E1E] border border-sky-500/30 dark:border-[#00E5FF]/40 text-sky-600 dark:text-[#00E5FF] flex items-center justify-center font-mono font-black text-sm shrink-0 shadow-sm">
-              ⚡
-            </div>
-            {(!collapsed || mobileOpen) && (
+            {(!collapsed || mobileOpen) ? (
               <div className="flex flex-col min-w-0">
-                <span className="font-bold text-base tracking-tight text-slate-900 dark:text-white truncate leading-tight">
-                  {storeName}
-                </span>
-                <span className="text-[10px] text-slate-500 dark:text-[#98989D] font-mono tracking-wide">
+                <img
+                  src="/miordr-logo.png"
+                  alt={storeName}
+                  className="h-7 w-auto object-contain bg-white rounded-lg px-2 py-0.5 self-start"
+                />
+                <span className="text-[10px] text-slate-500 dark:text-[#98989D] font-mono tracking-wide mt-0.5 pl-0.5">
                   {userRole}
                 </span>
               </div>
+            ) : (
+              <img
+                src="/miordr-logo.png"
+                alt={storeName}
+                className="w-8 h-8 object-contain bg-white rounded-xl p-1 shrink-0 shadow-sm"
+              />
             )}
           </div>
 
