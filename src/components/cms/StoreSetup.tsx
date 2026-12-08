@@ -135,6 +135,7 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
     type: 'success' | 'error';
   } | null>(null);
   const [isVerifyingDomain, setIsVerifyingDomain] = useState(false);
+  const [pendingCurrency, setPendingCurrency] = useState<string | null>(null);
 
   useEffect(() => {
     loadStoreSetup();
@@ -513,7 +514,7 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Store Name */}
-              <div className="space-y-1.5">
+              <div className="md:col-span-2 space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
                   Store Name <span className="text-rose-500">*</span>
                 </label>
@@ -527,34 +528,6 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                 />
                 <p className="text-[10px] text-slate-400">
                   Displayed in storefront branding, order emails, and receipts.
-                </p>
-              </div>
-
-              {/* Store Slug / Subdomain */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                  Store Handle / Slug <span className="text-rose-500">*</span>
-                </label>
-                <div className="flex items-center rounded-2xl border border-slate-200 dark:border-border bg-slate-50/50 dark:bg-card overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500">
-                  <span className="px-3 text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-accent border-r border-slate-200 dark:border-border py-2.5 select-none shrink-0">
-                    https://
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    value={formData.slug}
-                    onChange={(e) =>
-                      handleChange('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))
-                    }
-                    placeholder="my-store-slug"
-                    className="w-full px-3 py-2.5 bg-transparent text-xs font-mono font-bold text-slate-800 dark:text-foreground focus:outline-none"
-                  />
-                  <span className="px-3 text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-accent border-l border-slate-200 dark:border-border py-2.5 select-none shrink-0">
-                    .miordr.com
-                  </span>
-                </div>
-                <p className="text-[10px] text-slate-400">
-                  Your default storefront address URL on the platform.
                 </p>
               </div>
 
@@ -1145,7 +1118,11 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                 </label>
                 <select
                   value={formData.currency}
-                  onChange={(e) => handleChange('currency', e.target.value)}
+                  onChange={(e) => {
+                    const nextCurrency = e.target.value;
+                    if (nextCurrency === formData.currency) return;
+                    setPendingCurrency(nextCurrency);
+                  }}
                   className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50/50 dark:bg-card text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="USD">USD ($) - United States Dollar</option>
@@ -1160,6 +1137,59 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                 <p className="text-[10px] text-slate-400">
                   Default currency displayed on product prices and checkout receipts.
                 </p>
+                {initialData?.currency && formData.currency !== initialData.currency && (
+                  <div className="mt-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-[11px] text-amber-800 dark:text-amber-300 font-semibold flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                    <span>
+                      Currency changed from <strong>{initialData.currency}</strong> to{' '}
+                      <strong>{formData.currency}</strong>. Existing product &amp; order amounts will keep the same numeric values and be displayed in{' '}
+                      <strong>{formData.currency}</strong>. Save changes to apply.
+                    </span>
+                  </div>
+                )}
+
+                {pendingCurrency && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+                    <div className="max-w-md w-full rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border shadow-2xl p-6 space-y-4">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center shrink-0">
+                          <AlertCircle className="w-5 h-5" />
+                        </div>
+                        <div className="space-y-1">
+                          <h3 className="text-sm font-black text-slate-900 dark:text-foreground">
+                            Confirm Store Currency Change
+                          </h3>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Till now, your store has been using{' '}
+                            <strong>{initialData?.currency || formData.currency}</strong>. If you switch to{' '}
+                            <strong>{pendingCurrency}</strong>, existing product prices and order amounts will{' '}
+                            <strong>not be converted</strong> — the exact same numeric amounts will be shown in{' '}
+                            <strong>{pendingCurrency}</strong>.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setPendingCurrency(null)}
+                          className="px-4 py-2 rounded-xl border border-slate-200 dark:border-border text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-accent"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleChange('currency', pendingCurrency);
+                            setPendingCurrency(null);
+                          }}
+                          className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
+                        >
+                          Yes, Switch to {pendingCurrency}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Language */}
