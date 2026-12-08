@@ -59,21 +59,6 @@ export const v1Api = {
   createSegment: (data: { name: string; description?: string; definition: any }) =>
     apiClient.post('/v1/analytics/segments', data),
 
-  // GAP-06: Operations, Backups & Recovery
-  getStoreHealth: () => apiClient.get(`/v1/stores/${getStoreId()}/health`),
-  listDeployments: () => apiClient.get(`/v1/stores/${getStoreId()}/deployments`),
-  createDeployment: (data?: { releaseVersion?: string }) =>
-    apiClient.post(`/v1/stores/${getStoreId()}/deployments`, data || {}),
-  rollbackDeployment: (id: string) => apiClient.post(`/v1/stores/${getStoreId()}/deployments/${id}/rollback`),
-  listBackups: () => apiClient.get(`/v1/stores/${getStoreId()}/backups`),
-  createBackup: (backupType: 'FULL' | 'CATALOG' | 'THEME_CONFIG' = 'FULL') =>
-    apiClient.post(`/v1/stores/${getStoreId()}/backups`, { backupType }),
-  listRestores: () => apiClient.get(`/v1/stores/${getStoreId()}/restores`),
-  requestRestore: (backupJobId: string, approveImmediately = true) =>
-    apiClient.post(`/v1/stores/${getStoreId()}/restores`, { backupJobId, approveImmediately }),
-  listIncidents: () => apiClient.get(`/v1/stores/${getStoreId()}/operations/incidents`),
-  listAuditLogs: () => apiClient.get(`/v1/stores/${getStoreId()}/audit-logs`),
-
   // GAP-07: B2B & Wholesale
   enableB2B: (enabled = true) => apiClient.post('/v1/b2b/enable', { enabled }),
   listCompanies: () => apiClient.get('/v1/b2b/companies'),

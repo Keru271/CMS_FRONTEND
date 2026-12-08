@@ -53,14 +53,6 @@ test.describe('End-to-End: miordr Competitive Gap Closure (GAP-01 through GAP-07
     await expect(page.locator('text=Customer Segments')).toBeVisible();
   });
 
-  test('GAP-06: Operations Center displays store health, backups, and deployments', async ({ page }) => {
-    await page.goto('/operations');
-
-    await expect(page.locator('h1', { hasText: /Managed Operations, Backups & Recovery/i })).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('button', { hasText: /Create Full Backup/i })).toBeVisible();
-    await expect(page.locator('text=Security & Operations Audit Log')).toBeVisible();
-  });
-
   test('GAP-07: B2B & Wholesale Studio displays companies, price lists, and purchase orders', async ({ page }) => {
     await page.goto('/b2b');
 

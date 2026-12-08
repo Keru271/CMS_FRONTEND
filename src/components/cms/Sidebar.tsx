@@ -843,14 +843,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           badge: 'New',
         },
         {
-          id: 'operations',
-          path: '/operations',
-          label: 'Operations & Backups',
-          sublabel: 'Health, Rollback, Restore',
-          icon: ShieldAlert,
-          badge: 'New',
-        },
-        {
           id: 'b2b',
           path: '/b2b',
           label: 'B2B & Wholesale',
@@ -941,14 +933,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               label: 'Migration Center',
               sublabel: 'Shopify, Woo, Wix, CSV',
               icon: GitBranch,
-              badge: 'New',
-            },
-            {
-              id: 'operations',
-              path: '/operations',
-              label: 'Operations & Backups',
-              sublabel: 'Health, Rollback, Restore',
-              icon: ShieldAlert,
               badge: 'New',
             },
             {
