@@ -941,36 +941,6 @@ export const BillingStudio: React.FC = () => {
       {/* ─── TAB 2: INVOICES & RECEIPTS ──────────────────────────────── */}
       {activeTab === 'invoices' && (
         <div className="space-y-6 pt-2">
-          {/* Active Payment Method Quick Card */}
-          <div className="p-5 rounded-2xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-accent flex items-center justify-center text-lg">
-                {subscription?.planPaymentMethod?.includes('PAYPAL') ? '🅿️' : '💳'}
-              </div>
-              <div>
-                <span className="text-xs font-bold text-slate-900 dark:text-foreground block">
-                  Active Payment Method:{' '}
-                  {subscription?.planPaymentMethod?.includes('PAYPAL') ? 'PayPal Verified' : 'UPI / Card'}
-                </span>
-                <span className="text-[11px] text-slate-400 font-mono">
-                  {subscription?.planPaymentMethodDetails || 'No details on record'}
-                </span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setUpdatePaymentMethodType((subscription?.planPaymentMethod as any) || 'RAZORPAY_UPI');
-                setUpdatePaymentMethodDetails(subscription?.planPaymentMethodDetails || '');
-                setIsPaymentMethodModalOpen(true);
-              }}
-              className="px-4 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-400 text-xs font-bold transition cursor-pointer"
-            >
-              Update Payment Method
-            </button>
-          </div>
-
           {/* Invoices Table */}
           <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-border pb-4">
