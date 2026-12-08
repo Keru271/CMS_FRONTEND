@@ -253,20 +253,31 @@ export const OrderStudio: React.FC = () => {
     try {
       setIsSaving(true);
       const amount = parseFloat(refundAmountInput) || selectedOrder.totalAmount;
+      if (amount <= 0 || amount > selectedOrder.totalAmount) {
+        showToast(
+          `Refund amount must be between 0.01 and ${selectedOrder.totalAmount}.`,
+          'error',
+        );
+        return;
+      }
       const updated = await cmsService.refundOrder(
         selectedOrder.id,
         amount,
         refundReasonInput || 'Customer requested return.',
       );
+      const sym = getCurrencySymbol(selectedOrder.currency || storeCurrency);
       showToast(
-        `Refund of $${amount.toFixed(2)} processed for #${selectedOrder.orderNumber}!`,
+        `Refund of ${sym}${amount.toFixed(2)} processed for #${selectedOrder.orderNumber}!`,
         'success',
       );
       setIsRefundModalOpen(false);
       await loadOrders();
       setSelectedOrder(updated);
     } catch (err: any) {
-      showToast(err.message || 'Failed to process refund.', 'error');
+      showToast(
+        err?.response?.data?.message || err.message || 'Failed to process refund.',
+        'error',
+      );
     } finally {
       setIsSaving(false);
     }
@@ -1147,6 +1158,8 @@ export const OrderStudio: React.FC = () => {
                 <input
                   type="number"
                   step="0.01"
+                  min="0.01"
+                  max={selectedOrder?.totalAmount}
                   required
                   value={refundAmountInput}
                   onChange={(e) => setRefundAmountInput(e.target.value)}

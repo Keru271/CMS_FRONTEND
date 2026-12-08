@@ -33,9 +33,13 @@ import { TaxonomyStudioSkeleton } from '@/src/components/ui/Skeleton';
 
 interface CategoryManagerProps {
   initialTab?: 'CATEGORIES' | 'BRANDS' | 'COLLECTIONS';
+  embedded?: boolean;
 }
 
-export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = 'CATEGORIES' }) => {
+export const CategoryManager: React.FC<CategoryManagerProps> = ({
+  initialTab = 'CATEGORIES',
+  embedded = false,
+}) => {
   const [activeTab, setActiveTab] = useState<'CATEGORIES' | 'BRANDS' | 'COLLECTIONS'>(initialTab);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -536,63 +540,66 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
       )}
 
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-sm relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-extrabold text-[11px] uppercase tracking-wider border border-indigo-200/80 dark:border-indigo-800/60">
-                Taxonomy & Catalog Management
-              </span>
+      {!embedded && (
+        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-sm relative overflow-hidden">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-extrabold text-[11px] uppercase tracking-wider border border-indigo-200/80 dark:border-indigo-800/60">
+                  Taxonomy & Catalog Management
+                </span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-foreground flex items-center gap-3">
+                <FolderTree className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+                <span>Taxonomy Studio</span>
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
+                Add, edit, and manage Categories, Manufacturer Brands, and Curated Product Collections
+                linked with Fastify backend APIs & PostgreSQL storage.
+              </p>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-foreground flex items-center gap-3">
-              <FolderTree className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
-              <span>Taxonomy Studio</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-              Add, edit, and manage Categories, Manufacturer Brands, and Curated Product Collections
-              linked with Fastify backend APIs & PostgreSQL storage.
-            </p>
-          </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            {activeTab === 'CATEGORIES' && (
-              <button
-                type="button"
-                onClick={handleOpenCreateCategory}
-                className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20 flex items-center gap-2 transition-all cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Category</span>
-              </button>
-            )}
-            {activeTab === 'BRANDS' && (
-              <button
-                type="button"
-                onClick={handleOpenCreateBrand}
-                className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20 flex items-center gap-2 transition-all cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Brand</span>
-              </button>
-            )}
-            {activeTab === 'COLLECTIONS' && (
-              <button
-                type="button"
-                onClick={handleOpenCreateCollection}
-                className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20 flex items-center gap-2 transition-all cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Collection</span>
-              </button>
-            )}
+            <div className="flex items-center gap-3 shrink-0">
+              {activeTab === 'CATEGORIES' && (
+                <button
+                  type="button"
+                  onClick={handleOpenCreateCategory}
+                  className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20 flex items-center gap-2 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Category</span>
+                </button>
+              )}
+              {activeTab === 'BRANDS' && (
+                <button
+                  type="button"
+                  onClick={handleOpenCreateBrand}
+                  className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20 flex items-center gap-2 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Brand</span>
+                </button>
+              )}
+              {activeTab === 'COLLECTIONS' && (
+                <button
+                  type="button"
+                  onClick={handleOpenCreateCollection}
+                  className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20 flex items-center gap-2 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Collection</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* NAVIGATION TABS & SEARCH BAR */}
       <div className="p-4 rounded-3xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Tabs */}
-        <div className="flex items-center gap-1.5 p-1.5 bg-slate-100/80 dark:bg-accent/40 rounded-2xl border border-slate-200/80 dark:border-border/60 overflow-x-auto no-scrollbar">
+        {!embedded && (
+          <div className="flex items-center gap-1.5 p-1.5 bg-slate-100/80 dark:bg-accent/40 rounded-2xl border border-slate-200/80 dark:border-border/60 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab('CATEGORIES')}
@@ -652,10 +659,45 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ initialTab = '
               {collections.length}
             </span>
           </button>
-        </div>
+          </div>
+        )}
 
         {/* Search & Refresh */}
-        <div className="flex items-center gap-2 w-full md:w-auto">
+        <div className={`flex items-center gap-2 w-full md:w-auto ${embedded ? 'md:ml-auto md:w-full md:justify-between' : ''}`}>
+          {embedded && (
+            <div className="flex items-center gap-2">
+              {activeTab === 'CATEGORIES' && (
+                <button
+                  type="button"
+                  onClick={handleOpenCreateCategory}
+                  className="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Category</span>
+                </button>
+              )}
+              {activeTab === 'BRANDS' && (
+                <button
+                  type="button"
+                  onClick={handleOpenCreateBrand}
+                  className="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Brand</span>
+                </button>
+              )}
+              {activeTab === 'COLLECTIONS' && (
+                <button
+                  type="button"
+                  onClick={handleOpenCreateCollection}
+                  className="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Collection</span>
+                </button>
+              )}
+            </div>
+          )}
           <div className="relative w-full md:w-72">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input

@@ -3973,81 +3973,21 @@ export const cmsService = {
 
   // Product Reviews Moderation
   async getProductReviews(): Promise<ProductReviewData[]> {
-    if (_inMemoryProductReviews) {
-      return _inMemoryProductReviews;
+    try {
+      const data = await this.getReviews({});
+      return data.reviews || [];
+    } catch (err) {
+      console.warn('Backend product reviews API notice:', err);
+      return [];
     }
-
-    const defaultReviews: ProductReviewData[] = [
-      {
-        id: 'rev-1',
-        productId: 'p-1',
-        productName: 'AeroPulse Wireless ANC Headphones',
-        userName: 'Sarah Jenkins',
-        userEmail: 'sarah.j@example.com',
-        rating: 5,
-        title: 'Incredible Active Noise Cancellation!',
-        comment: 'Sound stage is wide and battery life easily lasts 35+ hours of flight time.',
-        verified: true,
-        status: 'APPROVED',
-        createdAt: '2026-08-05',
-      },
-      {
-        id: 'rev-2',
-        productId: 'p-2',
-        productName: 'Velvet Haute Silk Trench Coat',
-        userName: 'Alexander Wright',
-        userEmail: 'alex.w@example.com',
-        rating: 5,
-        title: 'Superb Craftsmanship & Stitching',
-        comment: 'Fit is tailored perfectly. The silk lining feels ultra luxurious.',
-        verified: true,
-        status: 'APPROVED',
-        createdAt: '2026-08-03',
-      },
-      {
-        id: 'rev-3',
-        productId: 'p-3',
-        productName: 'Lumix Smart Fitness Watch',
-        userName: 'Marcus Vance',
-        userEmail: 'm.vance@example.com',
-        rating: 4,
-        title: 'Great AMOLED display & heart rate accuracy',
-        comment: 'Pairing with iOS was seamless. Battery lasts 6 full days on standard use.',
-        verified: true,
-        status: 'APPROVED',
-        createdAt: '2026-08-01',
-      },
-      {
-        id: 'rev-4',
-        productId: 'p-4',
-        productName: 'Botanica Herbal Facial Serum',
-        userName: 'Elena Rostova',
-        userEmail: 'elena.r@example.com',
-        rating: 5,
-        title: 'Gentle on sensitive skin!',
-        comment: 'Saw noticeable glow after just 3 days. Subtle natural lavender scent.',
-        verified: true,
-        status: 'PENDING',
-        createdAt: '2026-08-07',
-      },
-    ];
-
-    _inMemoryProductReviews = defaultReviews;
-    return defaultReviews;
   },
 
   async updateProductReviewStatus(
     id: string,
     status: 'APPROVED' | 'PENDING' | 'REJECTED',
   ): Promise<boolean> {
-    const reviews = await this.getProductReviews();
-    const index = reviews.findIndex((r) => r.id === id);
-    if (index > -1) {
-      reviews[index].status = status;
-      _inMemoryProductReviews = reviews;
-      return true;
-    }
-    return false;
+    await this.updateReviewStatus(id, status);
+    return true;
   },
 
   // Navigation Menus Management

@@ -1389,175 +1389,6 @@ export const ProductStudio: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* LEFT COLUMN: CORE OPTIONS & MEDIA (8 cols) */}
             <div className="lg:col-span-8 space-y-6">
-              {/* AI Product Generator Studio Card */}
-              <div className="p-6 rounded-3xl bg-gradient-to-br from-indigo-50/90 via-purple-50/40 to-white dark:from-indigo-950/20 dark:via-purple-950/10 dark:to-card border border-indigo-200/80 dark:border-indigo-800/40 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20">
-                      <Sparkles className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-black text-slate-900 dark:text-foreground">
-                          AI Product Generator
-                        </h3>
-                        <span className="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-black tracking-wide uppercase">
-                          Auto-Copilot
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Provide a name, category, or keywords — AI will automatically generate the description, features, SEO title, meta description, and tags.
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsAiPanelOpen(!isAiPanelOpen)}
-                    className="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer shrink-0"
-                  >
-                    {isAiPanelOpen ? 'Hide' : '✨ AI Studio'}
-                  </button>
-                </div>
-
-                {isAiPanelOpen && (
-                  <div className="space-y-4 pt-3 border-t border-indigo-100/80 dark:border-indigo-900/40">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {/* Product Name Input */}
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                          Product Name
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Premium Leather Wallet"
-                          value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-card text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-
-                      {/* Category Selector */}
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                          Category
-                        </label>
-                        <select
-                          value={formData.categoryName || (formData.categories && formData.categories[0]) || ''}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setFormData({
-                              ...formData,
-                              categoryName: val,
-                              categories: [val],
-                            });
-                          }}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-card text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer text-slate-800 dark:text-foreground"
-                        >
-                          {categories.map((c) => (
-                            <option key={c.id || c.name} value={c.name}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {/* Keywords */}
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                          Keywords / Specs
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="e.g. leather, premium, handmade"
-                          value={aiKeywords}
-                          onChange={(e) => setAiKeywords(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-card text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-                      {/* Tone Selector */}
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">Tone:</span>
-                        <div className="flex items-center gap-1 bg-white dark:bg-card p-1 rounded-lg border border-slate-200 dark:border-border text-[10px]">
-                          {['premium', 'luxury', 'minimal', 'energetic', 'technical'].map((t) => (
-                            <button
-                              key={t}
-                              type="button"
-                              onClick={() => setAiTone(t)}
-                              className={`px-2 py-0.5 rounded capitalize font-bold transition cursor-pointer ${
-                                aiTone === t
-                                  ? 'bg-indigo-600 text-white shadow-xs'
-                                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                              }`}
-                            >
-                              {t}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Master Action Button */}
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={isGeneratingAll}
-                          onClick={() => handleGenerateEverything('all')}
-                          className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 hover:from-indigo-700 hover:to-violet-800 text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
-                        >
-                          {isGeneratingAll ? (
-                            <>
-                              <Wand2 className="w-3.5 h-3.5 animate-spin" />
-                              <span>Generating Everything with AI...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Sparkles className="w-3.5 h-3.5" />
-                              <span>✨ Generate Everything</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Generated Success Toast */}
-                    {aiSuccessToast && (
-                      <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center gap-2 animate-in fade-in duration-200">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>{aiSuccessToast}</span>
-                      </div>
-                    )}
-
-                    {/* Generated Features Checklist Preview */}
-                    {generatedFeatures.length > 0 && (
-                      <div className="p-3.5 rounded-xl bg-white dark:bg-card border border-indigo-100 dark:border-indigo-900/40 space-y-2 mt-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-extrabold text-indigo-900 dark:text-indigo-300 uppercase tracking-wider">
-                            ✨ Generated Highlights & Selling Points
-                          </span>
-                          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                            <Check className="w-3 h-3" /> Synced to Form
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
-                          {generatedFeatures.map((feat, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center gap-2 text-[11px] font-medium bg-slate-50 dark:bg-slate-800/50 px-3 py-2 rounded-lg border border-slate-100 dark:border-slate-800"
-                            >
-                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />
-                              <span>{feat}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
               {/* 1. Basic Product Info */}
               <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-sm space-y-5">
                 <h3 className="text-sm font-black text-slate-900 dark:text-foreground uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-3">
@@ -2957,13 +2788,13 @@ export const ProductStudio: React.FC = () => {
       )}
 
       {/* SUB-MODULE 3: CATEGORIES MANAGER */}
-      {activeSubTab === 'categories' && <CategoryManager initialTab="CATEGORIES" />}
+      {activeSubTab === 'categories' && <CategoryManager initialTab="CATEGORIES" embedded />}
 
       {/* SUB-MODULE 4: COLLECTIONS MANAGER STUDIO */}
-      {activeSubTab === 'collections' && <CategoryManager initialTab="COLLECTIONS" />}
+      {activeSubTab === 'collections' && <CategoryManager initialTab="COLLECTIONS" embedded />}
 
       {/* SUB-MODULE 5: BRANDS DIRECTORY */}
-      {activeSubTab === 'brands' && <CategoryManager initialTab="BRANDS" />}
+      {activeSubTab === 'brands' && <CategoryManager initialTab="BRANDS" embedded />}
 
       {/* SUB-MODULE 6: INVENTORY CONTROL */}
       {activeSubTab === 'inventory' && (

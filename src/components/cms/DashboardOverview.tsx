@@ -62,6 +62,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
   // Metric & Filter States
   const [dateRange, setDateRange] = useState('Last 7 days');
+  const [customStartDate, setCustomStartDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 7);
+    return d.toISOString().split('T')[0];
+  });
+  const [customEndDate, setCustomEndDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [chartMetric, setChartMetric] = useState<'revenue' | 'orders' | 'items' | 'aov'>('revenue');
   const [topProductSort, setTopProductSort] = useState<'sales' | 'revenue' | 'orders' | 'views'>(
     'revenue',
@@ -117,23 +123,78 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     },
   ];
 
+  const getOrderStatus = (o: any): string =>
+    o.orderStatus || o.fulfillmentStatus || o.status || 'CONFIRMED';
+
+  const filteredOrdersByDate = useMemo(() => {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+    let rangeStart: Date | null = null;
+    let rangeEnd: Date | null = endOfToday;
+
+    if (dateRange === 'Today') {
+      rangeStart = startOfToday;
+    } else if (dateRange === 'Yesterday') {
+      rangeStart = new Date(startOfToday);
+      rangeStart.setDate(rangeStart.getDate() - 1);
+      rangeEnd = new Date(startOfToday.getTime() - 1);
+    } else if (dateRange === 'Last 7 days') {
+      rangeStart = new Date(startOfToday);
+      rangeStart.setDate(rangeStart.getDate() - 6);
+    } else if (dateRange === 'Last 30 days') {
+      rangeStart = new Date(startOfToday);
+      rangeStart.setDate(rangeStart.getDate() - 29);
+    } else if (dateRange === 'This month') {
+      rangeStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    } else if (dateRange === 'Custom date range') {
+      if (customStartDate) {
+        rangeStart = new Date(`${customStartDate}T00:00:00`);
+      }
+      if (customEndDate) {
+        rangeEnd = new Date(`${customEndDate}T23:59:59.999`);
+      }
+    }
+
+    return recentOrders.filter((ord) => {
+      const rawDate = ord.createdAt || (ord as any).date;
+      if (!rawDate) return true;
+      const d = new Date(rawDate);
+      if (isNaN(d.getTime())) return true;
+      if (rangeStart && d < rangeStart) return false;
+      if (rangeEnd && d > rangeEnd) return false;
+      return true;
+    });
+  }, [recentOrders, dateRange, customStartDate, customEndDate]);
+
+  const filteredTotalSales = useMemo(
+    () =>
+      filteredOrdersByDate
+        .filter((o) => (o.orderStatus || (o as any).fulfillmentStatus || '').toUpperCase() !== 'CANCELLED')
+        .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0),
+    [filteredOrdersByDate],
+  );
+  const filteredTotalOrders = filteredOrdersByDate.length;
+  const filteredAov = filteredTotalOrders > 0 ? filteredTotalSales / filteredTotalOrders : 0;
+
   // REAL Pipeline counts calculated from DB orders
-  const pendingCount = recentOrders.filter(
-    (o) => (o.orderStatus || '').toLowerCase() === 'pending',
+  const pendingCount = filteredOrdersByDate.filter(
+    (o) => getOrderStatus(o).toLowerCase() === 'pending',
   ).length;
-  const processingCount = recentOrders.filter(
-    (o) => (o.orderStatus || '').toLowerCase() === 'processing',
+  const processingCount = filteredOrdersByDate.filter(
+    (o) => getOrderStatus(o).toLowerCase() === 'processing',
   ).length;
-  const shippedCount = recentOrders.filter(
-    (o) => (o.orderStatus || '').toLowerCase() === 'shipped',
+  const shippedCount = filteredOrdersByDate.filter(
+    (o) => getOrderStatus(o).toLowerCase() === 'shipped',
   ).length;
-  const deliveredCount = recentOrders.filter(
-    (o) => (o.orderStatus || '').toLowerCase() === 'delivered',
+  const deliveredCount = filteredOrdersByDate.filter(
+    (o) => getOrderStatus(o).toLowerCase() === 'delivered',
   ).length;
-  const cancelledCount = recentOrders.filter(
-    (o) => (o.orderStatus || '').toLowerCase() === 'cancelled',
+  const cancelledCount = filteredOrdersByDate.filter(
+    (o) => getOrderStatus(o).toLowerCase() === 'cancelled',
   ).length;
-  const failedPaymentsCount = recentOrders.filter(
+  const failedPaymentsCount = filteredOrdersByDate.filter(
     (o) => (o.paymentStatus || '').toLowerCase() === 'failed',
   ).length;
 
@@ -401,12 +462,15 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </h2>
 
           {/* Controls: Date Range */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Date Range Selector Dropdown */}
             <div className="relative">
               <select
                 value={dateRange}
-                onChange={(e) => setDateRange(e.target.value)}
+                onChange={(e) => {
+                  setDateRange(e.target.value);
+                  setOrdersPage(1);
+                }}
                 className="bg-slate-100 dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] text-xs font-sans font-medium rounded-xl px-3.5 py-2 text-slate-800 dark:text-white cursor-pointer outline-none focus:border-sky-500 dark:focus:border-white"
               >
                 <option value="Today">{t('dashboard.range_today', 'Today')}</option>
@@ -417,6 +481,35 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 <option value="Custom date range">{t('dashboard.range_custom', 'Custom date range')}</option>
               </select>
             </div>
+
+            {dateRange === 'Custom date range' && (
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-[#98989D]">From</span>
+                  <input
+                    type="date"
+                    value={customStartDate}
+                    onChange={(e) => {
+                      setCustomStartDate(e.target.value);
+                      setOrdersPage(1);
+                    }}
+                    className="bg-slate-100 dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] text-xs font-sans font-medium rounded-xl px-2.5 py-1.5 text-slate-800 dark:text-white outline-none focus:border-sky-500"
+                  />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-[#98989D]">To</span>
+                  <input
+                    type="date"
+                    value={customEndDate}
+                    onChange={(e) => {
+                      setCustomEndDate(e.target.value);
+                      setOrdersPage(1);
+                    }}
+                    className="bg-slate-100 dark:bg-[#1E1E1E] border border-slate-200 dark:border-[#2C2C2E] text-xs font-sans font-medium rounded-xl px-2.5 py-1.5 text-slate-800 dark:text-white outline-none focus:border-sky-500"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -433,10 +526,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               </span>
             </div>
             <div className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">
-              {fmtCurrency(stats.totalSales || stats.totalRevenue || 0)}
+              {fmtCurrency(filteredTotalSales)}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              {t('dashboard.calculated_from_db', 'Calculated from store DB')}
+              {dateRange}
             </div>
           </div>
 
@@ -449,10 +542,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <ShoppingBag className="w-4 h-4 text-slate-400 dark:text-[#98989D]" />
             </div>
             <div className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">
-              {stats.totalOrders || 0}
+              {filteredTotalOrders}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
-              {recentOrders.length} {t('dashboard.recent_orders_recorded', 'recent orders recorded')}
+              {filteredTotalOrders} {t('dashboard.recent_orders_recorded', 'orders in selected range')}
             </div>
           </div>
 
@@ -467,7 +560,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               </span>
             </div>
             <div className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">
-              {fmtCurrency(stats.averageOrderValue || 0)}
+              {fmtCurrency(filteredAov)}
             </div>
             <div className="text-[11px] font-sans text-slate-400 dark:text-[#98989D]">
               {t('dashboard.average_spend', 'Average spend per order')}
@@ -691,7 +784,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         </div>
 
         {/* Orders Table OR Alt Text Empty State */}
-        {recentOrders.length === 0 ? (
+        {filteredOrdersByDate.length === 0 ? (
           <div className="py-12 text-center text-slate-500 dark:text-[#8a8a80] flex flex-col items-center justify-center gap-2 bg-slate-50 dark:bg-[#121212] rounded-xl border border-slate-200 dark:border-[#2C2C2E]">
             <Inbox className="w-10 h-10 text-slate-400 dark:text-[#8a8a80]" />
             <span className="font-sans text-lg font-bold text-slate-900 dark:text-white">{t('dashboard.no_recent_orders', 'No Recent Orders')}</span>
@@ -713,7 +806,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]/60">
-                {recentOrders
+                {filteredOrdersByDate
                   .slice((ordersPage - 1) * ordersPageSize, ordersPage * ordersPageSize)
                   .map((ord) => (
                     <tr key={ord.id} className="hover:bg-slate-50 dark:hover:bg-[#121212]/60 transition-colors">
@@ -743,7 +836,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                       </td>
                       <td className="py-3.5 px-3">
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-white text-slate-800 dark:text-[#1E1E1E] uppercase">
-                          {ord.orderStatus}
+                          {getOrderStatus(ord)}
                         </span>
                       </td>
                       <td className="py-3.5 px-3 text-right">
@@ -778,7 +871,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </table>
             <TablePagination
               currentPage={ordersPage}
-              totalItems={recentOrders.length}
+              totalItems={filteredOrdersByDate.length}
               pageSize={ordersPageSize}
               onPageChange={setOrdersPage}
               onPageSizeChange={(newSize) => {

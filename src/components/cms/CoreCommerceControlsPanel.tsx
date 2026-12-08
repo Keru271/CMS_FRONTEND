@@ -95,6 +95,7 @@ export function CoreCommerceControlsPanel() {
               { key: 'enablePreorders', label: 'Preorders & Backorders' },
               { key: 'enableAbandonedCartCapture', label: 'Abandoned Cart Capture' },
               { key: 'serverHooksEnabled', label: 'Server Checkout Hooks' },
+              { key: 'is_checkout_redirection', label: 'Checkout Redirection' },
             ].map((item) => (
               <button
                 key={item.key}
