@@ -20,12 +20,29 @@ export default function BookingsAndDigitalPage() {
   const [customerEmail, setCustomerEmail] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
   const [productId, setProductId] = useState('service-consultation');
+  const [serviceBookingsEnabled, setServiceBookingsEnabled] = useState(true);
+  const [togglingStatus, setTogglingStatus] = useState(false);
 
   const loadBookings = async () => {
     try {
       const res = await apiClient.get('/commerce/bookings');
       setBookings(res.data?.bookings || []);
+      if (typeof res.data?.serviceBookingsEnabled === 'boolean') {
+        setServiceBookingsEnabled(res.data.serviceBookingsEnabled);
+      }
     } catch {}
+  };
+
+  const handleToggleEnabled = async () => {
+    const next = !serviceBookingsEnabled;
+    setTogglingStatus(true);
+    try {
+      await apiClient.put('/commerce/bookings/settings', { enabled: next });
+      setServiceBookingsEnabled(next);
+    } catch {
+    } finally {
+      setTogglingStatus(false);
+    }
   };
 
   useEffect(() => {
@@ -49,13 +66,27 @@ export default function BookingsAndDigitalPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-          Service Bookings &amp; Digital Commerce
-        </h1>
-        <p className="text-sm text-zinc-500">
-          Manage scheduled service appointments and gated digital product downloads
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+            Service Bookings &amp; Digital Commerce
+          </h1>
+          <p className="text-sm text-zinc-500">
+            Manage scheduled service appointments and gated digital product downloads
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleToggleEnabled}
+          disabled={togglingStatus}
+          className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-50 ${
+            serviceBookingsEnabled
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+              : 'border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+          }`}
+        >
+          <span>Storefront Booking Service: {serviceBookingsEnabled ? 'ENABLED' : 'DISABLED'}</span>
+        </button>
       </div>
 
       <form
