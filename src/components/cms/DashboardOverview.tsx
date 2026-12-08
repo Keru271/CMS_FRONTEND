@@ -28,7 +28,6 @@ import {
   ExternalLink,
   Inbox,
   Sparkles,
-  MessageSquare,
 } from 'lucide-react';
 import { DashboardStats, CMSOrder, CMSProduct, OrderStatus } from '@/src/types';
 import { usePlanAccess } from '@/src/hooks/usePlanAccess';
