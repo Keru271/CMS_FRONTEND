@@ -252,10 +252,13 @@ export const OrderStudio: React.FC = () => {
     if (!selectedOrder) return;
     try {
       setIsSaving(true);
-      const amount = parseFloat(refundAmountInput) || selectedOrder.totalAmount;
-      if (amount <= 0 || amount > selectedOrder.totalAmount) {
+      const remainingRefundable = Number(
+        Math.max(0, selectedOrder.totalAmount - (selectedOrder.refundAmount || 0)).toFixed(2),
+      );
+      const amount = parseFloat(refundAmountInput) || remainingRefundable;
+      if (amount <= 0 || amount > remainingRefundable) {
         showToast(
-          `Refund amount must be between 0.01 and ${selectedOrder.totalAmount}.`,
+          `Refund amount must be between 0.01 and ${remainingRefundable}.`,
           'error',
         );
         return;
@@ -722,18 +725,25 @@ export const OrderStudio: React.FC = () => {
                     <span>Print Invoice</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRefundAmountInput(selectedOrder.totalAmount.toString());
-                      setRefundReasonInput('');
-                      setIsRefundModalOpen(true);
-                    }}
-                    className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold flex items-center gap-1"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Refund</span>
-                  </button>
+                  {selectedOrder.paymentStatus !== 'REFUNDED' &&
+                    selectedOrder.orderStatus.toUpperCase() !== 'REFUNDED' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const remaining = Math.max(
+                            0,
+                            selectedOrder.totalAmount - (selectedOrder.refundAmount || 0),
+                          );
+                          setRefundAmountInput(remaining.toFixed(2));
+                          setRefundReasonInput('');
+                          setIsRefundModalOpen(true);
+                        }}
+                        className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold flex items-center gap-1"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Refund</span>
+                      </button>
+                    )}
 
                   <button
                     type="button"

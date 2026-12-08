@@ -177,8 +177,9 @@ export const PaymentStudio: React.FC = () => {
       });
       showToast('Transaction refund initiated successfully', 'success');
       loadData();
-    } catch {
-      showToast('Failed to process refund', 'error');
+    } catch (err: unknown) {
+      const axiosError = err as { response?: { data?: { message?: string } } };
+      showToast(axiosError?.response?.data?.message || 'Failed to process refund', 'error');
     } finally {
       setRefundingTxId(null);
     }
@@ -849,9 +850,11 @@ export const PaymentStudio: React.FC = () => {
                             className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                               t.status === 'SETTLED'
                                 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80'
-                                : t.status === 'FAILED'
-                                  ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/80'
-                                  : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/80'
+                                : t.status === 'REFUNDED' || t.status === 'PARTIALLY_REFUNDED'
+                                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/80'
+                                  : t.status === 'FAILED'
+                                    ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/80'
+                                    : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/80'
                             }`}
                           >
                             {t.status}
