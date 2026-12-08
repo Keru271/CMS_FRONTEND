@@ -6191,6 +6191,31 @@ export const cmsService = {
     return response.data;
   },
 
+  async getSeoAudit(): Promise<{
+    success: boolean;
+    score: number;
+    liveUrl: string | null;
+    liveReachable: boolean;
+    auditedAt: string;
+    categories: {
+      metaData: { score: number; max: number; percentage: number };
+      pageQuality: { score: number; max: number; percentage: number };
+      pageStructure: { score: number; max: number; percentage: number };
+      links: { score: number; max: number; percentage: number };
+      technicalAndCatalog: { score: number; max: number; percentage: number };
+    };
+    issues: Array<{ severity: 'critical' | 'warning' | 'info'; category: string; message: string }>;
+    catalogCoverage: {
+      totalProducts: number;
+      productsWithSeo: number;
+      totalPages: number;
+      pagesWithSeo: number;
+    };
+  }> {
+    const response = await apiClient.get('/seo/audit');
+    return response.data;
+  },
+
   async getProductSeo(productId: string): Promise<ProductSeoData> {
     const response = await apiClient.get<ProductSeoData>(`/seo/product/${productId}`);
     return response.data;

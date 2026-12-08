@@ -115,15 +115,53 @@ export const SEOStudio: React.FC = () => {
   const [appliedDescKeyword, setAppliedDescKeyword] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
 
+  // Real SEO Audit State
+  const [seoAudit, setSeoAudit] = useState<{
+    score: number;
+    liveUrl: string | null;
+    liveReachable: boolean;
+    auditedAt: string;
+    categories: {
+      metaData: { score: number; max: number; percentage: number };
+      pageQuality: { score: number; max: number; percentage: number };
+      pageStructure: { score: number; max: number; percentage: number };
+      links: { score: number; max: number; percentage: number };
+      technicalAndCatalog: { score: number; max: number; percentage: number };
+    };
+    issues: Array<{ severity: 'critical' | 'warning' | 'info'; category: string; message: string }>;
+    catalogCoverage: {
+      totalProducts: number;
+      productsWithSeo: number;
+      totalPages: number;
+      pagesWithSeo: number;
+    };
+  } | null>(null);
+  const [isAuditing, setIsAuditing] = useState(false);
+
   const storeName = merchantData?.store?.storeName || 'miordr';
   const storeDomain = formatStorefrontDisplay(
     getStorefrontUrl(activeStore || merchantData?.store),
   );
 
+  const loadSeoAudit = async () => {
+    setIsAuditing(true);
+    try {
+      const audit = await cmsService.getSeoAudit();
+      if (typeof audit?.score === 'number') {
+        setSeoAudit(audit);
+      }
+    } catch (err) {
+      console.error('Failed to run live SEO audit:', err);
+    } finally {
+      setIsAuditing(false);
+    }
+  };
+
   useEffect(() => {
     loadSeoData();
     loadProductsList();
     fetchAiContext();
+    loadSeoAudit();
   }, []);
 
   const loadSeoData = async () => {
@@ -293,6 +331,7 @@ export const SEOStudio: React.FC = () => {
         seoStructuredDataJson: structuredData,
       });
       showToast('Store SEO Governance saved successfully!');
+      loadSeoAudit();
     } catch (err) {
       console.error('Failed to save SEO settings:', err);
       showToast('Failed to save SEO settings', 'error');
@@ -329,6 +368,7 @@ export const SEOStudio: React.FC = () => {
         ),
       );
       showToast('Product SEO metadata saved successfully!');
+      loadSeoAudit();
     } catch (err) {
       console.error('Failed to save product SEO:', err);
       showToast('Failed to save product SEO', 'error');
@@ -337,19 +377,28 @@ export const SEOStudio: React.FC = () => {
     }
   };
 
-  // SEO Health Score Calculation
+  // SEO Health Score Calculation (backed by real live storefront + catalog audit)
   const calculateSeoScore = () => {
+    if (seoAudit && typeof seoAudit.score === 'number') {
+      return Math.max(0, Math.min(100, Math.round(seoAudit.score)));
+    }
+    // Conservative fallback while audit is loading: only score real CMS/catalog signals
     let score = 0;
-    if (siteTitle.length >= 30 && siteTitle.length <= 65) score += 25;
-    else if (siteTitle.length > 0) score += 15;
+    if (siteTitle.length >= 30 && siteTitle.length <= 65) score += 15;
+    else if (siteTitle.length > 0) score += 8;
 
-    if (metaDesc.length >= 100 && metaDesc.length <= 165) score += 25;
-    else if (metaDesc.length > 0) score += 15;
+    if (metaDesc.length >= 100 && metaDesc.length <= 165) score += 15;
+    else if (metaDesc.length > 0) score += 8;
 
-    if (canonicalUrl.startsWith('https://')) score += 15;
-    if (ogImage && ogTitle && ogDesc) score += 15;
-    if (robotsTxt.includes('Sitemap:')) score += 10;
-    if (structuredData.includes('@context')) score += 10;
+    if (canonicalUrl.startsWith('https://')) score += 10;
+    if (ogImage && ogTitle && ogDesc) score += 10;
+    if (robotsTxt.includes('Sitemap:')) score += 5;
+    if (structuredData.includes('@context')) score += 5;
+
+    if (products.length > 0) {
+      const withSeo = products.filter((p) => (p.seoTitle || p.metaTitle) && (p.seoDescription || p.metaDescription)).length;
+      score += Math.round((withSeo / products.length) * 15);
+    }
     return Math.min(100, score);
   };
 
@@ -561,12 +610,15 @@ export const SEOStudio: React.FC = () => {
 
           <button
             type="button"
-            onClick={loadSeoData}
-            disabled={isLoading}
+            onClick={() => {
+              loadSeoData();
+              loadSeoAudit();
+            }}
+            disabled={isLoading || isAuditing}
             className="p-2.5 rounded-xl border border-slate-200 dark:border-border hover:bg-slate-50 dark:hover:bg-accent text-slate-600 dark:text-slate-300 text-xs font-bold transition cursor-pointer"
-            title="Reload SEO Data"
+            title="Reload SEO Data & Re-Audit"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading || isAuditing ? 'animate-spin' : ''}`} />
           </button>
 
           <button
@@ -595,15 +647,16 @@ export const SEOStudio: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="p-5 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border flex items-center justify-between shadow-sm">
           <div>
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
               SEO Health Score
+              {isAuditing && <RefreshCw className="w-3 h-3 animate-spin text-indigo-500" />}
             </span>
             <div className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-0.5 flex items-baseline gap-1">
               <span>{seoScore}</span>
               <span className="text-xs font-bold text-slate-400">/ 100</span>
             </div>
             <span
-              className={`text-[10px] font-bold ${
+              className={`text-[10px] font-bold block ${
                 seoScore >= 80 ? 'text-emerald-600' : seoScore >= 50 ? 'text-amber-600' : 'text-rose-600'
               }`}
             >
@@ -613,6 +666,13 @@ export const SEOStudio: React.FC = () => {
                   ? '● Moderate Improvements Needed'
                   : '● Needs Immediate Attention'}
             </span>
+            {seoAudit && (
+              <span className="text-[10px] text-slate-400 block mt-0.5">
+                {seoAudit.liveReachable
+                  ? `Live audit • ${seoAudit.issues.length} issue${seoAudit.issues.length === 1 ? '' : 's'}`
+                  : 'Storefront offline • DB/Catalog audit'}
+              </span>
+            )}
           </div>
           <div
             className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm border ${
