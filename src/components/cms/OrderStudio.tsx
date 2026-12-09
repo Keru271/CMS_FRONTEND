@@ -922,31 +922,6 @@ export const OrderStudio: React.FC = () => {
                       {selectedOrder.currency || storeCurrency}
                     </span>
                   </div>
-
-                  {/* Platform Fee Settlement Breakdown */}
-                  {selectedOrder.platformFeeAmount !== undefined &&
-                    selectedOrder.platformFeeAmount !== null &&
-                    selectedOrder.platformFeeAmount > 0 ? (
-                    <div className="mt-3 pt-3 border-t border-dashed border-indigo-200 bg-indigo-50/60 -mx-5 px-5 py-3 rounded-b-2xl space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <div className="flex items-center gap-1.5 text-slate-600 font-semibold">
-                          <span>⚡ Platform Fee</span>
-                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-indigo-100 text-indigo-700 uppercase">
-                            {selectedOrder.platformFeePercent ?? 0.0}% Tier Rate
-                          </span>
-                        </div>
-                        <span className="font-mono font-bold text-rose-600">
-                          - {formatPrice(selectedOrder.platformFeeAmount, selectedOrder.currency)}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs font-black text-emerald-700 pt-1 border-t border-indigo-100">
-                        <span>💵 Net Merchant Payout:</span>
-                        <span className="font-mono">
-                          {formatPrice(selectedOrder.netMerchantAmount ?? selectedOrder.totalAmount, selectedOrder.currency)}
-                        </span>
-                      </div>
-                    </div>
-                  ) : null}
                 </div>
               </div>
 

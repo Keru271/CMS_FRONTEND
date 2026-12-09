@@ -43,8 +43,8 @@ function VerifyEmailContent() {
         : undefined,
     });
 
-    // After verification → go to onboarding wizard
-    router.push('/onboarding');
+    // After verification → go to store origin choice
+    router.push('/onboarding/choose');
   };
 
   if (!unverifiedEmail) {

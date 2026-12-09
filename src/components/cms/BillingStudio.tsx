@@ -569,8 +569,6 @@ export const BillingStudio: React.FC = () => {
                     ? 'Lifetime Access • No renewals required'
                     : `Renews: ${new Date(subscription.planRenewsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`}
                 </span>
-                <span>•</span>
-                <span>Platform Fee: {subscription.planTransactionFeePercent ?? 0.0}%</span>
               </p>
             </div>
           </div>
@@ -1151,52 +1149,6 @@ export const BillingStudio: React.FC = () => {
               )}
             </div>
           )}
-
-          {/* Platform Fee & Settlement Rules */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-border pb-3">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-foreground">
-                  Platform Fee & Payout Engine
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Transparent order processing fee based on your subscription tier.
-                </p>
-              </div>
-              <span className="px-3 py-1 rounded-full text-xs font-black bg-indigo-600 text-white shadow-xs">
-                Active Tier Fee: {subscription?.planTransactionFeePercent ?? 0.0}% / order
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-50/50 dark:bg-accent/20 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-slate-900 dark:text-foreground">Free Starter</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">0% Fee</span>
-                </div>
-                <div className="text-xl font-black text-emerald-600">0.0%</div>
-                <p className="text-[11px] text-slate-500">Zero subscription fee and zero platform transaction fees on orders.</p>
-              </div>
-
-              <div className="p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-50/50 dark:bg-accent/20 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-slate-900 dark:text-foreground">Growth Pro</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">0.5% Fee</span>
-                </div>
-                <div className="text-xl font-black text-slate-900 dark:text-foreground">0.5%</div>
-                <p className="text-[11px] text-slate-500">Reduced 0.5% fee. Includes custom domains and marketing automation.</p>
-              </div>
-
-              <div className="p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-50/50 dark:bg-accent/20 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-slate-900 dark:text-foreground">Scale Enterprise</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">0% Fee</span>
-                </div>
-                <div className="text-xl font-black text-emerald-600">0.0%</div>
-                <p className="text-[11px] text-slate-500">Keep 100% of revenue with dedicated cloud infrastructure and API access.</p>
-              </div>
-            </div>
-          </div>
         </div>
       )}
 

@@ -18,7 +18,7 @@ export default function RegisterPage() {
     }
 
     if (mode === 'register') {
-      router.push('/onboarding');
+      router.push('/onboarding/choose');
     } else {
       router.push('/dashboard');
     }

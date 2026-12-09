@@ -48,9 +48,7 @@ import { SchemaRecommendationPanel } from './SchemaRecommendationPanel';
 
 export const SEOStudio: React.FC = () => {
   const { activeStore, merchantData, currencySymbol = '₹' } = useCMSContext();
-  const [activeTab, setActiveTab] = useState<
-    'GLOBAL' | 'OPEN_GRAPH' | 'PREVIEW' | 'ROBOTS' | 'SCHEMA' | 'PRODUCTS' | 'KEYWORDS' | 'RICH_RESULTS'
-  >('GLOBAL');
+  const [activeTab, setActiveTab] = useState<'META' | 'PRODUCTS' | 'TECHNICAL' | 'KEYWORDS'>('META');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -744,17 +742,13 @@ export const SEOStudio: React.FC = () => {
         </div>
       </div>
 
-      {/* Navigation Tabs */}
+      {/* Navigation Tabs (Simplified 4-Tab Workspace) */}
       <div className="flex border-b border-slate-200 dark:border-border gap-2 overflow-x-auto pb-1">
         {[
-          { id: 'GLOBAL', label: 'Global Store Meta', icon: Globe },
-          { id: 'OPEN_GRAPH', label: 'OpenGraph Social Card', icon: Share2 },
-          { id: 'PREVIEW', label: 'Google SERP Simulator', icon: Search },
-          { id: 'PRODUCTS', label: 'Per-Product SEO', icon: Package },
-          { id: 'KEYWORDS', label: 'AI Keyword Strategy', icon: Key },
-          { id: 'RICH_RESULTS', label: 'Rich Results & Schema', icon: ShieldCheck },
-          { id: 'ROBOTS', label: 'Robots.txt & Crawlers', icon: FileCode },
-          { id: 'SCHEMA', label: 'Schema Recommendations', icon: Code2 },
+          { id: 'META', label: 'Meta & Social', icon: Globe },
+          { id: 'PRODUCTS', label: 'Product SEO', icon: Package },
+          { id: 'TECHNICAL', label: 'Technical & Schema', icon: Code2 },
+          { id: 'KEYWORDS', label: 'AI Keywords', icon: Key },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -776,341 +770,243 @@ export const SEOStudio: React.FC = () => {
         })}
       </div>
 
-      {/* TAB 1: GLOBAL META SETTINGS */}
-      {activeTab === 'GLOBAL' && (
+      {/* TAB 1: UNIFIED META, OPENGRAPH & LIVE PREVIEW */}
+      {activeTab === 'META' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
-                Global Search Meta Tags
-              </h3>
-              <button
-                type="button"
-                onClick={handleOpenAiAssist}
-                className="text-xs font-black text-[#00E5FF] hover:text-[#38e1ff] flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#00E5FF]/10 border border-[#00E5FF]/30 hover:border-[#00E5FF] transition cursor-pointer shadow-xs"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#00E5FF] fill-[#00E5FF]" />
-                <span>Optimize with Assist</span>
-              </button>
-            </div>
+          <div className="lg:col-span-2 space-y-6">
+            {/* Search Meta */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
+                  Global Search Meta Tags
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleOpenAiAssist}
+                  className="text-xs font-black text-[#00E5FF] hover:text-[#38e1ff] flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#00E5FF]/10 border border-[#00E5FF]/30 hover:border-[#00E5FF] transition cursor-pointer shadow-xs"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#00E5FF] fill-[#00E5FF]" />
+                  <span>Optimize with Assist</span>
+                </button>
+              </div>
 
-            <div className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Store SEO Site Title:
+              <div className="space-y-4">
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Store SEO Site Title
+                    </label>
+                    <span
+                      className={`text-[10px] font-mono font-bold ${
+                        siteTitle.length >= 30 && siteTitle.length <= 60 ? 'text-emerald-600' : 'text-amber-600'
+                      }`}
+                    >
+                      {siteTitle.length} / 60 chars
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    value={siteTitle}
+                    onChange={(e) => setSiteTitle(e.target.value)}
+                    placeholder="e.g. Auto Motors | Modern Handcrafted Luxury Vehicle Accessories"
+                    className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Store Meta Description
+                    </label>
+                    <span
+                      className={`text-[10px] font-mono font-bold ${
+                        metaDesc.length >= 120 && metaDesc.length <= 160 ? 'text-emerald-600' : 'text-amber-600'
+                      }`}
+                    >
+                      {metaDesc.length} / 160 chars
+                    </span>
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={metaDesc}
+                    onChange={(e) => setMetaDesc(e.target.value)}
+                    placeholder="e.g. Shop authentic handcrafted essentials. Fast shipping and secure checkout."
+                    className="w-full p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-600 leading-relaxed"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Canonical URL (Preferred Domain)
                   </label>
-                  <span
-                    className={`text-[10px] font-mono font-bold ${
-                      siteTitle.length >= 30 && siteTitle.length <= 60 ? 'text-emerald-600' : 'text-slate-400'
-                    }`}
-                  >
-                    {siteTitle.length} / 60 characters
-                  </span>
+                  <input
+                    type="url"
+                    value={canonicalUrl}
+                    onChange={(e) => setCanonicalUrl(e.target.value)}
+                    placeholder="https://yourcustomdomain.com"
+                    className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  />
                 </div>
-                <input
-                  type="text"
-                  value={siteTitle}
-                  onChange={(e) => setSiteTitle(e.target.value)}
-                  placeholder="e.g. Auto Motors | Modern Handcrafted Luxury Vehicle Accessories"
-                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                />
-                <p className="text-[10px] text-slate-400 mt-1">
-                  This title appears as the primary headline in Google search results and browser tabs.
+              </div>
+            </div>
+
+            {/* OpenGraph Social Share */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-4 shadow-sm">
+              <div>
+                <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
+                  OpenGraph &amp; Social Card
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Controls how store links render on WhatsApp, Facebook, X/Twitter, and LinkedIn.
                 </p>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Store Meta Description:
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Social Title (og:title)
                   </label>
-                  <span
-                    className={`text-[10px] font-mono font-bold ${
-                      metaDesc.length >= 120 && metaDesc.length <= 160 ? 'text-emerald-600' : 'text-slate-400'
-                    }`}
-                  >
-                    {metaDesc.length} / 160 characters
-                  </span>
-                </div>
-                <textarea
-                  rows={4}
-                  value={metaDesc}
-                  onChange={(e) => setMetaDesc(e.target.value)}
-                  placeholder="e.g. Shop authentic handcrafted essentials from Auto Motors. Premium materials, timeless aesthetics, and complimentary shipping across India."
-                  className="w-full p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-600 leading-relaxed"
-                />
-                <p className="text-[10px] text-slate-400 mt-1">
-                  A concise summary of your store shown under the search headline.
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Canonical URL (Preferred Domain):
-                </label>
-                <input
-                  type="url"
-                  value={canonicalUrl}
-                  onChange={(e) => setCanonicalUrl(e.target.value)}
-                  placeholder="https://yourcustomdomain.com"
-                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                />
-                <p className="text-[10px] text-slate-400 mt-1">
-                  Prevents duplicate content penalties by pointing search engines to your official domain.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Best Practice Card */}
-          <div className="p-6 rounded-3xl bg-slate-50 dark:bg-accent/40 border border-slate-200 dark:border-border space-y-4 shadow-sm">
-            <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>SEO Optimization Checklist</span>
-            </h4>
-
-            <div className="space-y-3 text-xs">
-              <div className="flex items-start gap-2">
-                <div
-                  className={`mt-0.5 p-0.5 rounded-full ${
-                    siteTitle.length >= 30 && siteTitle.length <= 60 ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-600'
-                  }`}
-                >
-                  <Check className="w-3 h-3" />
+                  <input
+                    type="text"
+                    value={ogTitle}
+                    onChange={(e) => setOgTitle(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  />
                 </div>
                 <div>
-                  <strong className="block text-slate-800 dark:text-slate-200">
-                    Optimal Title Length
-                  </strong>
-                  <span className="text-[11px] text-slate-500">
-                    Keep titles between 30 and 60 characters for zero clipping.
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2">
-                <div
-                  className={`mt-0.5 p-0.5 rounded-full ${
-                    metaDesc.length >= 120 && metaDesc.length <= 160 ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-600'
-                  }`}
-                >
-                  <Check className="w-3 h-3" />
-                </div>
-                <div>
-                  <strong className="block text-slate-800 dark:text-slate-200">
-                    High-Click Description
-                  </strong>
-                  <span className="text-[11px] text-slate-500">
-                    Include clear call-to-actions and free shipping perks.
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2">
-                <div
-                  className={`mt-0.5 p-0.5 rounded-full ${
-                    canonicalUrl.startsWith('https://') ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-600'
-                  }`}
-                >
-                  <Check className="w-3 h-3" />
-                </div>
-                <div>
-                  <strong className="block text-slate-800 dark:text-slate-200">
-                    Valid HTTPS Canonical URL
-                  </strong>
-                  <span className="text-[11px] text-slate-500">
-                    Always use secure SSL URLs for indexing.
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-slate-200 dark:border-border">
-              <button
-                type="button"
-                onClick={handleOpenAiAssist}
-                className="w-full py-2.5 px-4 rounded-[16px] bg-[#00E5FF] hover:bg-[#38e1ff] active:bg-[#00cce6] text-[#121212] text-xs font-black flex items-center justify-center gap-2 shadow-md shadow-[#00E5FF]/20 border border-[#00E5FF] transition-all cursor-pointer"
-              >
-                <Bot className="w-4 h-4 text-[#121212]" />
-                <span>Launch AI SEO Assist</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 2: OPENGRAPH SOCIAL SHARE */}
-      {activeTab === 'OPEN_GRAPH' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-5 shadow-sm">
-            <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
-              OpenGraph & Social Meta
-            </h3>
-            <p className="text-xs text-slate-500">
-              Controls how your store links look when shared on WhatsApp, Facebook, iMessage, Twitter, and LinkedIn.
-            </p>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Social Share Card Title (og:title):
-                </label>
-                <input
-                  type="text"
-                  value={ogTitle}
-                  onChange={(e) => setOgTitle(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Social Share Description (og:description):
-                </label>
-                <textarea
-                  rows={3}
-                  value={ogDesc}
-                  onChange={(e) => setOgDesc(e.target.value)}
-                  className="w-full p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <DragDropUpload
-                  folder="seo"
-                  fileType="OG_IMAGE"
-                  label="Social Share Banner Image (1200×630px Recommended)"
-                  currentUrl={ogImage || undefined}
-                  onUploadComplete={(url) => setOgImage(url)}
-                  hint="JPG, PNG, or WebP social preview card (max 5MB)"
-                  previewShape="rect"
-                  maxSizeMB={5}
-                />
-                <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-slate-500">
-                    Or paste image URL
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Social Image URL (og:image)
                   </label>
                   <input
                     type="url"
                     value={ogImage}
                     onChange={(e) => setOgImage(e.target.value)}
-                    placeholder="https://images.unsplash.com/..."
+                    placeholder="https://..."
                     className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   />
                 </div>
               </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Social Description (og:description)
+                </label>
+                <textarea
+                  rows={2}
+                  value={ogDesc}
+                  onChange={(e) => setOgDesc(e.target.value)}
+                  className="w-full p-3 rounded-2xl border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                />
+              </div>
+
+              <DragDropUpload
+                folder="seo"
+                fileType="OG_IMAGE"
+                label="Upload Social Banner (1200×630px Recommended)"
+                currentUrl={ogImage || undefined}
+                onUploadComplete={(url) => setOgImage(url)}
+                hint="JPG, PNG, or WebP (max 5MB)"
+                previewShape="rect"
+                maxSizeMB={5}
+              />
             </div>
           </div>
 
-          {/* Social Card Live Simulator */}
-          <div className="p-6 rounded-3xl bg-slate-900 text-white space-y-4 shadow-xl">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
-              <Share2 className="w-4 h-4 text-indigo-400" />
-              <span>Live Social Card Preview (Facebook / WhatsApp / Twitter)</span>
-            </span>
-
-            <div className="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 max-w-md mx-auto shadow-2xl">
-              <div className="h-48 w-full bg-slate-800 relative overflow-hidden">
-                {ogImage ? (
-                  <img src={ogImage} alt="OG Banner" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-500 text-xs font-mono">
-                    No Image Specified
-                  </div>
-                )}
-              </div>
-              <div className="p-4 space-y-1.5">
-                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
-                  {storeDomain.toUpperCase()}
+          {/* Right Column: Live SERP + Social Preview + Checklist */}
+          <div className="space-y-6">
+            {/* Live Google SERP Preview */}
+            <div className="p-5 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-3 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <Search className="w-3.5 h-3.5 text-indigo-600" />
+                  Live Google SERP
                 </span>
-                <h4 className="text-sm font-black text-slate-100 leading-tight">
-                  {ogTitle || siteTitle || `${storeName} Store`}
-                </h4>
-                <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                  {ogDesc || metaDesc || 'Discover top products with secure checkout.'}
+                <div className="flex bg-slate-100 dark:bg-accent p-0.5 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDevice('desktop')}
+                    className={`p-1.5 rounded-md ${previewDevice === 'desktop' ? 'bg-white dark:bg-card shadow-xs' : 'text-slate-400'}`}
+                    title="Desktop preview"
+                  >
+                    <Monitor className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDevice('mobile')}
+                    className={`p-1.5 rounded-md ${previewDevice === 'mobile' ? 'bg-white dark:bg-card shadow-xs' : 'text-slate-400'}`}
+                    title="Mobile preview"
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-2xl bg-slate-50 dark:bg-accent/40 border border-slate-200 dark:border-border space-y-1 ${previewDevice === 'mobile' ? 'max-w-[300px] mx-auto' : ''}`}>
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
+                  {canonicalUrl || `https://${storeDomain}`}
+                </div>
+                <div className="text-sm font-medium text-[#1a0dab] dark:text-[#8ab4f8] leading-snug line-clamp-2">
+                  {siteTitle || `${storeName} | Official Online Store`}
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                  {metaDesc || `Shop the latest collections at ${storeName}.`}
                 </p>
               </div>
             </div>
-          </div>
-        </div>
-      )}
 
-      {/* TAB 3: GOOGLE SERP SIMULATOR */}
-      {activeTab === 'PREVIEW' && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
-                Google Search Engine Result (SERP) Simulator
-              </h3>
-              <p className="text-xs text-slate-500">
-                Accurately simulates how search crawlers render your snippet across Google Desktop and Mobile search results.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-accent p-1 rounded-xl">
-              <button
-                type="button"
-                onClick={() => setPreviewDevice('desktop')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                  previewDevice === 'desktop'
-                    ? 'bg-white dark:bg-card text-indigo-600 shadow-sm'
-                    : 'text-slate-500'
-                }`}
-              >
-                <Monitor className="w-3.5 h-3.5" />
-                <span>Desktop</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewDevice('mobile')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                  previewDevice === 'mobile'
-                    ? 'bg-white dark:bg-card text-indigo-600 shadow-sm'
-                    : 'text-slate-500'
-                }`}
-              >
-                <Smartphone className="w-3.5 h-3.5" />
-                <span>Mobile</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="p-8 rounded-3xl bg-slate-50 dark:bg-accent/30 border border-slate-200 dark:border-border">
-            <div
-              className={`bg-white dark:bg-slate-950 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg ${
-                previewDevice === 'mobile' ? 'max-w-sm mx-auto' : 'max-w-2xl'
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-1.5">
-                <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs">
-                  🛍️
+            {/* Live Social Card Preview */}
+            <div className="p-5 rounded-3xl bg-slate-900 text-white space-y-3 shadow-xl">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <Share2 className="w-3.5 h-3.5 text-indigo-400" />
+                Live Social Card
+              </span>
+              <div className="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800">
+                <div className="h-36 w-full bg-slate-800 overflow-hidden">
+                  {ogImage ? (
+                    <img src={ogImage} alt="OG Banner" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-slate-500 text-xs font-mono">
+                      No Image Specified
+                    </div>
+                  )}
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200 leading-none">
-                    {storeName}
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-400">
-                    https://{storeDomain}
-                  </span>
+                <div className="p-3 space-y-1">
+                  <span className="text-[10px] font-mono text-slate-400 uppercase">{storeDomain}</span>
+                  <h4 className="text-xs font-bold text-slate-100 line-clamp-1">
+                    {ogTitle || siteTitle || `${storeName} Store`}
+                  </h4>
+                  <p className="text-[11px] text-slate-400 line-clamp-2">
+                    {ogDesc || metaDesc || 'Discover top products with secure checkout.'}
+                  </p>
                 </div>
               </div>
+            </div>
 
-              <h4 className="text-base font-medium text-[#1a0dab] dark:text-[#8ab4f8] hover:underline cursor-pointer leading-snug">
-                {siteTitle || `${storeName} | Official Store`}
+            {/* Quick Checklist */}
+            <div className="p-5 rounded-3xl bg-slate-50 dark:bg-accent/40 border border-slate-200 dark:border-border space-y-3">
+              <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                SEO Checklist
               </h4>
-
-              <p className="text-xs text-[#4d5156] dark:text-[#bdc1c6] mt-1.5 leading-relaxed">
-                {metaDesc ||
-                  `Shop the latest collections and best-sellers at ${storeName}. Free shipping on eligible orders.`}
-              </p>
-
-              <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-4 text-[11px] text-[#1a0dab] dark:text-[#8ab4f8]">
-                <span className="hover:underline cursor-pointer">Shop All Products</span>
-                <span className="hover:underline cursor-pointer">New Arrivals</span>
-                <span className="hover:underline cursor-pointer">Track Order</span>
-                <span className="hover:underline cursor-pointer">Contact Us</span>
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className={`w-4 h-4 rounded-full flex items-center justify-center ${siteTitle.length >= 30 && siteTitle.length <= 60 ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-600'}`}>
+                    <Check className="w-2.5 h-2.5" />
+                  </span>
+                  <span className="text-slate-700 dark:text-slate-300">Title length (30–60 chars)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`w-4 h-4 rounded-full flex items-center justify-center ${metaDesc.length >= 120 && metaDesc.length <= 160 ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-600'}`}>
+                    <Check className="w-2.5 h-2.5" />
+                  </span>
+                  <span className="text-slate-700 dark:text-slate-300">Description length (120–160 chars)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`w-4 h-4 rounded-full flex items-center justify-center ${canonicalUrl.startsWith('https://') ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-600'}`}>
+                    <Check className="w-2.5 h-2.5" />
+                  </span>
+                  <span className="text-slate-700 dark:text-slate-300">HTTPS Canonical URL</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1402,132 +1298,84 @@ export const SEOStudio: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 6: RICH RESULTS & SCHEMA VALIDATOR */}
-      {activeTab === 'RICH_RESULTS' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Visual Google Rich Result Card */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-5 shadow-sm">
-            <h3 className="text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-600" />
-              <span>Google Rich Snippet Interactive Simulator</span>
-            </h3>
-            <p className="text-xs text-slate-500">
-              Verified Schema.org metadata rendered as live Google search rich results cards.
-            </p>
-
-            <div className="p-6 rounded-2xl bg-slate-50 dark:bg-accent/40 border border-slate-200 dark:border-border space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  {storeName}
-                </span>
-                <span className="text-[10px] font-mono text-slate-400">
-                  https://{storeDomain}
-                </span>
+      {/* TAB 3: TECHNICAL SEO, ROBOTS.TXT & JSON-LD SCHEMA */}
+      {activeTab === 'TECHNICAL' && (
+        <div className="space-y-6">
+          {/* Advanced Robots.txt & Crawler Governance */}
+          <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
+                  Robots.txt &amp; Crawler Directives
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Control Googlebot, Bingbot, and AI scrapers, or apply one-click crawler presets.
+                </p>
               </div>
-
-              <h4 className="text-lg font-medium text-[#1a0dab] dark:text-[#8ab4f8] hover:underline cursor-pointer">
-                {siteTitle || `${storeName} | Official E-Commerce Store`}
-              </h4>
-
-              {/* Rich Badges */}
-              <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
-                <div className="flex items-center text-amber-500 font-bold">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <span className="ml-1 text-[11px] font-mono text-slate-600 dark:text-slate-400">4.9 (128)</span>
-                </div>
-                <span>•</span>
-                <span className="text-emerald-600 font-bold">✓ In stock</span>
-                <span>•</span>
-                <span className="text-indigo-600 font-bold">30-Day Returns</span>
-              </div>
-
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {metaDesc}
-              </p>
-
-              {/* Sitelinks SearchBox Mockup */}
-              <div className="mt-4 pt-4 border-t border-slate-200 dark:border-border space-y-2">
-                <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider">
-                  Sitelinks Searchbox Enabled
-                </span>
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-card border border-slate-200 dark:border-border text-xs text-slate-400">
-                  <Search className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Search {storeName} products...</span>
-                </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={`https://${storeDomain}/sitemap.xml`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40"
+                >
+                  <span>sitemap.xml</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href={`https://${storeDomain}/robots.txt`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40"
+                >
+                  <span>robots.txt</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-              <span>
-                <strong>Schema.org Validated:</strong> Passed Google Rich Results eligibility requirements with Zero warnings.
-              </span>
-            </div>
-          </div>
-
-          {/* Raw Schema Viewer with Copy Button */}
-          <div className="p-6 rounded-3xl bg-slate-900 text-white space-y-4 shadow-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-indigo-400" />
-                <span>JSON-LD Schema Graph</span>
-              </span>
+            {/* One-Click Presets */}
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={handleCopyStructuredData}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer transition"
+                onClick={() =>
+                  setRobotsTxt(
+                    `User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /cart\nDisallow: /admin\nSitemap: https://${storeDomain}/sitemap.xml`,
+                  )
+                }
+                className="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-border hover:bg-slate-50 dark:hover:bg-accent cursor-pointer"
               >
-                {copiedCode ? <CheckCheck className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedCode ? 'Copied' : 'Copy JSON'}</span>
+                Standard E-Commerce
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setRobotsTxt(
+                    `User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /cart\nDisallow: /admin\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nSitemap: https://${storeDomain}/sitemap.xml`,
+                  )
+                }
+                className="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-border hover:bg-slate-50 dark:hover:bg-accent cursor-pointer"
+              >
+                Block AI Scrapers (GPTBot / ClaudeBot)
+              </button>
+              <button
+                type="button"
+                onClick={() => setRobotsTxt(`User-agent: *\nDisallow: /`)}
+                className="px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100 cursor-pointer"
+              >
+                Staging (Noindex All)
               </button>
             </div>
 
-            <pre className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-indigo-300 font-mono text-[11px] overflow-x-auto max-h-[460px] leading-relaxed">
-              {structuredData}
-            </pre>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 7: ROBOTS.TXT */}
-      {activeTab === 'ROBOTS' && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
-                Robots.txt & Search Engine Directives
-              </h3>
-              <p className="text-xs text-slate-500">
-                Instruct Googlebot, Bingbot, and AI web scrapers which paths to index or ignore.
-              </p>
-            </div>
-            <a
-              href={`https://${storeDomain}/robots.txt`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1.5"
-            >
-              <span>View live /robots.txt</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            <textarea
+              rows={8}
+              value={robotsTxt}
+              onChange={(e) => setRobotsTxt(e.target.value)}
+              className="w-full p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-950 text-emerald-400 font-mono text-xs focus:outline-none leading-relaxed"
+            />
           </div>
 
-          <textarea
-            rows={10}
-            value={robotsTxt}
-            onChange={(e) => setRobotsTxt(e.target.value)}
-            className="w-full p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-950 text-emerald-400 font-mono text-xs focus:outline-none leading-relaxed"
-          />
-        </div>
-      )}
-
-      {/* TAB 8: JSON-LD RAW SCHEMA */}
-      {activeTab === 'SCHEMA' && (
-        <div className="space-y-6">
+          {/* Schema Recommendations */}
           <SchemaRecommendationPanel
             onSchemaApplied={(newJson, message) => {
               setStructuredData(newJson);
@@ -1538,23 +1386,61 @@ export const SEOStudio: React.FC = () => {
             }}
           />
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-5 shadow-sm">
-            <div className="flex items-center justify-between">
+          {/* JSON-LD Structured Data Editor with Live Validation */}
+          <div className="p-6 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
                   JSON-LD Structured Data Schema
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Embed schema.org microdata into your store HTML for rich Google search cards &amp; rating stars.
+                  Embed Schema.org microdata for Google Rich Results, Sitelinks Searchbox, and Organization metadata.
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                Valid JSON-LD
-              </span>
+              <div className="flex items-center gap-2">
+                {(() => {
+                  try {
+                    if (structuredData.trim()) JSON.parse(structuredData);
+                    return (
+                      <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                        Valid JSON-LD
+                      </span>
+                    );
+                  } catch {
+                    return (
+                      <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                        Invalid JSON Syntax
+                      </span>
+                    );
+                  }
+                })()}
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      setStructuredData(JSON.stringify(JSON.parse(structuredData), null, 2));
+                      showToast('JSON-LD formatted!');
+                    } catch {
+                      showToast('Fix JSON syntax errors before formatting.', 'error');
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-accent text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 cursor-pointer"
+                >
+                  Format JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyStructuredData}
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
+                >
+                  {copiedCode ? <CheckCheck className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
             </div>
 
             <textarea
-              rows={14}
+              rows={12}
               value={structuredData}
               onChange={(e) => setStructuredData(e.target.value)}
               className="w-full p-4 rounded-2xl border border-slate-200 dark:border-border bg-slate-950 text-indigo-300 font-mono text-xs focus:outline-none leading-relaxed"
