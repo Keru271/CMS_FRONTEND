@@ -13,6 +13,12 @@ function isModalElement(el: Element): boolean {
   if (el.classList.contains('hidden') || el.classList.contains('invisible')) return false;
   if (el.classList.contains('opacity-0') && el.classList.contains('pointer-events-none')) return false;
 
+  const computed = window.getComputedStyle(el);
+  if (computed.display === 'none' || computed.visibility === 'hidden') return false;
+
+  const rect = el.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return false;
+
   // 2. Explicit modal attributes
   if (
     el.getAttribute('data-modal') === 'true' ||
@@ -84,10 +90,18 @@ export function GlobalModalScrollLock() {
       if (modalFound && !isLocked) {
         // Lock window scroll
         isLocked = true;
-        originalBodyOverflow = document.body.style.overflow;
-        originalHtmlOverflow = document.documentElement.style.overflow;
-        originalBodyHeight = document.body.style.height;
-        originalHtmlHeight = document.documentElement.style.height;
+        originalBodyOverflow =
+          document.body.style.overflow === 'hidden' ? '' : document.body.style.overflow;
+        originalHtmlOverflow =
+          document.documentElement.style.overflow === 'hidden'
+            ? ''
+            : document.documentElement.style.overflow;
+        originalBodyHeight =
+          document.body.style.height === '100%' ? '' : document.body.style.height;
+        originalHtmlHeight =
+          document.documentElement.style.height === '100%'
+            ? ''
+            : document.documentElement.style.height;
         originalBodyPaddingRight = document.body.style.paddingRight;
 
         const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;

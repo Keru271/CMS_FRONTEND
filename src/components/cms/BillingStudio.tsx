@@ -46,6 +46,64 @@ const loadRazorpayScript = (): Promise<boolean> => {
   });
 };
 
+const cleanupRazorpayArtifacts = (removeContainers = false) => {
+  if (typeof document === 'undefined') return;
+  const { body, documentElement } = document;
+  [body, documentElement].forEach((el) => {
+    if (!el) return;
+    el.classList.remove('modal-open');
+    if (el.style.overflow === 'hidden') el.style.overflow = '';
+    if (el.style.overflowY === 'hidden') el.style.overflowY = '';
+    if (el.style.position === 'fixed') el.style.position = '';
+    if (el.style.height === '100%') el.style.height = '';
+    el.style.top = '';
+    el.style.width = '';
+    el.style.paddingRight = '';
+  });
+
+  if (removeContainers) {
+    document
+      .querySelectorAll('.razorpay-container, .razorpay-backdrop')
+      .forEach((el) => el.remove());
+  }
+};
+
+const watchRazorpayCloseAfterFailure = () => {
+  if (typeof document === 'undefined') return;
+  const container = document.querySelector('.razorpay-container') as HTMLElement | null;
+  if (!container) {
+    cleanupRazorpayArtifacts(false);
+    return;
+  }
+
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    observer.disconnect();
+    cleanupRazorpayArtifacts(true);
+    setTimeout(() => cleanupRazorpayArtifacts(true), 100);
+  };
+
+  const checkClosed = () => {
+    if (!document.body.contains(container)) {
+      finish();
+      return;
+    }
+    const style = window.getComputedStyle(container);
+    if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+      finish();
+    }
+  };
+
+  const observer = new MutationObserver(checkClosed);
+  observer.observe(document.body, { childList: true });
+  observer.observe(container, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+
+  // Safety timeout in case observer is still around
+  setTimeout(() => observer.disconnect(), 120000);
+};
+
 const loadPaypalScript = (clientId: string = 'sb', currency: string = 'USD'): Promise<boolean> => {
   return new Promise((resolve) => {
     if (typeof window !== 'undefined' && (window as any).paypal) {
@@ -132,7 +190,10 @@ export const BillingStudio: React.FC = () => {
         .catch(() => {});
     };
     window.addEventListener('ai-credits-updated', handleCreditsUpdate);
-    return () => window.removeEventListener('ai-credits-updated', handleCreditsUpdate);
+    return () => {
+      window.removeEventListener('ai-credits-updated', handleCreditsUpdate);
+      cleanupRazorpayArtifacts(true);
+    };
   }, []);
 
   const loadBillingData = async () => {
@@ -257,11 +318,15 @@ export const BillingStudio: React.FC = () => {
                 showToast(err?.message || 'Razorpay payment verification failed', 'error');
               } finally {
                 setIsProcessingPayment(false);
+                cleanupRazorpayArtifacts(true);
+                setTimeout(() => cleanupRazorpayArtifacts(true), 100);
               }
             },
             modal: {
               ondismiss: function () {
                 setIsProcessingPayment(false);
+                cleanupRazorpayArtifacts(true);
+                setTimeout(() => cleanupRazorpayArtifacts(true), 100);
               },
             },
           };
@@ -269,6 +334,7 @@ export const BillingStudio: React.FC = () => {
           rzp.on('payment.failed', function (resp: any) {
             showToast(resp.error?.description || 'Razorpay payment was cancelled or failed', 'error');
             setIsProcessingPayment(false);
+            watchRazorpayCloseAfterFailure();
           });
           rzp.open();
         } else {
