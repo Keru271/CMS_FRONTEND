@@ -60,18 +60,40 @@ export const v1Api = {
     apiClient.post('/v1/analytics/segments', data),
 
   // GAP-07: B2B & Wholesale
+  getB2BStatus: () => apiClient.get('/v1/b2b/status'),
   enableB2B: (enabled = true) => apiClient.post('/v1/b2b/enable', { enabled }),
   listCompanies: () => apiClient.get('/v1/b2b/companies'),
   createCompany: (data: any) => apiClient.post('/v1/b2b/companies', data),
+  updateCompany: (id: string, data: any) => apiClient.patch(`/v1/b2b/companies/${id}`, data),
+  deleteCompany: (id: string) => apiClient.delete(`/v1/b2b/companies/${id}`),
   addCompanyMember: (companyId: string, data: any) =>
     apiClient.post(`/v1/b2b/companies/${companyId}/members`, data),
+  updateCompanyMember: (companyId: string, memberId: string, data: any) =>
+    apiClient.patch(`/v1/b2b/companies/${companyId}/members/${memberId}`, data),
+  removeCompanyMember: (companyId: string, memberId: string) =>
+    apiClient.delete(`/v1/b2b/companies/${companyId}/members/${memberId}`),
   listPriceLists: () => apiClient.get('/v1/b2b/price-lists'),
   createPriceList: (data: any) => apiClient.post('/v1/b2b/price-lists', data),
+  updatePriceList: (id: string, data: any) => apiClient.patch(`/v1/b2b/price-lists/${id}`, data),
+  deletePriceList: (id: string) => apiClient.delete(`/v1/b2b/price-lists/${id}`),
+  addPriceListItem: (priceListId: string, data: any) =>
+    apiClient.post(`/v1/b2b/price-lists/${priceListId}/items`, data),
+  updatePriceListItem: (priceListId: string, itemId: string, data: any) =>
+    apiClient.patch(`/v1/b2b/price-lists/${priceListId}/items/${itemId}`, data),
+  deletePriceListItem: (priceListId: string, itemId: string) =>
+    apiClient.delete(`/v1/b2b/price-lists/${priceListId}/items/${itemId}`),
   listQuotes: () => apiClient.get('/v1/b2b/quotes'),
   createQuote: (data: any) => apiClient.post('/v1/b2b/quotes', data),
+  updateQuote: (id: string, data: any) => apiClient.patch(`/v1/b2b/quotes/${id}`, data),
+  convertQuote: (id: string) => apiClient.post(`/v1/b2b/quotes/${id}/convert`),
   listPurchaseOrders: () => apiClient.get('/v1/b2b/purchase-orders'),
   createPurchaseOrder: (data: any) => apiClient.post('/v1/b2b/purchase-orders', data),
   approvePurchaseOrder: (id: string) => apiClient.post(`/v1/b2b/purchase-orders/${id}/approve`),
+  rejectPurchaseOrder: (id: string) => apiClient.post(`/v1/b2b/purchase-orders/${id}/reject`),
+  calculateB2BPricing: (data: { companyId?: string; items: Array<{ productId: string; quantity: number }> }) =>
+    apiClient.post('/v1/b2b/pricing/calculate', data),
+  parseBulkOrderCsv: (csvContent: string) =>
+    apiClient.post('/v1/b2b/bulk-order/csv', { csvContent }),
 
   // GAP-03: Core Commerce Controls
   listInventoryLocations: () => apiClient.get('/v1/commerce/inventory/locations'),
