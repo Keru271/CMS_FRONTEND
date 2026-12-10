@@ -674,7 +674,7 @@ export const MarketingStudio: React.FC = () => {
                 Multi-Channel Growth Suite
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">
-                ${campaigns.reduce((acc, c) => acc + c.revenueTotal, 0).toFixed(2)} Campaign Revenue
+                {currencySymbol}{campaigns.reduce((acc, c) => acc + c.revenueTotal, 0).toFixed(2)} Campaign Revenue
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-foreground flex items-center gap-3">
@@ -744,7 +744,7 @@ export const MarketingStudio: React.FC = () => {
               Cart Recovery Revenue
             </span>
             <span className="text-2xl font-black text-amber-500 block">
-              $
+              {currencySymbol}
               {abandonedCarts
                 .filter((c) => c.status === 'RECOVERED')
                 .reduce((acc, c) => acc + (c.cartSubtotal || 0), 0)
@@ -913,7 +913,7 @@ export const MarketingStudio: React.FC = () => {
                                     {c.clickCount} Clicks
                                   </span>
                                   <span className="text-[10px] text-slate-400 block font-mono">
-                                    {((c.clickCount / (c.sentCount || 1)) * 100).toFixed(1)}% CTR
+                                    {c.sentCount > 0 ? Math.min(100, (c.clickCount / c.sentCount) * 100).toFixed(1) : '0.0'}% CTR
                                   </span>
                                 </td>
                                 <td className="py-4 px-6 font-black text-sm text-emerald-600">
