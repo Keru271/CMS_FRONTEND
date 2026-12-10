@@ -1635,8 +1635,17 @@ export const ProductStudio: React.FC = () => {
                     </label>
                     <input
                       type="number"
+                      min={0}
                       value={formData.inventory}
-                      onChange={(e) => setFormData({ ...formData, inventory: e.target.value })}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          setFormData({ ...formData, inventory: '' });
+                          return;
+                        }
+                        const num = Number(raw);
+                        setFormData({ ...formData, inventory: String(Number.isNaN(num) ? 0 : Math.max(0, num)) });
+                      }}
                       className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-bold"
                     />
                   </div>
