@@ -99,6 +99,7 @@ export const ThreeDStudio: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [genStepIndex, setGenStepIndex] = useState(0);
   const [genProgress, setGenProgress] = useState(0);
+  const [genStageText, setGenStageText] = useState('');
 
   // Modals
   const [isBuyModalOpen, setIsBuyModalOpen] = useState(false);
@@ -148,6 +149,12 @@ export const ThreeDStudio: React.FC = () => {
     try {
       const data = await cmsService.getThreeDStudioData();
       setStudioData(data);
+      if (data.providers && data.providers.length > 0) {
+        const configured = data.providers.find((p) => p.isConfigured);
+        if (configured) {
+          setSelectedProvider(configured.id);
+        }
+      }
       if (data.models && data.models.length > 0 && !selectedModel) {
         setSelectedModel(data.models[0]);
       }
@@ -262,32 +269,45 @@ export const ThreeDStudio: React.FC = () => {
 
       if (res.jobId) {
         let pollCount = 0;
+        const maxPolls = 120; // up to ~4 minutes for live Meshy/Tripo APIs
         const pollInterval = setInterval(async () => {
           pollCount++;
           try {
             const job = await cmsService.getThreeDJobStatus(res.jobId!);
-            setGenProgress(Math.min(95, job.progressPercent));
-            setGenStepIndex(Math.min(SIMPLE_STEPS.length - 2, job.stageIndex));
+            setGenProgress(Math.min(95, job.progressPercent || 15));
+            setGenStepIndex(Math.min(SIMPLE_STEPS.length - 2, job.stageIndex || 0));
+            if (job.currentStageName) {
+              setGenStageText(job.currentStageName);
+            }
 
-            if (job.status === 'SUCCEEDED' || pollCount >= 12) {
+            if (job.status === 'SUCCEEDED') {
               clearInterval(pollInterval);
               setGenProgress(100);
               setGenStepIndex(SIMPLE_STEPS.length - 1);
-              setTimeout(() => {
+              setGenStageText('3D Model & AR Assets Ready!');
+              setTimeout(async () => {
                 setIsGenerating(false);
-                showToast(`✨ 3D Model "${title}" created successfully!`);
-                loadStudioData();
+                showToast(`✨ 3D Model "${title}" created via ${selectedProvider.toUpperCase()}!`);
+                const updatedData = await cmsService.getThreeDStudioData();
+                setStudioData(updatedData);
+                const created = updatedData.models?.find((m) => m.id === job.modelId) || updatedData.models?.[0];
+                if (created) setSelectedModel(created);
                 setActiveTab('library');
               }, 600);
             } else if (job.status === 'FAILED') {
               clearInterval(pollInterval);
               setIsGenerating(false);
-              showToast(job.error || 'Generation failed. Please try again.', 'error');
+              loadStudioData();
+              showToast(job.error || '3D generation failed. Credit refunded.', 'error');
+            } else if (pollCount >= maxPolls) {
+              clearInterval(pollInterval);
+              setIsGenerating(false);
+              showToast('3D generation is taking longer than expected. Check the Model Library shortly.', 'error');
             }
           } catch {
-            // Keep polling
+            // Keep polling on transient network errors
           }
-        }, 1200);
+        }, 2000);
       } else {
         setGenProgress(100);
         setGenStepIndex(SIMPLE_STEPS.length - 1);
@@ -829,6 +849,44 @@ export const ThreeDStudio: React.FC = () => {
                         />
                       </div>
                     </div>
+
+                    {/* 3D AI Engine Provider Selector */}
+                    <div className="pt-2">
+                      <label className="block text-[10px] font-semibold text-slate-500 mb-1.5">
+                        3D Modeling Engine
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {(studioData?.providers && studioData.providers.length > 0
+                          ? studioData.providers
+                          : [
+                              { id: 'meshy' as const, name: 'Meshy AI (Multi-Image-to-3D)', isConfigured: false },
+                              { id: 'tripo' as const, name: 'Tripo 3D AI (Multi-View Engine)', isConfigured: false },
+                            ]
+                        ).map((prov) => (
+                          <button
+                            key={prov.id}
+                            type="button"
+                            onClick={() => setSelectedProvider(prov.id)}
+                            className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-2 ${
+                              selectedProvider === prov.id
+                                ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-indigo-700 dark:text-indigo-300'
+                                : 'bg-slate-50 dark:bg-accent/20 border-slate-200 dark:border-border text-slate-600'
+                            }`}
+                          >
+                            <span className="text-xs font-bold truncate">{prov.name}</span>
+                            <span
+                              className={`text-[9px] font-black px-1.5 py-0.5 rounded shrink-0 ${
+                                prov.isConfigured
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                              }`}
+                            >
+                              {prov.isConfigured ? 'LIVE API' : 'SANDBOX'}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -871,7 +929,7 @@ export const ThreeDStudio: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping" />
                     <span className="text-xs font-bold uppercase tracking-wider text-indigo-300">
-                      Building 3D Asset
+                      {genStageText || `Building 3D Asset (${selectedProvider.toUpperCase()})`}
                     </span>
                   </div>
                   <span className="text-xs font-mono font-bold text-amber-400">{genProgress}%</span>

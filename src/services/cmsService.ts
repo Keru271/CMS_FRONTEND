@@ -7169,14 +7169,14 @@ export const cmsService = {
     message: string;
     jobId?: string;
     job?: import('@/src/types').ARGenerationJob;
-    model: import('@/src/types').ThreeDModelData;
+    model?: import('@/src/types').ThreeDModelData;
     remainingCredits: number;
   }> {
     const response = await apiClient.post<{
       message: string;
       jobId?: string;
       job?: import('@/src/types').ARGenerationJob;
-      model: import('@/src/types').ThreeDModelData;
+      model?: import('@/src/types').ThreeDModelData;
       remainingCredits: number;
     }>('/three-d/generate', payload);
     return response.data;
