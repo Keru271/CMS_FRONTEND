@@ -83,7 +83,7 @@ export const PageManager: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<
-    'ALL' | 'SYSTEM' | 'BRAND' | 'POLICY' | 'CUSTOM' | 'DRAFT'
+    'ALL' | 'BRAND' | 'POLICY' | 'CUSTOM' | 'DRAFT'
   >('ALL');
   const [toastMessage, setToastMessage] = useState<{
     text: string;
@@ -357,7 +357,33 @@ export const PageManager: React.FC = () => {
     }
   };
 
-  const filteredPages = pages.filter((page) => {
+  const SYSTEM_SLUGS = new Set([
+    '',
+    '/',
+    'home',
+    'plp',
+    'pdp',
+    'products',
+    'catalog',
+    'cart',
+    'checkout',
+    'account',
+    'myaccount',
+    'my-account',
+    'login',
+    'register',
+    '404',
+  ]);
+
+  const isSystemPageItem = (p: CMSPageData) => {
+    if (p.pageType === 'SYSTEM') return true;
+    const normalizedSlug = (p.slug || '').trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+    return SYSTEM_SLUGS.has(normalizedSlug);
+  };
+
+  const visiblePages = pages.filter((p) => !isSystemPageItem(p));
+
+  const filteredPages = visiblePages.filter((page) => {
     const matchesSearch =
       page.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       page.slug.toLowerCase().includes(searchQuery.toLowerCase());
@@ -371,10 +397,9 @@ export const PageManager: React.FC = () => {
 
   const paginatedPages = filteredPages.slice((page - 1) * pageSize, page * pageSize);
 
-  const systemCount = pages.filter((p) => p.pageType === 'SYSTEM').length;
-  const brandCount = pages.filter((p) => p.pageType === 'BRAND').length;
-  const policyCount = pages.filter((p) => p.pageType === 'POLICY').length;
-  const customCount = pages.filter((p) => p.pageType === 'CUSTOM').length;
+  const brandCount = visiblePages.filter((p) => p.pageType === 'BRAND').length;
+  const policyCount = visiblePages.filter((p) => p.pageType === 'POLICY').length;
+  const customCount = visiblePages.filter((p) => p.pageType === 'CUSTOM').length;
 
   if (isLoading) {
     return (
@@ -411,7 +436,7 @@ export const PageManager: React.FC = () => {
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200/80 dark:border-emerald-800/60 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {pages.length} Pages Configured
+                {visiblePages.length} Pages Configured
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-foreground flex items-center gap-3">
@@ -419,9 +444,8 @@ export const PageManager: React.FC = () => {
               <span>Pages & Custom Page Studio</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-              Manage system routes (Home, Catalog, Cart, Checkout, 404), policy pages (Privacy,
-              Terms, Shipping, Refund), brand pages (About, Contact, FAQ), and create custom
-              merchant landing pages.
+              Manage policy pages (Privacy, Terms, Shipping, Refund), brand pages (About, Contact,
+              FAQ), and create custom merchant landing pages.
             </p>
           </div>
 
@@ -459,13 +483,7 @@ export const PageManager: React.FC = () => {
         </div>
 
         {/* Overview Stats Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-100 dark:border-border/60">
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-accent/40 border border-slate-200/60 dark:border-border/60 space-y-1">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              System Pages
-            </span>
-            <span className="text-xl font-black text-slate-900 dark:text-foreground">{systemCount}</span>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-slate-100 dark:border-border/60">
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-accent/40 border border-slate-200/60 dark:border-border/60 space-y-1">
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
               Brand Pages
@@ -492,8 +510,7 @@ export const PageManager: React.FC = () => {
         {/* Categorized Filter Tabs */}
         <div className="flex items-center gap-1 overflow-x-auto w-full md:w-auto no-scrollbar">
           {[
-            { id: 'ALL', label: `All Pages (${pages.length})` },
-            { id: 'SYSTEM', label: `System (${systemCount})` },
+            { id: 'ALL', label: `All Pages (${visiblePages.length})` },
             { id: 'BRAND', label: `Brand (${brandCount})` },
             { id: 'POLICY', label: `Policies (${policyCount})` },
             { id: 'CUSTOM', label: `Custom (${customCount})` },
