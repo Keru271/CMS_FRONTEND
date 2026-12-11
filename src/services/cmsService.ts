@@ -6188,20 +6188,22 @@ export const cmsService = {
     return response.data;
   },
 
-  async getSeoAudit(): Promise<{
+  async getSeoAudit(strategy: 'mobile' | 'desktop' = 'mobile'): Promise<{
     success: boolean;
-    score: number;
+    score: number | null;
+    source: 'pagespeed-insights';
+    strategy: 'mobile' | 'desktop';
     liveUrl: string | null;
     liveReachable: boolean;
     auditedAt: string;
-    categories: {
-      metaData: { score: number; max: number; percentage: number };
-      pageQuality: { score: number; max: number; percentage: number };
-      pageStructure: { score: number; max: number; percentage: number };
-      links: { score: number; max: number; percentage: number };
-      technicalAndCatalog: { score: number; max: number; percentage: number };
-    };
+    lighthouseCategories: {
+      seo: number | null;
+      performance: number | null;
+      accessibility: number | null;
+      bestPractices: number | null;
+    } | null;
     issues: Array<{ severity: 'critical' | 'warning' | 'info'; category: string; message: string }>;
+    error?: string;
     catalogCoverage: {
       totalProducts: number;
       productsWithSeo: number;
@@ -6209,7 +6211,7 @@ export const cmsService = {
       pagesWithSeo: number;
     };
   }> {
-    const response = await apiClient.get('/seo/audit');
+    const response = await apiClient.get(`/seo/audit?strategy=${strategy}`);
     return response.data;
   },
 

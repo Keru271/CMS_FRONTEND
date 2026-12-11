@@ -115,18 +115,20 @@ export const SEOStudio: React.FC = () => {
 
   // Real SEO Audit State
   const [seoAudit, setSeoAudit] = useState<{
-    score: number;
+    score: number | null;
+    source: 'pagespeed-insights';
+    strategy: 'mobile' | 'desktop';
     liveUrl: string | null;
     liveReachable: boolean;
     auditedAt: string;
-    categories: {
-      metaData: { score: number; max: number; percentage: number };
-      pageQuality: { score: number; max: number; percentage: number };
-      pageStructure: { score: number; max: number; percentage: number };
-      links: { score: number; max: number; percentage: number };
-      technicalAndCatalog: { score: number; max: number; percentage: number };
-    };
+    lighthouseCategories: {
+      seo: number | null;
+      performance: number | null;
+      accessibility: number | null;
+      bestPractices: number | null;
+    } | null;
     issues: Array<{ severity: 'critical' | 'warning' | 'info'; category: string; message: string }>;
+    error?: string;
     catalogCoverage: {
       totalProducts: number;
       productsWithSeo: number;
@@ -145,11 +147,11 @@ export const SEOStudio: React.FC = () => {
     setIsAuditing(true);
     try {
       const audit = await cmsService.getSeoAudit();
-      if (typeof audit?.score === 'number') {
+      if (audit) {
         setSeoAudit(audit);
       }
     } catch (err) {
-      console.error('Failed to run live SEO audit:', err);
+      console.error('Failed to run Google PageSpeed Insights SEO audit:', err);
     } finally {
       setIsAuditing(false);
     }
@@ -375,32 +377,11 @@ export const SEOStudio: React.FC = () => {
     }
   };
 
-  // SEO Health Score Calculation (backed by real live storefront + catalog audit)
-  const calculateSeoScore = () => {
-    if (seoAudit && typeof seoAudit.score === 'number') {
-      return Math.max(0, Math.min(100, Math.round(seoAudit.score)));
-    }
-    // Conservative fallback while audit is loading: only score real CMS/catalog signals
-    let score = 0;
-    if (siteTitle.length >= 30 && siteTitle.length <= 65) score += 15;
-    else if (siteTitle.length > 0) score += 8;
-
-    if (metaDesc.length >= 100 && metaDesc.length <= 165) score += 15;
-    else if (metaDesc.length > 0) score += 8;
-
-    if (canonicalUrl.startsWith('https://')) score += 10;
-    if (ogImage && ogTitle && ogDesc) score += 10;
-    if (robotsTxt.includes('Sitemap:')) score += 5;
-    if (structuredData.includes('@context')) score += 5;
-
-    if (products.length > 0) {
-      const withSeo = products.filter((p) => (p.seoTitle || p.metaTitle) && (p.seoDescription || p.metaDescription)).length;
-      score += Math.round((withSeo / products.length) * 15);
-    }
-    return Math.min(100, score);
-  };
-
-  const seoScore = calculateSeoScore();
+  // SEO Health Score (directly from Google PageSpeed Insights API)
+  const seoScore =
+    typeof seoAudit?.score === 'number'
+      ? Math.max(0, Math.min(100, Math.round(seoAudit.score)))
+      : null;
   const filteredProducts = products.filter(
     (p) =>
       p.name.toLowerCase().includes(productSearch.toLowerCase()) ||
@@ -644,41 +625,68 @@ export const SEOStudio: React.FC = () => {
       {/* SEO Health Score & Audit Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="p-5 rounded-3xl bg-white dark:bg-card border border-slate-200 dark:border-border flex items-center justify-between shadow-sm">
-          <div>
+          <div className="min-w-0">
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
               SEO Health Score
               {isAuditing && <RefreshCw className="w-3 h-3 animate-spin text-indigo-500" />}
             </span>
             <div className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-0.5 flex items-baseline gap-1">
-              <span>{seoScore}</span>
+              <span>{seoScore !== null ? seoScore : isAuditing ? '...' : '—'}</span>
               <span className="text-xs font-bold text-slate-400">/ 100</span>
             </div>
-            <span
-              className={`text-[10px] font-bold block ${
-                seoScore >= 80 ? 'text-emerald-600' : seoScore >= 50 ? 'text-amber-600' : 'text-rose-600'
-              }`}
-            >
-              {seoScore >= 80
-                ? '● Excellent Optimization'
-                : seoScore >= 50
-                  ? '● Moderate Improvements Needed'
-                  : '● Needs Immediate Attention'}
-            </span>
-            {seoAudit && (
-              <span className="text-[10px] text-slate-400 block mt-0.5">
-                {seoAudit.liveReachable
-                  ? `Live audit • ${seoAudit.issues.length} issue${seoAudit.issues.length === 1 ? '' : 's'}`
-                  : 'Storefront offline • DB/Catalog audit'}
+            {seoScore !== null ? (
+              <span
+                className={`text-[10px] font-bold block ${
+                  seoScore >= 80 ? 'text-emerald-600' : seoScore >= 50 ? 'text-amber-600' : 'text-rose-600'
+                }`}
+              >
+                {seoScore >= 80
+                  ? '● Excellent Optimization'
+                  : seoScore >= 50
+                    ? '● Moderate Improvements Needed'
+                    : '● Needs Immediate Attention'}
               </span>
+            ) : (
+              <span className="text-[10px] font-bold text-slate-500 block">
+                {isAuditing ? 'Running PageSpeed Insights...' : 'PageSpeed Audit Unavailable'}
+              </span>
+            )}
+            {seoAudit && (
+              <span className="text-[10px] text-slate-400 block mt-0.5 truncate" title={seoAudit.error || undefined}>
+                {seoAudit.liveReachable
+                  ? `PageSpeed Insights • ${seoAudit.issues.length} issue${seoAudit.issues.length === 1 ? '' : 's'}`
+                  : seoAudit.error || 'Deploy a public URL to run PageSpeed Insights'}
+              </span>
+            )}
+            {seoAudit?.lighthouseCategories && (
+              <div className="flex flex-wrap gap-1.5 mt-1.5">
+                {seoAudit.lighthouseCategories.performance !== null && (
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    Perf {seoAudit.lighthouseCategories.performance}
+                  </span>
+                )}
+                {seoAudit.lighthouseCategories.accessibility !== null && (
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    A11y {seoAudit.lighthouseCategories.accessibility}
+                  </span>
+                )}
+                {seoAudit.lighthouseCategories.bestPractices !== null && (
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    BP {seoAudit.lighthouseCategories.bestPractices}
+                  </span>
+                )}
+              </div>
             )}
           </div>
           <div
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm border ${
-              seoScore >= 80
-                ? 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800'
-                : seoScore >= 50
-                  ? 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800'
-                  : 'bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/40 dark:border-rose-800'
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm border shrink-0 ${
+              seoScore === null
+                ? 'bg-slate-50 text-slate-400 border-slate-200 dark:bg-slate-900/40 dark:border-slate-800'
+                : seoScore >= 80
+                  ? 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800'
+                  : seoScore >= 50
+                    ? 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800'
+                    : 'bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/40 dark:border-rose-800'
             }`}
           >
             <Zap className="w-6 h-6" />
