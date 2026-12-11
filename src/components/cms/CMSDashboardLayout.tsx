@@ -133,8 +133,8 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
 
     if (userRole === 'EDITOR') {
       return (
-        path.startsWith('/themes') ||
         path.startsWith('/website') ||
+        path.startsWith('/notification-banner') ||
         path.startsWith('/3d') ||
         path.startsWith('/pages') ||
         path.startsWith('/forms') ||
@@ -174,8 +174,8 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
       if (path.startsWith('/reviews'))
         return !!userPermissions.canManageCustomers || !!userPermissions.canManageProducts;
       if (
-        path.startsWith('/themes') ||
         path.startsWith('/website') ||
+        path.startsWith('/notification-banner') ||
         path.startsWith('/pages') ||
         path.startsWith('/forms') ||
         path.startsWith('/blog') ||
@@ -219,7 +219,7 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
     if (userRole === 'STOCK_CHECKER') return '/products';
     if (userRole === 'FULFILLMENT') return '/orders';
     if (userRole === 'SUPPORT') return '/customers';
-    if (userRole === 'EDITOR') return '/themes';
+    if (userRole === 'EDITOR') return '/website';
     return '/dashboard';
   };
 

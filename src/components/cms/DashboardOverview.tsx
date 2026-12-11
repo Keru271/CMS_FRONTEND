@@ -111,8 +111,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       isPrimary: false,
     },
     {
-      label: t('nav.themes', 'Theme Studio'),
-      action: () => router.push('/themes'),
+      label: t('nav.website_builder', 'Website Builder'),
+      action: () => router.push('/website'),
       isPrimary: false,
     },
     {
@@ -296,7 +296,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         completed: (stats.totalProducts || 0) > 0,
         actionUrl: '/products',
       },
-      { id: '3', label: t('dashboard.step_choose_template', 'Choose template'), completed: false, actionUrl: '/themes' },
+      { id: '3', label: t('dashboard.step_choose_template', 'Choose template'), completed: false, actionUrl: '/website' },
       { id: '4', label: t('dashboard.step_configure_payment', 'Configure payment'), completed: false, actionUrl: '/payments' },
       { id: '5', label: t('dashboard.step_configure_shipping', 'Configure shipping'), completed: false, actionUrl: '/shipping' },
       { id: '6', label: t('dashboard.step_connect_domain', 'Connect domain'), completed: false, actionUrl: '/domains' },

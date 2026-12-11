@@ -44,7 +44,7 @@ const LANDING_PAGES = [
   { value: 'products', label: 'Products Studio (/products)' },
   { value: 'orders', label: 'Order Processing (/orders)' },
   { value: 'customers', label: 'Customer Management (/customers)' },
-  { value: 'themes', label: 'Theme Studio (/themes)' },
+  { value: 'website', label: 'Website Builder (/website)' },
   { value: 'billing', label: 'Pricing & Billing (/billing)' },
 ];
 

@@ -76,6 +76,8 @@ import { RobotsSitemapModal } from './RobotsSitemapModal';
 import { DedicatedBackendModal } from './DedicatedBackendModal';
 import { MiordrTemplatePickerModal } from './MiordrTemplatePickerModal';
 import { LovableCodeView } from './LovableCodeView';
+import { ThemeManager } from './ThemeManager';
+import { ThemePortabilityPanel } from './ThemePortabilityPanel';
 import { cmsService } from '@/src/services/cmsService';
 
 export function WebsiteBuilderStudio() {
@@ -119,7 +121,7 @@ export function WebsiteBuilderStudio() {
 
   // Lovable Workbench State
   const [activeRightTab, setActiveRightTab] = useState<'sections' | 'ai' | 'history'>('ai');
-  const [stageView, setStageView] = useState<'preview' | 'code'>('preview');
+  const [stageView, setStageView] = useState<'preview' | 'code' | 'themes'>('preview');
   const [showPagesDrawer, setShowPagesDrawer] = useState(false);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
   const [visualTool, setVisualTool] = useState<VisualToolMode>('none');
@@ -1285,6 +1287,19 @@ export function WebsiteBuilderStudio() {
             </button>
             <button
               type="button"
+              onClick={() => setStageView('themes')}
+              className={`px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+                stageView === 'themes'
+                  ? 'bg-blue-50 text-blue-600 border border-blue-200 font-semibold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+              title="Theme Studio & Template Publisher"
+            >
+              <Palette className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Themes</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setShowAddSectionModal(true)}
               className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-white/70 transition-colors cursor-pointer"
               title="Add Section Block"
@@ -1538,7 +1553,14 @@ export function WebsiteBuilderStudio() {
             </div>
           )}
 
-          {stageView === 'code' ? (
+          {stageView === 'themes' ? (
+            <div className="flex-1 w-full min-h-0 overflow-y-auto rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-6 space-y-6">
+              <ThemeManager hideNotificationBannerTab />
+              <div className="max-w-7xl mx-auto pb-8">
+                <ThemePortabilityPanel />
+              </div>
+            </div>
+          ) : stageView === 'code' ? (
             <LovableCodeView
               activePageSlug={activePageSlug}
               pageTitle={website.pages.find((p) => p.slug === activePageSlug)?.title || 'Page'}

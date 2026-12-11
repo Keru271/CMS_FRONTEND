@@ -1271,12 +1271,12 @@ export const WhatsAppStoreSetup: React.FC<WhatsAppStoreSetupProps> = ({
                       <button
                         onClick={() => {
                           setCountdown(null);
-                          router.push('/themes');
+                          router.push('/website');
                         }}
                         className="px-4 py-2.5 bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#111b21] text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-all border border-[#cbd5e0] cursor-pointer"
                       >
                         <Palette className="w-3.5 h-3.5 text-[#128c7e]" />
-                        <span>Theme Studio</span>
+                        <span>Website Builder</span>
                       </button>
                     </div>
                   </div>

@@ -740,7 +740,9 @@ const isTemplateUnlocked = (userPlan: string, requiredTier?: string | null) => {
   return userRank >= reqRank;
 };
 
-export const ThemeManager: React.FC = () => {
+export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = ({
+  hideNotificationBannerTab = false,
+}) => {
   const { activeStore } = useCMSContext();
   const { plan: userPlan } = usePlanAccess();
   const [templates, setTemplates] = useState<StoreTemplate[]>([]);
@@ -1997,11 +1999,15 @@ export const ThemeManager: React.FC = () => {
               label: '3. Header & Footer',
               icon: Sliders,
             },
-            {
-              id: 'notificationBanner',
-              label: '4. Notification & Banner',
-              icon: Megaphone,
-            },
+            ...(hideNotificationBannerTab
+              ? []
+              : [
+                  {
+                    id: 'notificationBanner',
+                    label: '4. Notification & Banner',
+                    icon: Megaphone,
+                  },
+                ]),
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;

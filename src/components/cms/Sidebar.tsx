@@ -75,7 +75,7 @@ export type CMSView =
   | 'customers'
   | 'settings'
   | 'store-setup'
-  | 'themes'
+  | 'notification-banner'
   | 'pages'
   | 'forms'
   | 'blog'
@@ -536,10 +536,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           openInNewTab: true,
         },
         {
-          id: 'themes',
-          path: '/themes',
-          label: t('nav.themes', 'Themes'),
-          icon: Palette,
+          id: 'notification-banner',
+          path: '/notification-banner',
+          label: t('nav.notification_banner', 'Notification Banner'),
+          icon: Megaphone,
         },
         {
           id: 'pages',
@@ -587,10 +587,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               openInNewTab: true,
             },
             {
-              id: 'themes',
-              path: '/themes',
-              label: t('nav.themes', 'Themes'),
-              icon: Palette,
+              id: 'notification-banner',
+              path: '/notification-banner',
+              label: t('nav.notification_banner', 'Notification Banner'),
+              icon: Megaphone,
             },
             {
               id: 'pages',
@@ -1045,7 +1045,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
     if (userRole === 'EDITOR') {
       return (
-        navId === 'themes' ||
+        navId === 'website' ||
+        navId === 'notification-banner' ||
         navId === '3d' ||
         navId === 'pages' ||
         navId === 'forms' ||
@@ -1070,7 +1071,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         navId === 'blog' ||
         navId === 'reviews' ||
         navId === 'pages' ||
-        navId === 'themes' ||
+        navId === 'website' ||
+        navId === 'notification-banner' ||
         navId === 'navigation' ||
         navId === 'forms' ||
         navId === 'seo'
@@ -1084,7 +1086,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       if (navId === 'orders') return !!userPermissions.canManageOrders;
       if (navId === 'customers') return !!userPermissions.canManageCustomers;
       if (navId === 'reviews') return !!userPermissions.canManageCustomers;
-      if (navId === 'themes' || navId === 'pages' || navId === 'blog' || navId === 'navigation') return !!userPermissions.canManageThemes;
+      if (navId === 'website' || navId === 'notification-banner' || navId === 'pages' || navId === 'blog' || navId === 'navigation') return !!userPermissions.canManageThemes;
       if (navId === 'seo') return !!userPermissions.canManageThemes;
       if (navId === 'shipping') return !!userPermissions.canManageLogistics;
       if (navId === 'discounts' || navId === 'marketing' || navId === 'notifications' || navId === 'email-templates') return !!userPermissions.canManageAnalytics;
