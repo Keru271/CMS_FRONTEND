@@ -121,6 +121,7 @@ export const OnboardingWizard: React.FC = () => {
     storeName: '',
     slug: '',
     tagline: '',
+    agencyKey: '',
     category: 'Fashion & Apparel',
     // Step 2: Regional
     currency: 'INR',
@@ -277,7 +278,8 @@ export const OnboardingWizard: React.FC = () => {
         addressCountry: formData.addressCountry.trim(),
         logo: formData.logoUrl || null,
         activeTemplateSlug: formData.theme || 'funo',
-      };
+        ...(formData.agencyKey.trim() ? { agencyKey: formData.agencyKey.trim().toUpperCase() } : {}),
+      } as any;
 
       // 2. Persist store configuration to backend database
       const savedStore = await cmsService.updateStoreSetup(storePayload);
@@ -550,6 +552,25 @@ export const OnboardingWizard: React.FC = () => {
                     className="w-full px-4 py-3 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
                   />
                 </div>
+
+                {/* Agency Partner Key (Only shown when coming from Agency Portal) */}
+                {typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('from') === 'agency' && (
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-mono font-bold text-zinc-800 uppercase tracking-wide">
+                      Agency Partner Key
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.agencyKey}
+                      onChange={(e) => setFormData({ ...formData, agencyKey: e.target.value.toUpperCase() })}
+                      placeholder="e.g. MIORDR-AG-XXXXXX"
+                      className="w-full px-4 py-3 rounded-lg border border-zinc-300 bg-white text-xs font-mono font-semibold text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                    />
+                    <p className="text-[11px] text-zinc-500">
+                      Built by a Miordr Agency Partner? Paste their key here (+20% agency plan pricing applies).
+                    </p>
+                  </div>
+                )}
 
                 {/* Category Selection */}
                 <div className="space-y-2 pt-2">
