@@ -41,11 +41,23 @@ function StoreOriginFlow() {
   const [templates, setTemplates] = useState<StoreTemplate[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isFromAgency, setIsFromAgency] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('from') === 'agency' || sessionStorage.getItem('miordr_from_agency') === '1') {
+        sessionStorage.setItem('miordr_from_agency', '1');
+        setIsFromAgency(true);
+      }
+    }
+  }, []);
 
   const [storeForm, setStoreForm] = useState({
     storeName: '',
     slug: '',
     tagline: '',
+    agencyKey: '',
     country: 'India',
     currency: 'INR',
     timezone: 'Asia/Kolkata',
@@ -153,7 +165,8 @@ function StoreOriginFlow() {
         addressCountry: storeForm.country,
         logo: null,
         activeTemplateSlug: storeForm.theme || 'funo',
-      };
+        ...(storeForm.agencyKey.trim() ? { agencyKey: storeForm.agencyKey.trim().toUpperCase() } : {}),
+      } as any;
 
       const savedStore = await cmsService.updateStoreSetup(storePayload);
       if (storeForm.theme) {
@@ -371,6 +384,21 @@ function StoreOriginFlow() {
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
                 />
               </div>
+              {isFromAgency && (
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Agency Partner Key</label>
+                  <input
+                    type="text"
+                    value={storeForm.agencyKey}
+                    onChange={(e) => setStoreForm({ ...storeForm, agencyKey: e.target.value.toUpperCase() })}
+                    placeholder="e.g. MIORDR-AG-XXXXXX"
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono"
+                  />
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Built by a Miordr Agency Partner? Paste their key here (+20% agency plan pricing applies).
+                  </p>
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Country</label>
                 <select
