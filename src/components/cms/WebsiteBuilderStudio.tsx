@@ -98,7 +98,7 @@ export function WebsiteBuilderStudio() {
   // Builder Studio view state
   const [viewportMode, setViewportMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [previewPrivilegeEnabled, setPreviewPrivilegeEnabled] = useState<boolean>(true);
-  const [previewMode, setPreviewMode] = useState<'instant' | 'netlify'>('instant');
+  const [previewMode, setPreviewMode] = useState<'instant' | 'netlify'>('netlify');
   const [activePageSlug, setActivePageSlug] = useState('/');
   const [isDeployTriggering, setIsDeployTriggering] = useState(false);
   const [deployError, setDeployError] = useState<string | null>(null);

@@ -196,9 +196,7 @@ export const CMSChatbot: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     if (typeof window !== 'undefined') {
       try {
-        const saved =
-          localStorage.getItem('cms_ai_chatbot_memory_current') ||
-          localStorage.getItem('cms_ai_chatbot_memory_default_store');
+        const saved = localStorage.getItem(chatStorageKey);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
@@ -284,7 +282,6 @@ export const CMSChatbot: React.FC = () => {
         try {
           const serialized = JSON.stringify(messages.slice(-50));
           localStorage.setItem(chatStorageKey, serialized);
-          localStorage.setItem('cms_ai_chatbot_memory_current', serialized);
         } catch (e) {
           console.warn('Failed to persist chat memory to localStorage:', e);
         }
@@ -296,9 +293,7 @@ export const CMSChatbot: React.FC = () => {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
-        const savedDraft =
-          localStorage.getItem(draftStorageKey) ||
-          localStorage.getItem('cms_ai_chatbot_draft_current');
+        const savedDraft = localStorage.getItem(draftStorageKey);
         if (savedDraft && !inputValue) {
           setInputValue(savedDraft);
         }
@@ -313,10 +308,8 @@ export const CMSChatbot: React.FC = () => {
       try {
         if (text) {
           localStorage.setItem(draftStorageKey, text);
-          localStorage.setItem('cms_ai_chatbot_draft_current', text);
         } else {
           localStorage.removeItem(draftStorageKey);
-          localStorage.removeItem('cms_ai_chatbot_draft_current');
         }
       } catch {}
     }
@@ -777,9 +770,7 @@ export const CMSChatbot: React.FC = () => {
       try {
         const serialized = JSON.stringify([freshGreeting]);
         localStorage.setItem(chatStorageKey, serialized);
-        localStorage.setItem('cms_ai_chatbot_memory_current', serialized);
         localStorage.removeItem(draftStorageKey);
-        localStorage.removeItem('cms_ai_chatbot_draft_current');
       } catch {}
     }
   };
