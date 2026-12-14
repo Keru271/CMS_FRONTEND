@@ -43,7 +43,7 @@ import {
   Hash,
   AlignLeft,
   Search,
-  Instagram,
+  Camera as Instagram,
   Sparkles,
   Wand2,
   AlertCircle,
