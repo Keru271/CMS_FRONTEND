@@ -123,6 +123,7 @@ export const OnboardingWizard: React.FC = () => {
       if (params.get('from') === 'agency' || sessionStorage.getItem('miordr_from_agency') === '1') {
         sessionStorage.setItem('miordr_from_agency', '1');
         setIsFromAgency(true);
+
       }
     }
   }, []);
@@ -423,7 +424,7 @@ export const OnboardingWizard: React.FC = () => {
 
       {/* Main Wizard Container */}
       <main className="max-w-4xl w-full mx-auto px-6 py-8 md:py-10 flex-1 flex flex-col justify-center space-y-6">
-        
+
         {/* Header Hero Banner */}
         <div className="p-6 sm:p-8 rounded-2xl bg-zinc-50 text-zinc-950 border-2 border-zinc-200 shadow-sm relative overflow-hidden">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -478,17 +479,15 @@ export const OnboardingWizard: React.FC = () => {
                   if (s.step < currentStep) setCurrentStep(s.step);
                 }}
                 disabled={s.step > currentStep}
-                className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-center transition-all ${
-                  isCurrent
+                className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-center transition-all ${isCurrent
                     ? 'bg-black text-white border-2 border-black shadow-sm scale-[1.02]'
                     : isDone
                       ? 'bg-zinc-50 border-zinc-300 text-zinc-800 hover:border-zinc-400 cursor-pointer'
                       : 'bg-zinc-50/50 border-zinc-200 text-zinc-400 cursor-not-allowed opacity-60'
-                }`}
+                  }`}
               >
-                <div className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-black font-mono ${
-                  isCurrent ? 'bg-white text-black' : isDone ? 'bg-emerald-100 border border-emerald-300 text-emerald-800' : 'bg-zinc-200 text-zinc-500'
-                }`}>
+                <div className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-black font-mono ${isCurrent ? 'bg-white text-black' : isDone ? 'bg-emerald-100 border border-emerald-300 text-emerald-800' : 'bg-zinc-200 text-zinc-500'
+                  }`}>
                   {isDone ? <Check className="w-3.5 h-3.5" /> : s.step}
                 </div>
                 <span className={`text-xs uppercase tracking-wider hidden sm:inline-block ${isCurrent ? 'font-black text-white' : 'font-bold text-zinc-700'}`}>{s.title}</span>
@@ -597,11 +596,10 @@ export const OnboardingWizard: React.FC = () => {
                           key={cat.id}
                           type="button"
                           onClick={() => setFormData({ ...formData, category: cat.name })}
-                          className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition-all cursor-pointer ${
-                            isSelected
+                          className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition-all cursor-pointer ${isSelected
                               ? 'bg-zinc-100 border-2 border-black text-zinc-950 shadow-sm'
                               : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50'
-                          }`}
+                            }`}
                         >
                           <span className="text-xl">{cat.icon}</span>
                           <span className={`text-xs truncate ${isSelected ? 'font-black text-black' : 'font-bold'}`}>{cat.name}</span>
@@ -645,11 +643,10 @@ export const OnboardingWizard: React.FC = () => {
                           key={cur.code}
                           type="button"
                           onClick={() => setFormData({ ...formData, currency: cur.code })}
-                          className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                            isSelected
+                          className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${isSelected
                               ? 'bg-zinc-100 border-2 border-black text-zinc-950 shadow-sm'
                               : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50'
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center gap-2">
                             <span className="text-lg">{cur.flag}</span>
@@ -844,11 +841,10 @@ export const OnboardingWizard: React.FC = () => {
                           key={thSlug}
                           type="button"
                           onClick={() => setFormData({ ...formData, theme: thSlug })}
-                          className={`p-4 rounded-xl border text-left flex flex-col justify-between gap-3 transition-all cursor-pointer ${
-                            isSelected
+                          className={`p-4 rounded-xl border text-left flex flex-col justify-between gap-3 transition-all cursor-pointer ${isSelected
                               ? 'bg-zinc-50 border-2 border-black text-zinc-950 shadow-md ring-1 ring-black'
                               : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50'
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -857,18 +853,16 @@ export const OnboardingWizard: React.FC = () => {
                                 style={{ backgroundColor: th.accentColor || '#3B82F6' }}
                               />
                               <span
-                                className={`text-sm font-bold truncate ${
-                                  isSelected ? 'text-black' : 'text-zinc-900'
-                                }`}
+                                className={`text-sm font-bold truncate ${isSelected ? 'text-black' : 'text-zinc-900'
+                                  }`}
                               >
                                 {th.name}
                               </span>
                             </div>
                             {th.badge ? (
                               <span
-                                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md ${
-                                  isSelected ? 'bg-black text-white' : 'bg-zinc-100 text-zinc-600'
-                                }`}
+                                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md ${isSelected ? 'bg-black text-white' : 'bg-zinc-100 text-zinc-600'
+                                  }`}
                               >
                                 {th.badge}
                               </span>
