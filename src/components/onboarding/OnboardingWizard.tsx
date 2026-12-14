@@ -115,6 +115,18 @@ export const OnboardingWizard: React.FC = () => {
     };
   }, []);
 
+  const [isFromAgency, setIsFromAgency] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('from') === 'agency' || sessionStorage.getItem('miordr_from_agency') === '1') {
+        sessionStorage.setItem('miordr_from_agency', '1');
+        setIsFromAgency(true);
+      }
+    }
+  }, []);
+
   // Form State
   const [formData, setFormData] = useState({
     // Step 1: Identity
@@ -554,7 +566,7 @@ export const OnboardingWizard: React.FC = () => {
                 </div>
 
                 {/* Agency Partner Key (Only shown when coming from Agency Portal) */}
-                {typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('from') === 'agency' && (
+                {isFromAgency && (
                   <div className="space-y-1.5">
                     <label className="block text-xs font-mono font-bold text-zinc-800 uppercase tracking-wide">
                       Agency Partner Key

@@ -15,6 +15,12 @@ function OnboardingGuard() {
 
     async function checkDbOnboardingStatus() {
       try {
+        if (typeof window !== 'undefined') {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('from') === 'agency') {
+            sessionStorage.setItem('miordr_from_agency', '1');
+          }
+        }
         const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
         if (!token) {
           router.replace('/login');
