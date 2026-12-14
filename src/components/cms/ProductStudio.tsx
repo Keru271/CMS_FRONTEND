@@ -1461,28 +1461,112 @@ export const ProductStudio: React.FC = () => {
                         <ExternalLink className="w-2.5 h-2.5 opacity-60" />
                       </a>
                     </div>
-                    <DragDropUpload
-                      folder="products"
-                      fileType="PRODUCT_IMAGE"
-                      label="Product Cover Image"
-                      currentUrl={(formData.images && formData.images[0]) || ''}
-                      onUploadComplete={(url) => setFormData({ ...formData, images: [url] })}
-                      hint="JPG, PNG, or WebP (max 5MB)"
-                      previewShape="square"
-                      maxSizeMB={5}
-                    />
-                    <div className="space-y-1">
-                      <label className="block text-[11px] font-bold text-slate-500">
-                        Or paste image URL
-                      </label>
-                      <input
-                        type="text"
-                        value={(formData.images && formData.images[0]) || ''}
-                        onChange={(e) => setFormData({ ...formData, images: [e.target.value] })}
-                        placeholder="https://images.unsplash.com/..."
-                        className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-mono font-semibold"
-                      />
-                    </div>
+                    {(() => {
+                      const currentImages = (formData.images || []).filter(Boolean).slice(0, 5);
+                      return (
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                            <span>Product Gallery ({currentImages.length} / 5 images)</span>
+                            {currentImages.length > 0 && (
+                              <span className="text-[10px] text-slate-400">First image is used as cover</span>
+                            )}
+                          </div>
+
+                          {currentImages.length > 0 && (
+                            <div className="grid grid-cols-5 gap-2">
+                              {currentImages.map((imgUrl, idx) => (
+                                <div
+                                  key={`${imgUrl}-${idx}`}
+                                  className="relative group aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent"
+                                >
+                                  <img
+                                    src={imgUrl}
+                                    alt={`Product image ${idx + 1}`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                  {idx === 0 && (
+                                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-bold">
+                                      Cover
+                                    </span>
+                                  )}
+                                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 p-1">
+                                    {idx > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const reordered = [
+                                            imgUrl,
+                                            ...currentImages.filter((_, i) => i !== idx),
+                                          ];
+                                          setFormData({ ...formData, images: reordered });
+                                        }}
+                                        className="px-1.5 py-0.5 rounded bg-white text-slate-900 text-[9px] font-bold cursor-pointer"
+                                      >
+                                        Set Cover
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const remaining = currentImages.filter((_, i) => i !== idx);
+                                        setFormData({ ...formData, images: remaining });
+                                      }}
+                                      className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold cursor-pointer"
+                                    >
+                                      Remove
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {currentImages.length < 5 && (
+                            <>
+                              <DragDropUpload
+                                folder="products"
+                                fileType="PRODUCT_IMAGE"
+                                label={currentImages.length === 0 ? 'Product Cover Image' : `Add Image (${currentImages.length + 1}/5)`}
+                                currentUrl=""
+                                onUploadComplete={(url) => {
+                                  if (!url) return;
+                                  setFormData({
+                                    ...formData,
+                                    images: [...currentImages, url].slice(0, 5),
+                                  });
+                                }}
+                                hint="JPG, PNG, or WebP (max 5MB, up to 5 images)"
+                                previewShape="square"
+                                maxSizeMB={5}
+                              />
+                              <div className="space-y-1">
+                                <label className="block text-[11px] font-bold text-slate-500">
+                                  Or paste image URL and press Enter
+                                </label>
+                                <input
+                                  type="text"
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault();
+                                      const val = e.currentTarget.value.trim();
+                                      if (val && currentImages.length < 5) {
+                                        setFormData({
+                                          ...formData,
+                                          images: [...currentImages, val].slice(0, 5),
+                                        });
+                                        e.currentTarget.value = '';
+                                      }
+                                    }
+                                  }}
+                                  placeholder="https://images.unsplash.com/..."
+                                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-mono font-semibold"
+                                />
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
