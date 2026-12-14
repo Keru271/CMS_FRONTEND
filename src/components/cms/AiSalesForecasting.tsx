@@ -465,165 +465,44 @@ export const AiSalesForecasting: React.FC<AiSalesForecastingProps> = ({ initialH
           </div>
         </div>
 
-        {/* The Responsive SVG Curve */}
-        <div className="relative w-full overflow-hidden">
-          <svg
-            viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-            className="w-full h-auto select-none"
-            onMouseLeave={() => setHoveredPoint(null)}
-          >
-            <defs>
-              <linearGradient id="forecastAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#6366f1" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
-              </linearGradient>
-              <linearGradient id="confidenceBandGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#818cf8" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#818cf8" stopOpacity="0.05" />
-              </linearGradient>
-            </defs>
-
-            {/* Grid lines */}
-            {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
-              const y = padding.top + innerHeight * (1 - ratio);
-              const val = chartScale.minVal + ratio * (chartScale.maxVal - chartScale.minVal);
-              return (
-                <g key={i}>
-                  <line
-                    x1={padding.left}
-                    y1={y}
-                    x2={chartWidth - padding.right}
-                    y2={y}
-                    stroke="currentColor"
-                    className="text-slate-100 dark:text-slate-800"
-                    strokeDasharray="3 3"
-                  />
-                  <text
-                    x={padding.left - 8}
-                    y={y + 3}
-                    textAnchor="end"
-                    className="text-[9px] fill-slate-400 font-mono"
-                  >
-                    {activeChartMetric === 'revenue'
-                      ? `${currencySymbol}${Math.round(val >= 1000 ? val / 1000 : val)}${val >= 1000 ? 'k' : ''}`
-                      : Math.round(val)}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Split boundary marker between actuals and forecast */}
-            {splitX !== undefined && (
-              <g>
-                <line
-                  x1={splitX}
-                  y1={padding.top}
-                  x2={splitX}
-                  y2={padding.top + innerHeight}
-                  stroke="#6366f1"
-                  strokeWidth="1.5"
-                  strokeDasharray="4 4"
-                  opacity="0.6"
-                />
-                <rect
-                  x={splitX - 38}
-                  y={padding.top - 18}
-                  width="76"
-                  height="16"
-                  rx="4"
-                  className="fill-indigo-50 dark:fill-indigo-950 stroke stroke-indigo-200 dark:stroke-indigo-800"
-                />
-                <text
-                  x={splitX}
-                  y={padding.top - 7}
-                  textAnchor="middle"
-                  className="text-[9px] font-bold fill-indigo-600 dark:fill-indigo-400"
-                >
-                  TODAY →
-                </text>
-              </g>
-            )}
-
-            {/* Shaded Confidence Interval Band */}
-            {confidenceBandPath && (
-              <path d={confidenceBandPath} fill="url(#confidenceBandGrad)" />
-            )}
-
-            {/* Projected Area Fill */}
-            {projectedAreaPath && (
-              <path d={projectedAreaPath} fill="url(#forecastAreaGrad)" />
-            )}
-
-            {/* Historical Actual Line */}
-            {historicalLinePath && (
-              <path
-                d={historicalLinePath}
-                fill="none"
-                stroke="#94a3b8"
-                strokeWidth="2"
-                strokeDasharray="3 3"
-                strokeLinecap="round"
-              />
-            )}
-
-            {/* Projected Forecast Line */}
-            {projectedLinePath && (
-              <path
-                d={projectedLinePath}
-                fill="none"
-                stroke="#6366f1"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            )}
-
-            {/* Interactive Data Points & Hover Targets */}
+        {/* Interactive Forecast Bar Chart */}
+        <div className="relative w-full overflow-hidden" onMouseLeave={() => setHoveredPoint(null)}>
+          <div className="h-56 flex items-end gap-1 pt-8 pb-2 px-2 border-b border-slate-200 dark:border-slate-800">
             {chartScale.coords.map((c, i) => {
+              const range = Math.max(1, chartScale.maxVal - chartScale.minVal);
+              const val = activeChartMetric === 'revenue' ? c.point.revenueExpected : c.point.ordersExpected;
+              const pct = Math.max(8, Math.round(((val - chartScale.minVal) / range) * 100));
               const isSelected = hoveredPoint?.date === c.point.date;
+
               return (
-                <g key={i} className="cursor-pointer">
-                  {/* Invisible wide hit area */}
-                  <circle
-                    cx={c.x}
-                    cy={c.y}
-                    r="12"
-                    fill="transparent"
-                    onMouseEnter={() => setHoveredPoint(c.point)}
+                <div
+                  key={i}
+                  onMouseEnter={() => setHoveredPoint(c.point)}
+                  className="flex-1 h-full flex flex-col justify-end items-center cursor-pointer group"
+                >
+                  <div
+                    className={`w-full rounded-t-sm transition-opacity ${
+                      c.point.type === 'HISTORICAL'
+                        ? isSelected
+                          ? 'bg-slate-500'
+                          : 'bg-slate-400/80 group-hover:bg-slate-500'
+                        : isSelected
+                        ? 'bg-indigo-500'
+                        : 'bg-indigo-600/80 group-hover:bg-indigo-500'
+                    }`}
+                    style={{ height: `${pct}%` }}
                   />
-                  {/* Visible point circle */}
-                  {(isSelected || i % 4 === 0 || i === chartScale.coords.length - 1) && (
-                    <circle
-                      cx={c.x}
-                      cy={c.y}
-                      r={isSelected ? '5' : '3'}
-                      className={`${
-                        c.point.type === 'HISTORICAL'
-                          ? 'fill-slate-400 stroke-white dark:stroke-slate-900'
-                          : 'fill-indigo-600 stroke-white dark:stroke-slate-900'
-                      }`}
-                      strokeWidth="2"
-                    />
-                  )}
-                </g>
+                </div>
               );
             })}
-
-            {/* X-axis date labels */}
+          </div>
+          <div className="flex justify-between text-[10px] font-mono text-slate-400 pt-2 px-2">
             {chartScale.coords
               .filter((_, i) => i % Math.max(1, Math.floor(chartScale.coords.length / 7)) === 0)
               .map((c, i) => (
-                <text
-                  key={i}
-                  x={c.x}
-                  y={chartHeight - 12}
-                  textAnchor="middle"
-                  className="text-[9px] fill-slate-400 font-medium"
-                >
-                  {c.point.dayLabel}
-                </text>
+                <span key={i}>{c.point.dayLabel}</span>
               ))}
-          </svg>
+          </div>
 
           {/* Floating Tooltip */}
           {hoveredPoint && (

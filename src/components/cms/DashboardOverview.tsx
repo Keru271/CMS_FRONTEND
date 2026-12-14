@@ -713,18 +713,22 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           )}
         </div>
 
-        {/* SVG Graph Visualization / Alt Text */}
+        {/* Bar Chart Visualization */}
         <div className="pt-4">
-          <div className="relative h-44 w-full">
-            <svg viewBox="0 0 300 80" className="w-full h-full overflow-visible">
-              <path
-                d={activeChart.pathD}
-                fill="none"
-                className="stroke-sky-600 dark:stroke-white"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </svg>
+          <div className="grid grid-cols-7 gap-3 items-end h-44 w-full pb-2">
+            {activeChart.points.map((pt, i) => {
+              const maxVal = Math.max(...activeChart.points.map((p) => p.val), 1);
+              const pct = Math.max(8, Math.round((pt.val / maxVal) * 100));
+              return (
+                <div key={i} className="h-full flex flex-col justify-end items-center">
+                  <div
+                    className="w-full max-w-[36px] rounded-t-lg bg-sky-600/85 dark:bg-cyan-400/85 transition-opacity hover:opacity-100"
+                    style={{ height: `${pct}%` }}
+                    title={`${pt.day}: ${pt.label}`}
+                  />
+                </div>
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-7 text-center text-xs font-sans font-medium text-slate-500 dark:text-[#98989D] border-t border-slate-200 dark:border-[#2C2C2E]/60 pt-3">

@@ -28,6 +28,8 @@ import {
   FolderTree,
   Video,
   ImageIcon,
+  ArrowUp,
+  Square,
 } from 'lucide-react';
 import './PromptBar.css';
 
@@ -190,55 +192,16 @@ const parseToken = (draft: string) => {
 
   function SendGlyph({
     busy,
-    morphDuration = 240,
-    squash = 0.12,
-    tilt = 8,
   }: {
     busy?: boolean;
     morphDuration?: number;
     squash?: number;
     tilt?: number;
   }) {
-    const reduce = useReducedMotion();
-    const svgRef = useRef<SVGSVGElement | null>(null);
-    const pathRef = useRef<SVGPathElement | null>(null);
-    const dir = useRef(busy ? 1 : -1);
-    const t = useMotionValue(busy ? 1 : 0);
-
-    useEffect(() => {
-      const target = busy ? 1 : 0;
-      dir.current = busy ? 1 : -1;
-      if (t.get() === target) return undefined;
-      const controls = animate(
-        t,
-        target,
-        reduce ? { duration: 0 } : { duration: morphDuration / 1000, ease: EASE_IN_OUT }
-      );
-      return () => controls.stop();
-    }, [busy, morphDuration, reduce, t]);
-
-    useMotionValueEvent(t, 'change', (v) => {
-      pathRef.current?.setAttribute('d', pathAt(ARROW_UP, SQUARE, v));
-      const goo = reduce ? 0 : Math.sin(v * Math.PI);
-      const sx = 1 - squash * goo;
-      if (svgRef.current) {
-        svgRef.current.style.transform = goo ? `rotate(${dir.current * tilt * goo}deg) scale(${sx}, ${1 / sx})` : '';
-      }
-    });
-
-    return (
-      <svg
-        ref={svgRef}
-        className="prompt-bar__glyph"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="currentColor"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      >
-        <path ref={pathRef} d={pathAt(ARROW_UP, SQUARE, t.get())} />
-      </svg>
+    return busy ? (
+      <Square className="prompt-bar__glyph w-3.5 h-3.5 fill-current" aria-hidden="true" />
+    ) : (
+      <ArrowUp className="prompt-bar__glyph w-4 h-4" aria-hidden="true" />
     );
   }
 

@@ -411,119 +411,50 @@ export const AiPricingInsights: React.FC<AiPricingInsightsProps> = ({ onSwitchTo
             </div>
           </div>
 
-          {/* Responsive SVG Chart */}
-          <div className="relative w-full overflow-hidden">
-            <svg
-              viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-              className="w-full h-auto select-none"
-              onMouseLeave={() => setHoveredPoint(null)}
-            >
-              <defs>
-                <linearGradient id="profitGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#10b981" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-
-              {/* Grid Lines */}
-              {[0, 0.33, 0.66, 1].map((ratio, i) => {
-                const y = padding.top + innerHeight * (1 - ratio);
-                const val = chartScale.minProfit + ratio * (chartScale.maxProfit - chartScale.minProfit);
-                return (
-                  <g key={i}>
-                    <line
-                      x1={padding.left}
-                      y1={y}
-                      x2={chartWidth - padding.right}
-                      y2={y}
-                      stroke="currentColor"
-                      className="text-slate-100 dark:text-slate-800"
-                      strokeDasharray="3 3"
-                    />
-                    <text
-                      x={padding.left - 8}
-                      y={y + 3}
-                      textAnchor="end"
-                      className="text-[9px] fill-slate-400 font-mono"
-                    >
-                      {currencySymbol}{Math.round(val >= 1000 ? val / 1000 : val)}{val >= 1000 ? 'k' : ''}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Profit Area */}
-              {profitAreaPath && <path d={profitAreaPath} fill="url(#profitGrad)" />}
-
-              {/* Profit Line */}
-              {profitLinePath && (
-                <path
-                  d={profitLinePath}
-                  fill="none"
-                  stroke="#10b981"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              )}
-
-              {/* Interactive Points */}
+          {/* Interactive Profit Curve Bar Chart */}
+          <div className="relative w-full overflow-hidden" onMouseLeave={() => setHoveredPoint(null)}>
+            <div className="h-56 flex items-end gap-1.5 pt-8 pb-2 px-2 border-b border-slate-200 dark:border-slate-800">
               {chartScale.coords.map((c, i) => {
+                const range = Math.max(1, chartScale.maxProfit - chartScale.minProfit);
+                const pct = Math.max(8, Math.round(((c.data.profit - chartScale.minProfit) / range) * 100));
                 const isSelected = hoveredPoint?.price === c.data.price;
                 const isSweet = c.data.isSweetSpot;
                 const isSimulated = Math.abs(simulatedPrice - c.data.price) < (sliderMax - sliderMin) / 16;
 
                 return (
-                  <g key={i} className="cursor-pointer" onClick={() => handleSimulate(c.data.price)}>
-                    <circle
-                      cx={c.x}
-                      cy={c.y}
-                      r="12"
-                      fill="transparent"
-                      onMouseEnter={() => setHoveredPoint(c.data)}
-                    />
-                    {isSweet && (
-                      <circle
-                        cx={c.x}
-                        cy={c.y}
-                        r="9"
-                        fill="#10b981"
-                        fillOpacity="0.2"
-                        className="animate-ping"
-                      />
-                    )}
-                    <circle
-                      cx={c.x}
-                      cy={c.y}
-                      r={isSweet ? '6' : isSelected || isSimulated ? '5' : '3'}
-                      className={`${
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => handleSimulate(c.data.price)}
+                    onMouseEnter={() => setHoveredPoint(c.data)}
+                    className="flex-1 h-full flex flex-col justify-end items-center group cursor-pointer focus:outline-none"
+                    title={`${currencySymbol}${c.data.price.toLocaleString()}: ${currencySymbol}${c.data.profit.toLocaleString()} profit`}
+                  >
+                    <div
+                      className={`w-full rounded-t-md transition-opacity ${
                         isSweet
-                          ? 'fill-emerald-500 stroke-white dark:stroke-slate-900'
+                          ? 'bg-emerald-500'
                           : isSimulated
-                          ? 'fill-indigo-600 stroke-white dark:stroke-slate-900'
-                          : 'fill-emerald-600 stroke-white dark:stroke-slate-900'
+                          ? 'bg-indigo-600'
+                          : isSelected
+                          ? 'bg-emerald-400'
+                          : 'bg-emerald-600/75 group-hover:bg-emerald-500'
                       }`}
-                      strokeWidth="2"
+                      style={{ height: `${pct}%` }}
                     />
-                  </g>
+                  </button>
                 );
               })}
-
-              {/* X-axis labels */}
+            </div>
+            <div className="flex justify-between text-[10px] font-mono text-slate-400 pt-2 px-2">
               {chartScale.coords
                 .filter((_, i) => i % 3 === 0 || i === chartScale.coords.length - 1)
                 .map((c, i) => (
-                  <text
-                    key={i}
-                    x={c.x}
-                    y={chartHeight - 10}
-                    textAnchor="middle"
-                    className="text-[9px] fill-slate-400 font-medium"
-                  >
+                  <span key={i}>
                     {currencySymbol}{c.data.price.toLocaleString()}
-                  </text>
+                  </span>
                 ))}
-            </svg>
+            </div>
 
             {/* Hover Tooltip */}
             {hoveredPoint && (

@@ -1,78 +1,95 @@
+/* Hallmark · v2.0.0 · target: cms-frontend · mode: redesign · depth: full · genre: modern-minimal · theme: brand (slate-tinted paper, deep ink, Plus Jakarta Sans + Inter) */
+/* Critique: Preserves the light/dark dashboard theme system and modal scroll lock while moving all dark literals into :root tokens, replacing stock Tailwind swatches, removing 100vw/overflow-x: hidden, and adding instant focus-visible and reduced-motion rules. */
+
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, [data-theme="dark"], .dark *, [data-theme="dark"] *));
 
 :root {
-  /* Light Mode Color Tokens (Default - Technical Dashboard per design.md) */
-  --bg-primary: #F8FAFC;
-  --surface-card: #FFFFFF;
-  --surface-card-hover: #F1F5F9;
-  --accent-primary: #0F172A;
-  --accent-alert: #DC2626;
-  --accent-secondary: #16A34A;
-  --border-subtle: #E2E8F0;
-  --text-primary: #0F172A;
-  --text-secondary: #64748B;
+  /* Light Mode Color Tokens */
+  --bg-primary: #F7F9FC;
+  --surface-card: #FDFEFF;
+  --surface-card-hover: #EFF3F8;
+  --accent-primary: #0E1726;
+  --accent-alert: #B91C1C;
+  --accent-secondary: #15803D;
+  --border-subtle: #DCE3EC;
+  --text-primary: #0E1726;
+  --text-secondary: #526075;
   --alert-bg: #FEF2F2;
+  --focus-ring: 0 0 0 3px rgba(14, 23, 38, 0.22);
 
-  --background: #F8FAFC;
-  --foreground: #0F172A;
-  --card: #FFFFFF;
-  --card-foreground: #0F172A;
-  --card-border: #E2E8F0;
-  --primary: #0F172A;
-  --primary-foreground: #FFFFFF;
-  --primary-hover: #1E293B;
-  --secondary: #E2E8F0;
-  --secondary-foreground: #0F172A;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --accent: #0F172A;
-  --accent-foreground: #FFFFFF;
-  --danger: #DC2626;
-  --danger-foreground: #FFFFFF;
-  --success: #16A34A;
-  --border: #E2E8F0;
-  --input-bg: #FFFFFF;
-  --input-border: #CBD5E1;
-  --input-focus: #0F172A;
+  --background: #F7F9FC;
+  --foreground: #0E1726;
+  --card: #FDFEFF;
+  --card-foreground: #0E1726;
+  --card-border: #DCE3EC;
+  --primary: #0E1726;
+  --primary-foreground: #FDFEFF;
+  --primary-hover: #1B283C;
+  --secondary: #DCE3EC;
+  --secondary-foreground: #0E1726;
+  --muted: #EFF3F8;
+  --muted-foreground: #526075;
+  --accent: #0E1726;
+  --accent-foreground: #FDFEFF;
+  --danger: #B91C1C;
+  --danger-foreground: #FDFEFF;
+  --success: #15803D;
+  --border: #DCE3EC;
+  --input-bg: #FDFEFF;
+  --input-border: #C5D0DF;
+  --input-focus: #0E1726;
+
+  /* Dark Mode Token Definitions */
+  --dark-bg-primary: #111317;
+  --dark-surface-card: #1A1D24;
+  --dark-surface-card-hover: #232730;
+  --dark-accent-primary: #22D3EE;
+  --dark-accent-alert: #F87171;
+  --dark-accent-secondary: #4ADE80;
+  --dark-border-subtle: #2A2E38;
+  --dark-text-primary: #F4F7FB;
+  --dark-text-secondary: #9CA3B4;
+  --dark-alert-bg: #36191B;
+  --dark-primary-hover: #0EA5C6;
+  --dark-input-bg: #15181E;
 }
 
 .dark,
 [data-theme='dark'] {
-  /* WattVision Dark Mode Color Tokens */
-  --bg-primary: #121212;
-  --surface-card: #1E1E1E;
-  --surface-card-hover: #252525;
-  --accent-primary: #00E5FF;
-  --accent-alert: #FF453A;
-  --accent-secondary: #32D74B;
-  --border-subtle: #2C2C2E;
-  --text-primary: #FFFFFF;
-  --text-secondary: #98989D;
-  --alert-bg: #3A1C1C;
+  --bg-primary: var(--dark-bg-primary);
+  --surface-card: var(--dark-surface-card);
+  --surface-card-hover: var(--dark-surface-card-hover);
+  --accent-primary: var(--dark-accent-primary);
+  --accent-alert: var(--dark-accent-alert);
+  --accent-secondary: var(--dark-accent-secondary);
+  --border-subtle: var(--dark-border-subtle);
+  --text-primary: var(--dark-text-primary);
+  --text-secondary: var(--dark-text-secondary);
+  --alert-bg: var(--dark-alert-bg);
 
-  --background: #121212;
-  --foreground: #FFFFFF;
-  --card: #1E1E1E;
-  --card-foreground: #FFFFFF;
-  --card-border: #2C2C2E;
-  --primary: #00E5FF;
-  --primary-foreground: #121212;
-  --primary-hover: #00b4cc;
-  --secondary: #2C2C2E;
-  --secondary-foreground: #FFFFFF;
-  --muted: #1E1E1E;
-  --muted-foreground: #98989D;
-  --accent: #00E5FF;
-  --accent-foreground: #121212;
-  --danger: #FF453A;
-  --danger-foreground: #FFFFFF;
-  --success: #32D74B;
-  --border: #2C2C2E;
-  --input-bg: #161616;
-  --input-border: #2C2C2E;
-  --input-focus: #00E5FF;
+  --background: var(--dark-bg-primary);
+  --foreground: var(--dark-text-primary);
+  --card: var(--dark-surface-card);
+  --card-foreground: var(--dark-text-primary);
+  --card-border: var(--dark-border-subtle);
+  --primary: var(--dark-accent-primary);
+  --primary-foreground: var(--dark-bg-primary);
+  --primary-hover: var(--dark-primary-hover);
+  --secondary: var(--dark-border-subtle);
+  --secondary-foreground: var(--dark-text-primary);
+  --muted: var(--dark-surface-card);
+  --muted-foreground: var(--dark-text-secondary);
+  --accent: var(--dark-accent-primary);
+  --accent-foreground: var(--dark-bg-primary);
+  --danger: var(--dark-accent-alert);
+  --danger-foreground: var(--dark-text-primary);
+  --success: var(--dark-accent-secondary);
+  --border: var(--dark-border-subtle);
+  --input-bg: var(--dark-input-bg);
+  --input-border: var(--dark-border-subtle);
+  --input-focus: var(--dark-accent-primary);
 }
 
 @theme inline {
@@ -121,12 +138,31 @@
   font-family: var(--font-plus-jakarta), var(--font-heading), ui-sans-serif, system-ui, sans-serif;
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
   background: var(--bg-primary);
   color: var(--text-primary);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  font-family: var(--font-sans);
+  overflow-x: clip;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::selection {
+  background: var(--accent-primary);
+  color: var(--primary-foreground);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+button:active,
+[role="button"]:active {
+  transform: translateY(1px);
 }
 
 /* ─── Global Modal Scroll Lock & 100% Height Coverage ─────────────────────────
@@ -137,7 +173,8 @@ body {
    ─────────────────────────────────────────────────────────────────────────── */
 html.modal-open,
 body.modal-open {
-  overflow: hidden !important;
+  overflow-x: clip !important;
+  overflow-y: clip !important;
   height: 100% !important;
   min-height: 100% !important;
   max-height: 100% !important;
@@ -153,7 +190,6 @@ body.modal-open {
 .modal-open .fixed.inset-0[class*="z-50"],
 .modal-open .fixed.inset-0[class*="z-60"] {
   width: 100% !important;
-  width: 100vw !important;
   height: 100% !important;
   height: 100vh !important;
   height: 100dvh !important;
@@ -167,7 +203,7 @@ body.modal-open {
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
-  overflow: hidden !important;
+  overflow: clip !important;
 }
 
 /* Ensure inner scrollable containers inside open modals scroll smoothly with contained boundaries */
@@ -193,9 +229,18 @@ body.modal-open {
 .watt-alert {
   background-color: var(--alert-bg);
   color: var(--accent-alert);
-  border-left: 4px solid var(--accent-alert);
+  border: 1px solid var(--accent-alert);
   border-radius: 8px;
   padding: 12px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Adaptive Table Rows */
