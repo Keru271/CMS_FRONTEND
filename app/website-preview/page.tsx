@@ -138,6 +138,7 @@ function PreviewContent() {
     <iframe
       src={targetUrl}
       title="In-Browser WebContainer Preview"
+      allow="cross-origin-isolated"
       className="w-screen h-screen border-0 bg-white block"
     />
   );
