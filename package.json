@@ -15,6 +15,7 @@
     "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
+    "@codesandbox/sandpack-react": "^2.20.0",
     "@heroui/react": "^3.2.3",
     "@react-aria/ssr": "^3.10.1",
     "@react-aria/utils": "^3.34.1",
