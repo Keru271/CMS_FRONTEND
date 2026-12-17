@@ -98,7 +98,7 @@ export function WebsiteBuilderStudio() {
   // Builder Studio view state
   const [viewportMode, setViewportMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [previewPrivilegeEnabled, setPreviewPrivilegeEnabled] = useState<boolean>(true);
-  const [previewMode, setPreviewMode] = useState<'instant' | 'netlify'>('netlify');
+  const [previewMode, setPreviewMode] = useState<'instant' | 'netlify'>('instant');
   const [activePageSlug, setActivePageSlug] = useState('/');
   const [isDeployTriggering, setIsDeployTriggering] = useState(false);
   const [deployError, setDeployError] = useState<string | null>(null);
@@ -1155,11 +1155,16 @@ export function WebsiteBuilderStudio() {
     website.customDomain && website.domainStatus === 'active'
       ? `https://${website.customDomain}`
       : website.netlifyDeployUrl || `https://${website.subdomain}`;
-  const isInstantPreviewActive = previewPrivilegeEnabled && previewMode === 'instant';
+  const isSimulatedSite = Boolean(website.netlifyId?.startsWith('net_') || website.repoFullName?.startsWith('omnistore-org/'));
+  const hasPublishedLiveUrl = Boolean(
+    website.lastDeployStatus === 'success' &&
+    !isSimulatedSite &&
+    (website.netlifyDeployUrl || (website.customDomain && website.domainStatus === 'active'))
+  );
+  const isInstantPreviewActive = !hasPublishedLiveUrl || (previewPrivilegeEnabled && previewMode === 'instant');
   const instantPreviewUrl = `/website-preview?page=${encodeURIComponent(activePageSlug || '/')}${storeInfo?.id ? `&storeId=${encodeURIComponent(storeInfo.id)}` : ''}`;
   const netlifyLiveUrl = `${liveBaseUrl.replace(/\/+$/, '')}${activePageSlug === '/' ? '' : activePageSlug}`;
   const previewIframeUrl = isInstantPreviewActive ? instantPreviewUrl : netlifyLiveUrl;
-  const isSimulatedSite = Boolean(website.netlifyId?.startsWith('net_') || website.repoFullName?.startsWith('omnistore-org/'));
   const showPreviewBlockedOverlay = !isInstantPreviewActive && !forcePreviewIframe && (isSimulatedSite || website.lastDeployStatus === 'failed');
 
   const getQuickSeeds = () => {
@@ -1363,7 +1368,7 @@ export function WebsiteBuilderStudio() {
 
         {/* Right Segment: Instant/Live Toggle + Share + Storefront AI + Publish */}
         <div className="flex items-center gap-2 shrink-0">
-          {previewPrivilegeEnabled && (
+          {previewPrivilegeEnabled && hasPublishedLiveUrl && (
             <div className="hidden xl:flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5 text-[11px] font-medium">
               <button
                 type="button"
@@ -1605,7 +1610,7 @@ export function WebsiteBuilderStudio() {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                    {previewPrivilegeEnabled && (
+                    {previewPrivilegeEnabled && hasPublishedLiveUrl && (
                       <button
                         onClick={() => {
                           setPreviewMode('instant');

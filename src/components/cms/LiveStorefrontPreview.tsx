@@ -550,52 +550,60 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                 if (sec.type === 'hero' || sec.type === 'HeroBanner') {
                   const heroBg = p.bgColor || p.backgroundColor || '#0f172a';
                   const heroText = p.textColor || '#ffffff';
-                  const ctaBg = p.ctaBgColor || p.buttonColor || p.accentColor || accentColor;
+                  const bgImg = p.bgImageUrl || p.backgroundUrl;
+                  const ctaBg = p.ctaBgColor || p.buttonColor || p.accentColor || accentColor || '#0f172a';
                   const ctaTextCol = p.ctaTextColor || p.buttonTextColor || '#ffffff';
                   const fontCls = p.fontStyle === 'serif' ? 'font-serif' : p.fontStyle === 'mono' ? 'font-mono' : '';
                   const btnRadius = p.ctaRounded === 'full' ? 'rounded-full' : p.ctaRounded === 'none' ? 'rounded-none' : 'rounded-xl';
                   return (
                     <section
-                      className={`relative py-24 md:py-32 px-6 overflow-hidden flex items-center justify-center ${fontCls}`}
-                      style={{ backgroundColor: heroBg, color: heroText }}
+                      className={`relative py-20 sm:py-28 px-4 sm:px-6 overflow-hidden flex items-center justify-center ${
+                        bgImg ? 'bg-slate-900 text-white' : 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white'
+                      } ${fontCls}`}
+                      style={bgImg ? { backgroundColor: heroBg, color: heroText } : { color: heroText }}
                     >
-                      {p.backgroundUrl && (
+                      {bgImg && (
                         <img
-                          src={p.backgroundUrl}
+                          src={bgImg}
                           alt={p.headline || p.heading || 'Hero'}
-                          className="absolute inset-0 w-full h-full object-cover"
+                          className="absolute inset-0 w-full h-full object-cover opacity-35"
                         />
                       )}
-                      <div
-                        className="absolute inset-0 bg-black"
-                        style={{ opacity: Number(p.overlayOpacity ?? 45) / 100 }}
-                      />
-                      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-5">
-                        {(p.badgeText || p.eyebrow) && (
-                          <span className="inline-block px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] font-bold uppercase tracking-[0.2em]">
-                            {p.badgeText || p.eyebrow}
-                          </span>
-                        )}
-                        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+                      <div className="relative z-10 max-w-6xl mx-auto text-center space-y-5">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wider uppercase">
+                          {p.badgeText || p.eyebrow || storeName}
+                        </span>
+                        <h1 className="text-3xl sm:text-5xl font-black tracking-tight max-w-3xl mx-auto leading-tight">
                           {p.headline || p.heading || `${storeName} Collection`}
                         </h1>
-                        <p className="text-base md:text-lg opacity-85 max-w-2xl mx-auto leading-relaxed">
-                          {p.subheadline || p.subheading || 'Curated products engineered with timeless design.'}
+                        <p className="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto">
+                          {p.subheadline || p.subheading || 'Explore curated essentials crafted for everyday living.'}
                         </p>
-                        <div className="pt-2">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigateToSlug(p.ctaUrl || '/products');
-                            }}
-                            className={`inline-flex items-center gap-2 px-7 py-3.5 ${btnRadius} font-bold text-xs shadow-lg transition-transform hover:scale-105 cursor-pointer`}
-                            style={{ backgroundColor: ctaBg, color: ctaTextCol }}
-                          >
-                            <span>{p.ctaText || 'Shop New Arrivals'}</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
-                        </div>
+                        {!p.compact && (
+                          <div className="pt-2 flex flex-wrap justify-center gap-3">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigateToSlug(p.ctaUrl || '/products');
+                              }}
+                              className={`px-6 py-3 ${btnRadius} font-bold text-sm shadow-lg hover:opacity-95 transition cursor-pointer`}
+                              style={{ backgroundColor: ctaBg, color: ctaTextCol }}
+                            >
+                              {p.ctaText || 'Shop Collection'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigateToSlug('/products');
+                              }}
+                              className={`px-6 py-3 ${btnRadius} bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition cursor-pointer`}
+                            >
+                              Browse Catalog
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </section>
                   );
@@ -639,17 +647,26 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                       className={`px-6 py-14 transition-colors ${fontCls}`}
                       style={{ backgroundColor: secBg, color: secText }}
                     >
-                      <div className="max-w-7xl mx-auto space-y-8">
-                      <div className="text-center max-w-2xl mx-auto space-y-2">
-                        {(p.showBadge || p.badgeText) && p.badgeText && (
-                          <span className="inline-block px-3 py-1 rounded-full bg-slate-900/5 text-[10px] font-bold uppercase tracking-wider border border-current/15">
-                            {p.badgeText}
-                          </span>
-                        )}
-                        <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-                          {p.title || 'Trending Essentials'}
-                        </h2>
-                        {p.subtitle && <p className="text-sm opacity-75">{p.subtitle}</p>}
+                      <div className="max-w-6xl mx-auto space-y-8">
+                      <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                          <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                            {p.title || 'Featured Collection'}
+                          </h2>
+                          {p.subtitle && <p className="text-sm opacity-75 mt-1">{p.subtitle}</p>}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigateToSlug('/products');
+                          }}
+                          className="text-xs font-bold hover:underline cursor-pointer"
+                        >
+                          View All ({products.length}) &rarr;
+                        </button>
+                      </div>
+                      <div className="text-center max-w-2xl mx-auto">
                         {activeSlug === '/products' && categories.length > 0 && (
                           <div className="flex flex-wrap items-center justify-center gap-2 pt-3" onClick={(e) => e.stopPropagation()}>
                             <button
