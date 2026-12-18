@@ -46,6 +46,7 @@ import {
   CornerDownLeft,
   Wand2,
   AppWindow,
+  Building2,
 } from 'lucide-react';
 import { useCMSContext } from '@/src/context/CMSContext';
 import { useTheme } from '@/src/context/ThemeContext';
@@ -200,7 +201,17 @@ export const SpotlightSearchModal: React.FC<SpotlightSearchModalProps> = ({
         subtitle: 'Customer profiles, lifetime spend, order history & segmentation',
         path: '/customers',
         icon: Users,
-        keywords: ['crm', 'users', 'buyers', 'vip', 'wholesale', 'contacts'],
+        keywords: ['crm', 'users', 'buyers', 'vip', 'contacts'],
+      },
+      {
+        id: 'nav-b2b',
+        title: 'B2B & Wholesale Commerce',
+        subtitle: 'Company accounts, contract price lists, quotes, PO approvals & bulk CSV orders',
+        path: '/b2b',
+        icon: Building2,
+        badge: 'B2B',
+        badgeColor: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+        keywords: ['b2b', 'wholesale', 'companies', 'price list', 'purchase order', 'po', 'quote', 'rfq', 'csv', 'net terms'],
       },
       {
         id: 'nav-website',

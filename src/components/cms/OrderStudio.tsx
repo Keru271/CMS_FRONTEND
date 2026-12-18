@@ -544,7 +544,12 @@ export const OrderStudio: React.FC = () => {
                         className="hover:bg-slate-50/80 dark:hover:bg-accent/50 transition-colors"
                       >
                         <td className="py-4 px-6 font-mono font-black text-indigo-600 dark:text-indigo-400">
-                          #{o.orderNumber}
+                          <div>#{o.orderNumber}</div>
+                          {o.channelSource && o.channelSource !== 'D2C' && (
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-sans font-bold uppercase tracking-wide bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                              {o.channelSource.replace('-seller', '').replace('-supplier', '').replace('-marketplace', '')}
+                            </span>
+                          )}
                         </td>
                         <td className="py-4 px-6 text-slate-500 text-[11px] font-semibold">
                           {o.createdAt}
@@ -794,19 +799,33 @@ export const OrderStudio: React.FC = () => {
                     <span>Shipping Address & Logistics</span>
                   </h4>
                   <div className="space-y-1.5 text-xs text-slate-700 font-semibold">
-                    <div>
-                      <span className="font-extrabold text-slate-900 block">
-                        {selectedOrder.shippingAddress?.street || '742 Evergreen Terrace'}
-                      </span>
-                      <span className="text-slate-500 block">
-                        {selectedOrder.shippingAddress?.city || 'Springfield'},{' '}
-                        {selectedOrder.shippingAddress?.state || 'IL'}{' '}
-                        {selectedOrder.shippingAddress?.zip || '62704'}
-                      </span>
-                      <span className="text-slate-500 block">
-                        {selectedOrder.shippingAddress?.country || 'United States'}
-                      </span>
-                    </div>
+                    {selectedOrder.shippingAddress ? (
+                      <div>
+                        <span className="font-extrabold text-slate-900 block">
+                          {selectedOrder.shippingAddress.street || 'Address on file'}
+                        </span>
+                        {(selectedOrder.shippingAddress.city ||
+                          selectedOrder.shippingAddress.state ||
+                          selectedOrder.shippingAddress.zip) && (
+                          <span className="text-slate-500 block">
+                            {[
+                              selectedOrder.shippingAddress.city,
+                              selectedOrder.shippingAddress.state,
+                              selectedOrder.shippingAddress.zip,
+                            ]
+                              .filter(Boolean)
+                              .join(', ')}
+                          </span>
+                        )}
+                        {selectedOrder.shippingAddress.country && (
+                          <span className="text-slate-500 block">
+                            {selectedOrder.shippingAddress.country}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="text-slate-400 italic">No shipping address provided</div>
+                    )}
 
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                       <span className="text-slate-400">Tracking Number:</span>
@@ -841,15 +860,16 @@ export const OrderStudio: React.FC = () => {
                       return (
                         <div key={i} className="py-3 flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden border shrink-0">
-                              <img
-                                src={
-                                  item.image ||
-                                  'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg'
-                                }
-                                alt={productName}
-                                className="w-full h-full object-cover"
-                              />
+                            <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden border shrink-0 flex items-center justify-center">
+                              {item.image ? (
+                                <img
+                                  src={item.image}
+                                  alt={productName}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <Package className="w-5 h-5 text-slate-400" />
+                              )}
                             </div>
                             <div>
                               <span className="font-extrabold text-xs text-slate-900 block">
@@ -916,7 +936,11 @@ export const OrderStudio: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex justify-between font-black text-sm text-slate-900 pt-2 border-t border-slate-200">
-                    <span>Total Paid by Customer:</span>
+                    <span>
+                      {selectedOrder.paymentStatus === 'PAID'
+                        ? 'Total Paid by Customer:'
+                        : `Order Total (${selectedOrder.paymentStatus || 'PENDING'}):`}
+                    </span>
                     <span className="text-indigo-600 font-mono">
                       {formatPrice(selectedOrder.totalAmount, selectedOrder.currency)}{' '}
                       {selectedOrder.currency || storeCurrency}

@@ -145,7 +145,11 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
       );
     }
 
-    if (userRole === 'MANAGER') {
+    if (userRole === 'B2B_BUYER' || userRole === 'B2B_APPROVER') {
+      return path.startsWith('/b2b') || path.startsWith('/orders') || path.startsWith('/products');
+    }
+
+    if (userRole === 'MANAGER' || userRole === 'STORE_MANAGER') {
       return (
         path.startsWith('/products') ||
         path.startsWith('/website') ||
@@ -160,7 +164,8 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
         path.startsWith('/seo') ||
         path.startsWith('/forms') ||
         path.startsWith('/blog') ||
-        path.startsWith('/ai-builder')
+        path.startsWith('/ai-builder') ||
+        path.startsWith('/b2b')
       );
     }
 
@@ -220,6 +225,7 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
     if (userRole === 'FULFILLMENT') return '/orders';
     if (userRole === 'SUPPORT') return '/customers';
     if (userRole === 'EDITOR') return '/website';
+    if (userRole === 'B2B_BUYER' || userRole === 'B2B_APPROVER') return '/b2b';
     return '/dashboard';
   };
 

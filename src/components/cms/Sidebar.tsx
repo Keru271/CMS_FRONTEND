@@ -48,6 +48,7 @@ import {
   GitBranch,
   Filter,
   ExternalLink,
+  Building2,
 } from 'lucide-react';
 import { MerchantOnboardingData } from '@/src/types';
 import { usePlanAccess } from '@/src/hooks/usePlanAccess';
@@ -97,7 +98,6 @@ export type CMSView =
   | 'loyalty'
   | 'optimization'
   | 'automations'
-  | 'referrals'
   | 'bookings'
   | 'developer'
   | 'docs'
@@ -252,6 +252,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: Users,
     },
     {
+      id: 'b2b',
+      path: '/b2b',
+      label: t('nav.b2b', 'B2B & Wholesale'),
+      icon: Building2,
+      badge: 'New',
+    },
+    {
       id: 'ai-analytics',
       path: '/analytics',
       label: t('nav.analytics_conversion', 'Analytics'),
@@ -287,14 +294,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           label: t('nav.optimization', 'Insights & A/B Tests'),
           sublabel: 'Diagnostics & experiments',
           icon: Target,
-          badge: 'New',
-        },
-        {
-          id: 'referrals',
-          path: '/referrals',
-          label: t('nav.referrals', 'Plans & Referrals'),
-          sublabel: 'Entitlements & referral rewards',
-          icon: Gift,
           badge: 'New',
         },
         {
@@ -806,13 +805,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           icon: Zap,
         },
         {
-          id: 'referrals',
-          path: '/referrals',
-          label: t('nav.referrals', 'Plans & Referrals'),
-          icon: Gift,
-          badge: 'New',
-        },
-        {
           id: 'bookings',
           path: '/bookings',
           label: t('nav.bookings', 'Service Bookings'),
@@ -899,13 +891,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               icon: Zap,
             },
             {
-              id: 'referrals',
-              path: '/referrals',
-              label: t('nav.referrals', 'Plans & Referrals'),
-              icon: Gift,
-              badge: 'New',
-            },
-            {
               id: 'bookings',
               path: '/bookings',
               label: t('nav.bookings', 'Service Bookings'),
@@ -933,14 +918,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               label: 'Migration Center',
               sublabel: 'Shopify, Woo, Wix, CSV',
               icon: GitBranch,
-              badge: 'New',
-            },
-            {
-              id: 'b2b',
-              path: '/b2b',
-              label: 'B2B & Wholesale',
-              sublabel: 'Companies, Price Lists, POs',
-              icon: Store,
               badge: 'New',
             },
             {
@@ -1030,7 +1007,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       navId === 'campaign-optimization' ||
       navId === 'optimization' ||
       navId === 'automations' ||
-      navId === 'referrals' ||
       navId === 'bookings'
     ) return true;
 
@@ -1055,13 +1031,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
         navId === 'seo'
       );
     }
-    if (userRole === 'MANAGER') {
+    if (userRole === 'B2B_BUYER' || userRole === 'B2B_APPROVER') {
+      return navId === 'b2b' || navId === 'orders' || navId === 'products';
+    }
+    if (userRole === 'MANAGER' || userRole === 'STORE_MANAGER') {
       return (
         navId === 'products' ||
         navId === '3d' ||
         navId === 'categories' ||
         navId === 'orders' ||
         navId === 'customers' ||
+        navId === 'b2b' ||
         navId === 'discounts' ||
         navId === 'shipping' ||
         navId === 'marketing' ||

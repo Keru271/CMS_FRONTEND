@@ -1758,10 +1758,12 @@ export const cmsService = {
               const match = fullNotes.match(/Coupon(?:\s+applied)?:\s*([a-zA-Z0-9_\-]+)/i);
               if (match) {
                 couponCode = match[1];
-              }
-              const discMatch = fullNotes.match(/-\s*(?:INR|USD|EUR|₹|\$|€|£)?\s*([0-9]+(?:\.[0-9]+)?)/i);
-              if (discMatch && !discountAmount) {
-                discountAmount = parseFloat(discMatch[1]) || 0;
+                const discMatch = fullNotes.match(
+                  /Coupon(?:\s+applied)?:\s*[a-zA-Z0-9_\-]+\s*-\s*(?:INR|USD|EUR|₹|\$|€|£)?\s*([0-9]+(?:\.[0-9]+)?)/i,
+                );
+                if (discMatch && !discountAmount) {
+                  discountAmount = parseFloat(discMatch[1]) || 0;
+                }
               }
             }
 
@@ -1798,18 +1800,20 @@ export const cmsService = {
                       subtotal: Number(o.totalAmount || 0),
                     },
                   ],
-              shippingAddress: shippingAddress || {
-                street: '124 Market St',
-                city: 'San Francisco',
-                state: 'CA',
-                zip: '94103',
-                country: 'United States',
-              },
+              shippingAddress: shippingAddress || null,
               carrier: o.carrier || null,
               trackingNumber: o.trackingNumber || null,
               cancellationReason: o.cancellationReason || null,
               refundAmount: o.refundAmount ? Number(o.refundAmount) : null,
               refundReason: o.refundReason || null,
+              channelSource: o.channelSource || 'D2C',
+              channelConnectionId: o.channelConnectionId || null,
+              externalOrderId: o.externalOrderId || null,
+              channelDispatchSla: o.channelDispatchSla || null,
+              channelPaymentMode: o.channelPaymentMode || null,
+              channelCommission: o.channelCommission ?? null,
+              channelShippingFee: o.channelShippingFee ?? null,
+              channelSettlementAmount: o.channelSettlementAmount ?? null,
               notes: notes,
               createdAt: o.createdAt
                 ? String(o.createdAt).split('T')[0]
@@ -8858,24 +8862,60 @@ export const cmsService = {
   },
 
   // ── Multi-Channel Selling Platforms (Amazon, Flipkart, Meesho, Custom) ──
-  async getChannelsOverview(): Promise<{
+  async getChannelsOverview(params?: {
+    search?: string;
+    page?: number;
+    pageSize?: number;
+    connectionId?: string;
+    syncStatus?: string;
+  }): Promise<{
     success: boolean;
+    catalog: any[];
+    connections: any[];
     channels: any[];
     products: any[];
-    stats: { connectedCount: number; totalProducts: number; channelOrdersCount: number };
+    pagination: { page: number; pageSize: number; totalProducts: number; totalPages: number };
+    channelOrders: any[];
+    analytics: any[];
+    syncJobs: any[];
+    stats: {
+      connectedCount: number;
+      totalProducts: number;
+      channelOrdersCount: number;
+      syncedSkuTotal: number;
+      errorSkuTotal: number;
+      pendingJobsCount: number;
+    };
     logs: any[];
   }> {
-    const res = await apiClient.get('/channels/overview');
+    const res = await apiClient.get('/channels/overview', { params });
     return res.data;
   },
 
   async connectChannel(payload: {
+    connectionId?: string;
     slug: string;
+    accountLabel?: string;
     credentials: Record<string, any>;
+    sandboxMode?: boolean;
     autoSyncInventory?: boolean;
     autoImportOrders?: boolean;
-  }): Promise<{ success: boolean; message: string }> {
+    stockBuffer?: number;
+    maxStockPercent?: number;
+    priceMarkupPercent?: number;
+    fulfillmentMode?: 'MERCHANT' | 'MARKETPLACE';
+  }): Promise<{ success: boolean; connection?: any; mode?: string; message: string }> {
     const res = await apiClient.post('/channels/connect', payload);
+    return res.data;
+  },
+
+  async testChannelConnection(connectionId: string): Promise<{ success: boolean; mode?: string; message: string }> {
+    const res = await apiClient.post(`/channels/connections/${connectionId}/test`);
+    return res.data;
+  },
+
+  async disconnectChannelConnection(connectionId: string): Promise<{ success: boolean; message: string }> {
+    const res = await apiClient.delete(`/channels/connections/${connectionId}`);
     return res.data;
   },
 
@@ -8884,11 +8924,51 @@ export const cmsService = {
     return res.data;
   },
 
+  async syncConnectionCatalog(
+    connectionId: string,
+    productIds?: string[]
+  ): Promise<{ success: boolean; syncedCount: number; failedCount?: number; message: string }> {
+    const res = await apiClient.post(`/channels/connections/${connectionId}/sync-catalog`, { productIds });
+    return res.data;
+  },
+
   async syncChannelCatalog(
     slug: string,
     productIds?: string[]
   ): Promise<{ success: boolean; syncedCount: number; message: string }> {
     const res = await apiClient.post(`/channels/${slug}/sync-catalog`, { productIds });
+    return res.data;
+  },
+
+  async updateChannelProductMapping(
+    connectionId: string,
+    productId: string,
+    payload: {
+      externalListingId?: string;
+      externalSku?: string;
+      channelPrice?: number | null;
+      isPublished?: boolean;
+      fulfillmentType?: 'MERCHANT' | 'MARKETPLACE';
+      syncNow?: boolean;
+    }
+  ): Promise<{ success: boolean; mapping: any; message: string }> {
+    const res = await apiClient.put(`/channels/connections/${connectionId}/products/${productId}`, payload);
+    return res.data;
+  },
+
+  async importConnectionOrders(
+    connectionId: string,
+    payload?: {
+      externalOrderId?: string;
+      customerName?: string;
+      customerEmail?: string;
+      totalAmount?: number;
+      productId?: string;
+      quantity?: number;
+      paymentMode?: 'PREPAID' | 'COD';
+    }
+  ): Promise<{ success: boolean; order: any; orders: any[]; message: string }> {
+    const res = await apiClient.post(`/channels/connections/${connectionId}/import-orders`, payload || {});
     return res.data;
   },
 
@@ -8904,6 +8984,20 @@ export const cmsService = {
     }
   ): Promise<{ success: boolean; order: any; message: string }> {
     const res = await apiClient.post(`/channels/${slug}/import-orders`, payload || {});
+    return res.data;
+  },
+
+  async returnChannelOrder(
+    connectionId: string,
+    orderId: string,
+    payload: { type: 'CANCEL' | 'RTO_RETURN'; reason?: string; restock?: boolean }
+  ): Promise<{ success: boolean; order: any; message: string }> {
+    const res = await apiClient.post(`/channels/connections/${connectionId}/orders/${orderId}/return`, payload);
+    return res.data;
+  },
+
+  async retryChannelSyncJob(jobId: string): Promise<{ success: boolean; message: string }> {
+    const res = await apiClient.post(`/channels/jobs/${jobId}/retry`);
     return res.data;
   },
 

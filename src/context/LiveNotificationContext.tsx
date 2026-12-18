@@ -109,8 +109,15 @@ export const LiveNotificationProvider: React.FC<{ children: React.ReactNode }> =
     if (!activeStore?.id) return;
 
     const storeId = activeStore.id;
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-    const sseUrl = `${apiBase}/api/notifications/live-stream?storeId=${storeId}`;
+    const rawApiBase = (
+      process.env.NEXT_PUBLIC_CMS_API_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      'http://localhost:5000'
+    )
+      .trim()
+      .replace(/\/+$/, '')
+      .replace(/\/api$/, '');
+    const sseUrl = `${rawApiBase}/api/notifications/live-stream?storeId=${storeId}`;
 
     let es: EventSource | null = null;
     try {
@@ -133,7 +140,7 @@ export const LiveNotificationProvider: React.FC<{ children: React.ReactNode }> =
       console.warn('SSE connection could not be established:', err);
     }
 
-    // Polling fallback every 12 seconds to ensure 100% reliability
+    // Polling fallback every 30 seconds to ensure reliability without noisy traffic
     const pollInterval = setInterval(() => {
       cmsService
         .getLiveNotifications({ limit: 30 })
@@ -153,7 +160,7 @@ export const LiveNotificationProvider: React.FC<{ children: React.ReactNode }> =
           setUnreadCount(data.unreadCount);
         })
         .catch(() => {});
-    }, 12000);
+    }, 30000);
 
     return () => {
       if (es) {

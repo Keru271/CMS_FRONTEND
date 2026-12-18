@@ -10,6 +10,7 @@ function getStoreId(): string {
 export const v1Api = {
   // GAP-01: Migrations & Redirects
   listMigrations: () => apiClient.get(`/v1/stores/${getStoreId()}/migrations`),
+  getMigration: (migrationId: string) => apiClient.get(`/v1/migrations/${migrationId}`),
   createMigration: (data: { sourcePlatform: string; sourceMode?: string; objects?: string[]; apiConfig?: any }) =>
     apiClient.post(`/v1/stores/${getStoreId()}/migrations`, data),
   uploadMigrationFile: (migrationId: string, data: { fileType: string; fileName: string; content: string }) =>
@@ -28,6 +29,8 @@ export const v1Api = {
   listRedirects: () => apiClient.get(`/v1/stores/${getStoreId()}/redirects`),
   createRedirect: (data: { sourcePath: string; destinationPath: string; httpStatus?: number }) =>
     apiClient.post(`/v1/stores/${getStoreId()}/redirects`, data),
+  updateRedirect: (id: string, data: { isActive?: boolean; destinationPath?: string; httpStatus?: number }) =>
+    apiClient.patch(`/v1/stores/${getStoreId()}/redirects/${id}`, data),
   deleteRedirect: (id: string) => apiClient.delete(`/v1/stores/${getStoreId()}/redirects/${id}`),
 
   // GAP-02: Transparent Billing
@@ -68,6 +71,8 @@ export const v1Api = {
   listCompanies: () => apiClient.get('/v1/b2b/companies'),
   createCompany: (data: any) => apiClient.post('/v1/b2b/companies', data),
   updateCompany: (id: string, data: any) => apiClient.patch(`/v1/b2b/companies/${id}`, data),
+  recordCompanyCreditPayment: (id: string, data: { amount: number; reference?: string }) =>
+    apiClient.post(`/v1/b2b/companies/${id}/credit-payment`, data),
   deleteCompany: (id: string) => apiClient.delete(`/v1/b2b/companies/${id}`),
   addCompanyMember: (companyId: string, data: any) =>
     apiClient.post(`/v1/b2b/companies/${companyId}/members`, data),
@@ -88,15 +93,18 @@ export const v1Api = {
   listQuotes: () => apiClient.get('/v1/b2b/quotes'),
   createQuote: (data: any) => apiClient.post('/v1/b2b/quotes', data),
   updateQuote: (id: string, data: any) => apiClient.patch(`/v1/b2b/quotes/${id}`, data),
-  convertQuote: (id: string) => apiClient.post(`/v1/b2b/quotes/${id}/convert`),
+  convertQuote: (id: string, data?: { paymentTerms?: string }) =>
+    apiClient.post(`/v1/b2b/quotes/${id}/convert`, data || {}),
   listPurchaseOrders: () => apiClient.get('/v1/b2b/purchase-orders'),
   createPurchaseOrder: (data: any) => apiClient.post('/v1/b2b/purchase-orders', data),
   approvePurchaseOrder: (id: string) => apiClient.post(`/v1/b2b/purchase-orders/${id}/approve`),
   rejectPurchaseOrder: (id: string) => apiClient.post(`/v1/b2b/purchase-orders/${id}/reject`),
-  calculateB2BPricing: (data: { companyId?: string; items: Array<{ productId: string; quantity: number }> }) =>
-    apiClient.post('/v1/b2b/pricing/calculate', data),
-  parseBulkOrderCsv: (csvContent: string) =>
-    apiClient.post('/v1/b2b/bulk-order/csv', { csvContent }),
+  calculateB2BPricing: (data: {
+    companyId?: string;
+    items: Array<{ productId: string; quantity: number; variantSku?: string }>;
+  }) => apiClient.post('/v1/b2b/pricing/calculate', data),
+  parseBulkOrderCsv: (csvContent: string, companyId?: string) =>
+    apiClient.post('/v1/b2b/bulk-order/csv', { csvContent, ...(companyId ? { companyId } : {}) }),
 
   // GAP-03: Core Commerce Controls
   listInventoryLocations: () => apiClient.get('/v1/commerce/inventory/locations'),
