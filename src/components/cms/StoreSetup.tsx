@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { getStorefrontUrl } from '@/src/utils/storefront';
 
 import { SwipeToast } from '@/src/components/ui/SwipeToast';

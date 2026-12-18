@@ -83,6 +83,14 @@ export interface CMSOrder {
   platformFeePercent?: number | null;
   platformFeeAmount?: number | null;
   netMerchantAmount?: number | null;
+  channelSource?: string | null;
+  channelConnectionId?: string | null;
+  externalOrderId?: string | null;
+  channelDispatchSla?: string | null;
+  channelPaymentMode?: string | null;
+  channelCommission?: number | null;
+  channelShippingFee?: number | null;
+  channelSettlementAmount?: number | null;
   notes?: OrderNote[];
 }
 

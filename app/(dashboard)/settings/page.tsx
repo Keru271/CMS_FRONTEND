@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCMSContext } from '@/src/context/CMSContext';
 import { UserPreferencesStudio } from '@/src/components/cms/UserPreferencesStudio';
+import { ReferralsRewardsStudio } from '@/src/components/cms/ReferralsRewardsStudio';
 import {
   Store,
   Sliders,
@@ -20,6 +21,7 @@ import {
   Globe,
   ExternalLink,
   Save,
+  Gift,
 } from 'lucide-react';
 import { cmsService } from '@/src/services/cmsService';
 import { getStorefrontUrl } from '@/src/utils/storefront';
@@ -27,8 +29,10 @@ import { getStorefrontUrl } from '@/src/utils/storefront';
 export default function SettingsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'store' ? 'store' : 'preferences';
-  const [activeMainTab, setActiveMainTab] = useState<'preferences' | 'store'>(initialTab);
+  const tabParam = searchParams.get('tab');
+  const initialTab: 'preferences' | 'store' | 'referrals' =
+    tabParam === 'store' ? 'store' : tabParam === 'referrals' ? 'referrals' : 'preferences';
+  const [activeMainTab, setActiveMainTab] = useState<'preferences' | 'store' | 'referrals'>(initialTab);
   const [copied, setCopied] = useState(false);
   const [storeUrlInput, setStoreUrlInput] = useState('');
   const [isSavingStoreUrl, setIsSavingStoreUrl] = useState(false);
@@ -82,10 +86,12 @@ export default function SettingsPage() {
   };
 
   useEffect(() => {
-    const tabParam = searchParams.get('tab');
-    if (tabParam === 'store') {
+    const currentTab = searchParams.get('tab');
+    if (currentTab === 'store') {
       setActiveMainTab('store');
-    } else if (tabParam === 'preferences') {
+    } else if (currentTab === 'referrals') {
+      setActiveMainTab('referrals');
+    } else if (currentTab === 'preferences') {
       setActiveMainTab('preferences');
     }
   }, [searchParams]);
@@ -138,7 +144,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Studio Switcher Tabs */}
-        <div className="flex items-center p-1.5 rounded-2xl bg-slate-100 border border-slate-200 shadow-xs self-start sm:self-auto shrink-0">
+        <div className="flex flex-wrap items-center p-1.5 rounded-2xl bg-slate-100 border border-slate-200 shadow-xs self-start sm:self-auto shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -169,6 +175,22 @@ export default function SettingsPage() {
           >
             <Store className="w-3.5 h-3.5" />
             <span>Store Identity</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveMainTab('referrals');
+              router.replace('/settings?tab=referrals');
+            }}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeMainTab === 'referrals'
+                ? 'bg-slate-900 text-[#00E5FF] shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+            }`}
+          >
+            <Gift className="w-3.5 h-3.5" />
+            <span>Referrals and Rewards</span>
           </button>
 
           <button
@@ -366,6 +388,9 @@ export default function SettingsPage() {
           </form>
         </div>
       )}
+
+      {/* TAB 3: REFERRALS AND REWARDS */}
+      {activeMainTab === 'referrals' && <ReferralsRewardsStudio />}
     </div>
   );
 }
