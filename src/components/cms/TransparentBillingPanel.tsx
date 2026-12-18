@@ -80,23 +80,6 @@ export function TransparentBillingPanel() {
           <div className="text-xs text-slate-600">
             Subtotal: {overview.upcomingEstimate?.subscriptionAmount ?? 0} • Tax ({overview.upcomingEstimate?.taxRatePercent ?? 0}%): {overview.upcomingEstimate?.taxAmount ?? 0}
           </div>
-          <div className="pt-2 flex flex-wrap gap-2">
-            {(overview.availablePlans?.length
-              ? overview.availablePlans.map((p: any) => p.code)
-              : ['FREE', 'PRO', 'TEAM']
-            ).map((code: string) => (
-              <button
-                key={code}
-                onClick={() => handlePreviewPlan(code)}
-                className="px-2.5 py-1 text-xs font-medium border border-slate-300 bg-white rounded-md hover:bg-slate-100"
-              >
-                Preview {code}
-              </button>
-            ))}
-          </div>
-          {previewError && (
-            <div className="text-xs text-rose-600 font-medium">{previewError}</div>
-          )}
         </div>
 
         <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
@@ -120,43 +103,9 @@ export function TransparentBillingPanel() {
         </div>
       </div>
 
-      {preview && (
-        <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50 space-y-2 text-sm">
-          <div className="font-semibold text-indigo-950">
-            Plan Change Preview: {preview.currentPlan} → {preview.targetPlan}
-          </div>
-          <div className="text-xs text-indigo-900">
-            New recurring price: {preview.currency} {preview.newRecurringPrice} • Prorated charge today: {preview.currency} {preview.proratedChargeNow}
-          </div>
-          {preview.downgradeWarnings?.length > 0 && (
-            <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 space-y-1">
-              <div className="font-semibold flex items-center gap-1">
-                <AlertTriangle className="w-3.5 h-3.5" /> Downgrade Impact Warnings:
-              </div>
-              {preview.downgradeWarnings.map((w: string, i: number) => (
-                <div key={i}>• {w}</div>
-              ))}
-            </div>
-          )}
-          <div className="flex gap-2 pt-1">
-            <button
-              onClick={() => handleConfirmPlan(preview.targetPlan, preview.estimatedTotal)}
-              className="px-3 py-1.5 bg-indigo-600 text-white text-xs font-medium rounded-lg"
-            >
-              Confirm Plan Change
-            </button>
-            <button
-              onClick={() => setPreview(null)}
-              className="px-3 py-1.5 border border-slate-300 bg-white text-xs font-medium rounded-lg"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Line-Item Charges: Platform vs Third-Party */}
-      <div className="space-y-2">
+      {/* Line-Item Charges: Platform vs Third-Party (only shown when charges exist) */}
+      {items.length > 0 && (
+        <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900">Line-Item Charges (Platform vs. Third-Party)</h3>
           <button
@@ -174,26 +123,23 @@ export function TransparentBillingPanel() {
             <Download className="w-3.5 h-3.5" /> Download Statement
           </button>
         </div>
-        {items.length === 0 ? (
-          <p className="text-xs text-slate-400">No line-item charges recorded in this billing period yet.</p>
-        ) : (
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
-            {items.map((item) => (
-              <div key={item.id} className="p-3 flex items-center justify-between text-xs">
-                <div>
-                  <div className="font-medium text-slate-900">{item.description}</div>
-                  <div className="text-slate-500">
-                    Provider: <span className="font-semibold">{item.provider}</span> ({item.isThirdParty ? 'Third-party' : 'miordr'})
-                  </div>
-                </div>
-                <div className="font-semibold text-slate-900">
-                  {item.currency} {item.amount}
+        <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
+          {items.map((item) => (
+            <div key={item.id} className="p-3 flex items-center justify-between text-xs">
+              <div>
+                <div className="font-medium text-slate-900">{item.description}</div>
+                <div className="text-slate-500">
+                  Provider: <span className="font-semibold">{item.provider}</span> ({item.isThirdParty ? 'Third-party' : 'miordr'})
                 </div>
               </div>
-            ))}
-          </div>
-        )}
+              <div className="font-semibold text-slate-900">
+                {item.currency} {item.amount}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
+      )}
     </div>
   );
 }

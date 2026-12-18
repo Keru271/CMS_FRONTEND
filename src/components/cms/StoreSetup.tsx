@@ -1125,12 +1125,12 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                   className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50/50 dark:bg-card text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="USD">USD ($) - United States Dollar</option>
-                  <option value="EUR">EUR (â‚¬) - Euro</option>
-                  <option value="GBP">GBP (Â£) - British Pound</option>
-                  <option value="INR">INR (â‚¹) - Indian Rupee</option>
+                  <option value="EUR">EUR (€) - Euro</option>
+                  <option value="GBP">GBP (£) - British Pound</option>
+                  <option value="INR">INR (₹) - Indian Rupee</option>
                   <option value="CAD">CAD ($) - Canadian Dollar</option>
                   <option value="AUD">AUD ($) - Australian Dollar</option>
-                  <option value="JPY">JPY (Â¥) - Japanese Yen</option>
+                  <option value="JPY">JPY (¥) - Japanese Yen</option>
                   <option value="SGD">SGD ($) - Singapore Dollar</option>
                 </select>
                 <p className="text-[10px] text-slate-400">
@@ -1162,7 +1162,7 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                             Till now, your store has been using{' '}
                             <strong>{initialData?.currency || formData.currency}</strong>. If you switch to{' '}
                             <strong>{pendingCurrency}</strong>, existing product prices and order amounts will{' '}
-                            <strong>not be converted</strong> â€” the exact same numeric amounts will be shown in{' '}
+                            <strong>not be converted</strong> — the exact same numeric amounts will be shown in{' '}
                             <strong>{pendingCurrency}</strong>.
                           </p>
                         </div>
@@ -1203,24 +1203,24 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                   className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-border bg-slate-50/50 dark:bg-card text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <optgroup label="Indian Regional Languages">
-                    <option value="hi-IN">Hindi (à¤¹à¤¿à¤¨à¥à¤¦à¥€)</option>
-                    <option value="ta-IN">Tamil (à®¤à®®à®¿à®´à¯)</option>
-                    <option value="te-IN">Telugu (à°¤à±†à°²à±à°—à±)</option>
-                    <option value="ml-IN">Malayalam (à´®à´²à´¯à´¾à´³à´‚)</option>
-                    <option value="kn-IN">Kannada (à²•à²¨à³à²¨à²¡)</option>
-                    <option value="bn-IN">Bengali (à¦¬à¦¾à¦‚à¦²à¦¾)</option>
-                    <option value="gu-IN">Gujarati (àª—à«àªœàª°àª¾àª¤à«€)</option>
-                    <option value="mr-IN">Marathi (à¤®à¤°à¤¾à¤ à¥€)</option>
-                    <option value="pa-IN">Punjabi (à¨ªà©°à¨œà¨¾à¨¬à©€)</option>
+                    <option value="hi-IN">Hindi (हिन्दी)</option>
+                    <option value="ta-IN">Tamil (தமிழ்)</option>
+                    <option value="te-IN">Telugu (తెలుగు)</option>
+                    <option value="ml-IN">Malayalam (മലയാളം)</option>
+                    <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+                    <option value="bn-IN">Bengali (বাংলা)</option>
+                    <option value="gu-IN">Gujarati (ગુજરાતી)</option>
+                    <option value="mr-IN">Marathi (मराठी)</option>
+                    <option value="pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
                   </optgroup>
                   <optgroup label="Global Languages">
                     <option value="en-US">English (United States)</option>
                     <option value="en-GB">English (United Kingdom)</option>
-                    <option value="es-ES">Spanish (EspaÃ±ol)</option>
-                    <option value="fr-FR">French (FranÃ§ais)</option>
+                    <option value="es-ES">Spanish (Español)</option>
+                    <option value="fr-FR">French (Français)</option>
                     <option value="de-DE">German (Deutsch)</option>
-                    <option value="ja-JP">Japanese (æ—¥æœ¬èªž)</option>
-                    <option value="ar-SA">Arabic (Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©)</option>
+                    <option value="ja-JP">Japanese (日本語)</option>
+                    <option value="ar-SA">Arabic (العربية)</option>
                   </optgroup>
                 </select>
                 <p className="text-[10px] text-slate-400">
