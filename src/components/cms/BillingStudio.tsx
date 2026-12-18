@@ -163,14 +163,37 @@ export const BillingStudio: React.FC = () => {
   // Invoice Receipt Preview Modal
   const [selectedInvoiceForReceipt, setSelectedInvoiceForReceipt] = useState<StoreBillingInvoiceData | null>(null);
 
-  // Upgrade Prorated Details
+  // Upgrade Prorated Details & Verified Order Amount
   const [upgradeDetails, setUpgradeDetails] = useState<{
     originalAmount?: number;
     creditedAmount?: number;
     upgradeDifference?: number;
     isUpgradeDifference?: boolean;
     currentPlanName?: string;
+    masterConfiguredAmount?: number;
   } | null>(null);
+  const [checkoutOrderAmount, setCheckoutOrderAmount] = useState<number | null>(null);
+  const [checkoutMasterTierAmount, setCheckoutMasterTierAmount] = useState<number | null>(null);
+
+  const getTierCyclePrice = (
+    tier: PriceTierData,
+    cycle: 'MONTHLY' | 'ANNUAL' | 'ONE_TIME' | 'LIFETIME' | string,
+    indian: boolean,
+  ): number => {
+    const normalized = cycle === 'ANNUAL' ? 'ANNUAL' : cycle === 'ONE_TIME' || cycle === 'LIFETIME' ? 'ONE_TIME' : 'MONTHLY';
+    if (indian) {
+      if (normalized === 'ONE_TIME') {
+        return tier.priceOneTimeInr ?? (tier.priceAnnualInr ? Math.round(tier.priceAnnualInr * 2.2) : 0);
+      }
+      if (normalized === 'ANNUAL') return tier.priceAnnualInr;
+      return tier.priceMonthlyInr;
+    }
+    if (normalized === 'ONE_TIME') {
+      return tier.priceOneTimeUsd ?? (tier.priceAnnualUsd ? Math.round(tier.priceAnnualUsd * 2.2) : 0);
+    }
+    if (normalized === 'ANNUAL') return tier.priceAnnualUsd;
+    return tier.priceMonthlyUsd;
+  };
 
   // Payment Method Update Modal
   const [isPaymentMethodModalOpen, setIsPaymentMethodModalOpen] = useState(false);
@@ -231,19 +254,24 @@ export const BillingStudio: React.FC = () => {
   // Open Checkout or Directly Activate Free Tier
   const handleInitiatePlanUpgrade = async (tier: PriceTierData) => {
     setSelectedPlanForPayment(tier);
+    const isIndianRegion = customerRegion === 'INDIA';
+    const expectedTierAmount = getTierCyclePrice(tier, billingCycle, isIndianRegion);
 
-    // Free Tier (Starter): Skip payment gateways entirely and activate instantly
+    // Free Tier (Starter / Free): Skip payment gateways entirely and activate instantly
     if (
-      tier.id.toUpperCase() === 'STARTER' ||
-      (tier.priceMonthlyInr === 0 && tier.priceMonthlyUsd === 0)
+      expectedTierAmount === 0 &&
+      tier.priceMonthlyInr === 0 &&
+      tier.priceMonthlyUsd === 0
     ) {
       setIsProcessingPayment(true);
       try {
         await cmsService.changeStorePlan({
-          plan: 'STARTER',
+          plan: tier.id,
           billingCycle,
           paymentMethod: 'FREE_TIER' as any,
-          paymentMethodDetails: 'Free Starter Plan (No Payment Required)',
+          paymentMethodDetails: `Free ${tier.name} Plan (No Payment Required)`,
+          amount: 0,
+          expectedTierAmount: 0,
         });
         showToast(
           `🎉 Switched to ${tier.name}! (Free Tier Activated - No payment needed)`,
@@ -251,27 +279,51 @@ export const BillingStudio: React.FC = () => {
         );
         await loadBillingData();
       } catch (err: any) {
-        showToast(err?.message || 'Failed to activate Starter plan', 'error');
+        const errCode = err?.response?.data?.code;
+        showToast(
+          err?.response?.data?.message || err?.message || 'Failed to activate Free plan',
+          'error',
+        );
+        if (errCode === 'AMOUNT_MISMATCH' || errCode === 'PLAN_NOT_CONFIGURED') {
+          await loadBillingData();
+        }
       } finally {
         setIsProcessingPayment(false);
       }
       return;
     }
 
-    if (customerRegion === 'INDIA') {
+    if (isIndianRegion) {
       setIsProcessingPayment(true);
       try {
         const orderData = await cmsService.createBillingRazorpayOrder({
           plan: tier.id as any,
           billingCycle,
+          expectedTierAmount,
         });
+
+        if (
+          typeof orderData.masterConfiguredAmount === 'number' &&
+          Math.abs(orderData.masterConfiguredAmount - expectedTierAmount) > 0.01
+        ) {
+          showToast(
+            `Pricing updated by Master Admin (₹${orderData.masterConfiguredAmount.toLocaleString()}). Refreshing latest plans...`,
+            'error',
+          );
+          await loadBillingData();
+          return;
+        }
+
         setRazorpayOrderId(orderData.orderId);
+        setCheckoutOrderAmount(orderData.amount);
+        setCheckoutMasterTierAmount(orderData.masterConfiguredAmount ?? expectedTierAmount);
         setUpgradeDetails({
           originalAmount: (orderData as any).originalAmount,
           creditedAmount: (orderData as any).creditedAmount,
-          upgradeDifference: (orderData as any).upgradeDifference || orderData.amount,
+          upgradeDifference: (orderData as any).upgradeDifference ?? orderData.amount,
           isUpgradeDifference: (orderData as any).isUpgradeDifference,
           currentPlanName: (orderData as any).currentPlanName,
+          masterConfiguredAmount: orderData.masterConfiguredAmount,
         });
 
         const isLoaded = await loadRazorpayScript();
@@ -311,11 +363,19 @@ export const BillingStudio: React.FC = () => {
                   plan: tier.id as any,
                   billingCycle,
                   paymentMethodDetails: `Razorpay SDK Checkout (ID: ${response.razorpay_payment_id})`,
+                  amount: orderData.amount,
+                  expectedTierAmount: orderData.masterConfiguredAmount ?? expectedTierAmount,
                 });
                 showToast(`🎉 ${res.message || 'Payment verified & plan upgraded successfully!'}`, 'success');
                 await loadBillingData();
               } catch (err: any) {
-                showToast(err?.message || 'Razorpay payment verification failed', 'error');
+                showToast(
+                  err?.response?.data?.message || err?.message || 'Razorpay payment verification failed',
+                  'error',
+                );
+                if (err?.response?.data?.code === 'AMOUNT_MISMATCH') {
+                  await loadBillingData();
+                }
               } finally {
                 setIsProcessingPayment(false);
                 cleanupRazorpayArtifacts(true);
@@ -342,7 +402,14 @@ export const BillingStudio: React.FC = () => {
           setIsRazorpayModalOpen(true);
         }
       } catch (err: any) {
-        showToast(err?.message || 'Failed to initialize Razorpay checkout', 'error');
+        const errCode = err?.response?.data?.code;
+        showToast(
+          err?.response?.data?.message || err?.message || 'Failed to initialize Razorpay checkout',
+          'error',
+        );
+        if (errCode === 'AMOUNT_MISMATCH' || errCode === 'PLAN_NOT_CONFIGURED') {
+          await loadBillingData();
+        }
       } finally {
         setIsProcessingPayment(false);
       }
@@ -353,24 +420,46 @@ export const BillingStudio: React.FC = () => {
           plan: tier.id as any,
           billingCycle,
           currency: 'USD',
+          expectedTierAmount,
         });
 
         if (paypalData) {
+          if (
+            typeof paypalData.masterConfiguredAmount === 'number' &&
+            Math.abs(paypalData.masterConfiguredAmount - expectedTierAmount) > 0.01
+          ) {
+            showToast(
+              `Pricing updated by Master Admin ($${paypalData.masterConfiguredAmount.toLocaleString()}). Refreshing latest plans...`,
+              'error',
+            );
+            await loadBillingData();
+            return;
+          }
           setPaypalOrderId(paypalData.orderId);
           setPaypalClientId(paypalData.clientId || 'sb');
+          setCheckoutOrderAmount(paypalData.amount);
+          setCheckoutMasterTierAmount(paypalData.masterConfiguredAmount ?? expectedTierAmount);
           setUpgradeDetails({
             originalAmount: (paypalData as any).originalAmount,
             creditedAmount: (paypalData as any).creditedAmount,
-            upgradeDifference: (paypalData as any).upgradeDifference || paypalData.amount,
+            upgradeDifference: (paypalData as any).upgradeDifference ?? paypalData.amount,
             isUpgradeDifference: (paypalData as any).isUpgradeDifference,
             currentPlanName: (paypalData as any).currentPlanName,
+            masterConfiguredAmount: paypalData.masterConfiguredAmount,
           });
         }
 
         setPaypalStep('DETAILS');
         setIsPaypalModalOpen(true);
       } catch (err: any) {
-        showToast(err?.message || 'Failed to initialize PayPal checkout', 'error');
+        const errCode = err?.response?.data?.code;
+        showToast(
+          err?.response?.data?.message || err?.message || 'Failed to initialize PayPal checkout',
+          'error',
+        );
+        if (errCode === 'AMOUNT_MISMATCH' || errCode === 'PLAN_NOT_CONFIGURED') {
+          await loadBillingData();
+        }
       } finally {
         setIsProcessingPayment(false);
       }
@@ -393,6 +482,9 @@ export const BillingStudio: React.FC = () => {
             : razorpayMethod === 'CARD'
               ? `Razorpay Card (${razorpayCardNumber})`
               : `Razorpay NetBanking (${razorpayBank})`;
+        const expectedTierAmount =
+          checkoutMasterTierAmount ??
+          getTierCyclePrice(selectedPlanForPayment, billingCycle, true);
 
         const res = await cmsService.verifyBillingRazorpayPayment({
           razorpay_order_id: razorpayOrderId || `order_rzp_${Date.now()}`,
@@ -400,6 +492,8 @@ export const BillingStudio: React.FC = () => {
           plan: selectedPlanForPayment.id as any,
           billingCycle,
           paymentMethodDetails: methodDesc,
+          amount: checkoutOrderAmount ?? undefined,
+          expectedTierAmount,
         });
 
         setRazorpayStep('SUCCESS');
@@ -407,7 +501,14 @@ export const BillingStudio: React.FC = () => {
         await loadBillingData();
       } catch (err: any) {
         setRazorpayStep('DETAILS');
-        showToast(err?.message || 'Razorpay payment verification failed', 'error');
+        showToast(
+          err?.response?.data?.message || err?.message || 'Razorpay payment verification failed',
+          'error',
+        );
+        if (err?.response?.data?.code === 'AMOUNT_MISMATCH') {
+          setIsRazorpayModalOpen(false);
+          await loadBillingData();
+        }
       }
     }, 1400);
   };
@@ -418,14 +519,20 @@ export const BillingStudio: React.FC = () => {
 
     setPaypalStep('AUTHORIZING');
     try {
+      const expectedTierAmount =
+        checkoutMasterTierAmount ??
+        getTierCyclePrice(selectedPlanForPayment, billingCycle, false);
       let finalOrderId = orderIdToCapture || paypalOrderId;
+      let orderAmount = checkoutOrderAmount;
       if (!finalOrderId) {
         const orderRes = await cmsService.createBillingPaypalOrder({
           plan: selectedPlanForPayment.id as any,
           billingCycle,
           currency: 'USD',
+          expectedTierAmount,
         });
         finalOrderId = orderRes.orderId;
+        orderAmount = orderRes.amount;
       }
 
       const res = await cmsService.captureBillingPaypalOrder({
@@ -434,6 +541,8 @@ export const BillingStudio: React.FC = () => {
         billingCycle,
         paymentMethodDetails: `PayPal Verified Account (${finalOrderId})`,
         currency: 'USD',
+        amount: orderAmount ?? undefined,
+        expectedTierAmount,
       });
 
       setPaypalStep('SUCCESS');
@@ -441,7 +550,14 @@ export const BillingStudio: React.FC = () => {
       await loadBillingData();
     } catch (err: any) {
       setPaypalStep('DETAILS');
-      showToast(err?.message || 'PayPal payment confirmation failed', 'error');
+      showToast(
+        err?.response?.data?.message || err?.message || 'PayPal payment confirmation failed',
+        'error',
+      );
+      if (err?.response?.data?.code === 'AMOUNT_MISMATCH') {
+        setIsPaypalModalOpen(false);
+        await loadBillingData();
+      }
     }
   };
 
@@ -467,12 +583,16 @@ export const BillingStudio: React.FC = () => {
             },
             createOrder: async () => {
               if (paypalOrderId) return paypalOrderId;
+              const expectedTierAmount = getTierCyclePrice(selectedPlanForPayment, billingCycle, false);
               const res = await cmsService.createBillingPaypalOrder({
                 plan: selectedPlanForPayment.id as any,
                 billingCycle,
                 currency: 'USD',
+                expectedTierAmount,
               });
               setPaypalOrderId(res.orderId);
+              setCheckoutOrderAmount(res.amount);
+              setCheckoutMasterTierAmount(res.masterConfiguredAmount ?? expectedTierAmount);
               return res.orderId;
             },
             onApprove: async (data: any) => {
@@ -777,31 +897,14 @@ export const BillingStudio: React.FC = () => {
               const isOneTime = billingCycle === 'ONE_TIME';
               const isAnnual = billingCycle === 'ANNUAL';
 
-              const price = isIndian
-                ? isOneTime
-                  ? (tier.priceOneTimeInr ?? (tier.priceAnnualInr ? Math.round(tier.priceAnnualInr * 2.2) : 0))
-                  : isAnnual
-                    ? tier.priceAnnualInr
-                    : tier.priceMonthlyInr
-                : isOneTime
-                  ? (tier.priceOneTimeUsd ?? (tier.priceAnnualUsd ? Math.round(tier.priceAnnualUsd * 2.2) : 0))
-                  : isAnnual
-                    ? tier.priceAnnualUsd
-                    : tier.priceMonthlyUsd;
+              const price = getTierCyclePrice(tier, billingCycle, isIndian);
 
               const currentTier =
-                tiers.find((t) => currentPlan === t.id.toUpperCase()) || tiers[0];
-              const currentPrice = isIndian
-                ? activeCycle === 'ONE_TIME'
-                  ? (currentTier.priceOneTimeInr ?? (currentTier.priceAnnualInr ? Math.round(currentTier.priceAnnualInr * 2.2) : 0))
-                  : activeCycle === 'ANNUAL'
-                    ? currentTier.priceAnnualInr
-                    : currentTier.priceMonthlyInr
-                : activeCycle === 'ONE_TIME'
-                  ? (currentTier.priceOneTimeUsd ?? (currentTier.priceAnnualUsd ? Math.round(currentTier.priceAnnualUsd * 2.2) : 0))
-                  : activeCycle === 'ANNUAL'
-                    ? currentTier.priceAnnualUsd
-                    : currentTier.priceMonthlyUsd;
+                tiers.find((t) => currentPlan === t.id.toUpperCase()) ||
+                (currentPlan === 'STARTER' || currentPlan === 'FREE'
+                  ? tiers.find((t) => t.id.toUpperCase() === 'FREE' || t.id.toUpperCase() === 'STARTER')
+                  : undefined);
+              const currentPrice = currentTier ? getTierCyclePrice(currentTier, activeCycle, isIndian) : 0;
 
               const isUpgradeTier = !isCurrent && price > currentPrice && currentPrice > 0;
               const upgradeDiffPrice = isUpgradeTier ? Math.max(0, price - currentPrice) : price;
@@ -1275,11 +1378,9 @@ export const BillingStudio: React.FC = () => {
                             <span className="text-xs text-slate-500 block">Total:</span>
                             <strong className="text-lg font-bold text-slate-900">
                               ₹
-                              {(billingCycle === 'ONE_TIME'
-                                ? (selectedPlanForPayment.priceOneTimeInr ?? (selectedPlanForPayment.priceAnnualInr ? Math.round(selectedPlanForPayment.priceAnnualInr * 2.2) : 0))
-                                : billingCycle === 'ANNUAL'
-                                ? selectedPlanForPayment.priceAnnualInr
-                                : selectedPlanForPayment.priceMonthlyInr
+                              {(checkoutOrderAmount ??
+                                upgradeDetails?.upgradeDifference ??
+                                getTierCyclePrice(selectedPlanForPayment, billingCycle, true)
                               ).toLocaleString()}
                             </strong>
                           </>
@@ -1482,11 +1583,9 @@ export const BillingStudio: React.FC = () => {
                       <span className="text-xs text-slate-500 block">Payable:</span>
                       <strong className="text-lg font-bold text-slate-900">
                         $
-                        {(billingCycle === 'ONE_TIME'
-                          ? (selectedPlanForPayment.priceOneTimeUsd ?? (selectedPlanForPayment.priceAnnualUsd ? Math.round(selectedPlanForPayment.priceAnnualUsd * 2.2) : 0))
-                          : billingCycle === 'ANNUAL'
-                          ? selectedPlanForPayment.priceAnnualUsd
-                          : selectedPlanForPayment.priceMonthlyUsd
+                        {(checkoutOrderAmount ??
+                          upgradeDetails?.upgradeDifference ??
+                          getTierCyclePrice(selectedPlanForPayment, billingCycle, false)
                         ).toLocaleString()}
                       </strong>
                     </div>

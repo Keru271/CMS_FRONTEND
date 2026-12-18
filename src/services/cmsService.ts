@@ -5381,95 +5381,8 @@ export const cmsService = {
 
   // ── Pricing Tiers & Store Billing Management ─────────────────────────────
   async getPriceTiers(): Promise<{ tiers: PriceTierData[] }> {
-    try {
-      const response = await apiClient.get('/billing/tiers');
-      return response.data;
-    } catch {
-      return {
-        tiers: [
-          {
-            id: 'STARTER',
-            name: 'Starter Tier',
-            badge: 'Free Forever',
-            description: 'Perfect for new entrepreneurs launching their first online storefront.',
-            priceMonthlyInr: 0,
-            priceMonthlyUsd: 0,
-            priceAnnualInr: 0,
-            priceAnnualUsd: 0,
-            transactionFeePercent: 0.0,
-            maxProducts: 50,
-            maxStaff: 2,
-            customDomain: false,
-            analyticsTier: 'Basic Analytics',
-            supportTier: 'Community & Email Support',
-            popular: false,
-            features: [
-              'Up to 50 Product Listings',
-              '2 Team / Staff Logins',
-              'Razorpay & Stripe Integration',
-              'Standard Storefront Themes',
-              'Indian PIN Code & Shipping Resolver',
-              'Basic Sales Reports',
-              'Zero Platform Transaction Fee (0%)',
-            ],
-          },
-          {
-            id: 'GROWTH',
-            name: 'Growth Pro',
-            badge: 'Most Popular',
-            description:
-              'Designed for scaling e-commerce brands needing higher volume and custom branding.',
-            priceMonthlyInr: 1999,
-            priceMonthlyUsd: 29,
-            priceAnnualInr: 19990,
-            priceAnnualUsd: 290,
-            transactionFeePercent: 0.5,
-            maxProducts: 1000,
-            maxStaff: 10,
-            customDomain: true,
-            analyticsTier: 'Advanced Funnel & Conversion Analytics',
-            supportTier: 'Priority 24/7 Live Chat & WhatsApp',
-            popular: true,
-            features: [
-              'Up to 1,000 Product Listings',
-              '10 Team / Staff Accounts',
-              'Custom Domain Connection (SSL Included)',
-              'All Theme Customizer Engines',
-              'Automated Indian Logistics (Delhivery, Blue Dart)',
-              'Abandoned Cart Email Recovery',
-              'Customer Product Review Moderation Studio',
-            ],
-          },
-          {
-            id: 'ENTERPRISE',
-            name: 'Scale Enterprise',
-            badge: 'Zero Transaction Fee',
-            description:
-              'High-volume retailers and omni-channel enterprises demanding maximum power.',
-            priceMonthlyInr: 5999,
-            priceMonthlyUsd: 79,
-            priceAnnualInr: 59990,
-            priceAnnualUsd: 790,
-            transactionFeePercent: 0.0,
-            maxProducts: 999999,
-            maxStaff: 999,
-            customDomain: true,
-            analyticsTier: 'Real-time BI & Custom Export Engine',
-            supportTier: 'Dedicated VIP Account Manager & Phone',
-            popular: false,
-            features: [
-              'Unlimited Products & Digital Catalog',
-              'Unlimited Staff & Multi-role RBAC',
-              'Custom Domains with Dedicated Edge CDN',
-              'Advanced Multi-Currency Currency Routing',
-              'Custom Webhooks & REST API Access',
-              'Automated Tax Invoicing (GST)',
-              'Dedicated Account Manager (SLA 1-Hour)',
-            ],
-          },
-        ],
-      };
-    }
+    const response = await apiClient.get('/billing/tiers');
+    return response.data;
   },
 
   async getStoreSubscription(): Promise<StoreSubscriptionData> {
@@ -5551,6 +5464,9 @@ export const cmsService = {
     billingCycle: 'MONTHLY' | 'ANNUAL' | 'ONE_TIME' | 'LIFETIME' | string;
     paymentMethod: 'RAZORPAY_UPI' | 'RAZORPAY_CARD' | 'STRIPE_CARD' | 'NETBANKING' | string;
     paymentMethodDetails?: string;
+    amount?: number;
+    expectedAmount?: number;
+    expectedTierAmount?: number;
   }): Promise<{
     success: boolean;
     message: string;
@@ -5579,11 +5495,16 @@ export const cmsService = {
   async createBillingRazorpayOrder(payload: {
     plan: 'GROWTH' | 'ENTERPRISE' | 'AGENCY' | 'API' | string;
     billingCycle: 'MONTHLY' | 'ANNUAL' | 'ONE_TIME' | 'LIFETIME' | string;
+    amount?: number;
+    expectedAmount?: number;
+    expectedTierAmount?: number;
   }): Promise<{
     success: boolean;
     orderId: string;
     amount: number;
     amountPaise: number;
+    masterConfiguredAmount?: number;
+    amountVerifiedAgainstMaster?: boolean;
     currency: string;
     keyId: string;
     plan: string;
@@ -5604,11 +5525,16 @@ export const cmsService = {
     plan: 'GROWTH' | 'ENTERPRISE' | 'AGENCY' | 'API' | string;
     billingCycle: 'MONTHLY' | 'ANNUAL' | 'ONE_TIME' | 'LIFETIME' | string;
     paymentMethodDetails?: string;
+    amount?: number;
+    expectedAmount?: number;
+    expectedTierAmount?: number;
   }): Promise<{
     success: boolean;
     message: string;
     plan: string;
     billingCycle: string;
+    masterConfiguredAmount?: number;
+    amountVerifiedAgainstMaster?: boolean;
     invoice: StoreBillingInvoiceData;
   }> {
     const response = await apiClient.post('/billing/razorpay/verify-payment', payload);
@@ -5620,11 +5546,16 @@ export const cmsService = {
     plan: string;
     billingCycle: 'MONTHLY' | 'ANNUAL' | 'ONE_TIME' | 'LIFETIME' | string;
     currency?: 'USD' | 'EUR' | 'GBP';
+    amount?: number;
+    expectedAmount?: number;
+    expectedTierAmount?: number;
   }): Promise<{
     success: boolean;
     orderId: string;
     amount: number;
     originalAmount?: number;
+    masterConfiguredAmount?: number;
+    amountVerifiedAgainstMaster?: boolean;
     creditedAmount?: number;
     upgradeDifference?: number;
     isUpgradeDifference?: boolean;
@@ -5647,12 +5578,17 @@ export const cmsService = {
     billingCycle: 'MONTHLY' | 'ANNUAL' | 'ONE_TIME' | 'LIFETIME' | string;
     paymentMethodDetails?: string;
     currency?: string;
+    amount?: number;
+    expectedAmount?: number;
+    expectedTierAmount?: number;
   }): Promise<{
     success: boolean;
     message: string;
     plan: string;
     billingCycle: string;
     orderId: string;
+    masterConfiguredAmount?: number;
+    amountVerifiedAgainstMaster?: boolean;
     invoice: StoreBillingInvoiceData;
   }> {
     const response = await apiClient.post('/billing/paypal/capture-order', payload);

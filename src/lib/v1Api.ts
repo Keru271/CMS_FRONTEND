@@ -38,8 +38,11 @@ export const v1Api = {
   getBillingUsage: () => apiClient.get('/v1/billing/usage'),
   previewPlanChange: (targetPlan: string, billingCycle: 'MONTHLY' | 'ANNUAL' = 'MONTHLY') =>
     apiClient.post('/v1/billing/plan-change/preview', { targetPlan, billingCycle }),
-  confirmPlanChange: (targetPlan: string, billingCycle: 'MONTHLY' | 'ANNUAL' = 'MONTHLY') =>
-    apiClient.post('/v1/billing/plan-change', { targetPlan, billingCycle }),
+  confirmPlanChange: (
+    targetPlan: string,
+    billingCycle: 'MONTHLY' | 'ANNUAL' = 'MONTHLY',
+    expectedAmount?: number,
+  ) => apiClient.post('/v1/billing/plan-change', { targetPlan, billingCycle, expectedAmount }),
 
   // GAP-04: Storefront & Theme Portability
   listThemes: () => apiClient.get(`/v1/stores/${getStoreId()}/themes`),

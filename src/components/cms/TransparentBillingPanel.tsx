@@ -10,6 +10,8 @@ export function TransparentBillingPanel() {
   const [items, setItems] = useState<any[]>([]);
   const [preview, setPreview] = useState<any>(null);
 
+  const [previewError, setPreviewError] = useState<string | null>(null);
+
   const load = async () => {
     try {
       const [ov, us, it] = await Promise.all([
@@ -28,14 +30,24 @@ export function TransparentBillingPanel() {
   }, []);
 
   const handlePreviewPlan = async (targetPlan: string) => {
-    const res = await v1Api.previewPlanChange(targetPlan);
-    setPreview(res.data);
+    setPreviewError(null);
+    try {
+      const res = await v1Api.previewPlanChange(targetPlan);
+      setPreview(res.data);
+    } catch (err: any) {
+      setPreviewError(err?.response?.data?.error?.message || 'Failed to preview plan change');
+    }
   };
 
-  const handleConfirmPlan = async (targetPlan: string) => {
-    await v1Api.confirmPlanChange(targetPlan);
-    setPreview(null);
-    await load();
+  const handleConfirmPlan = async (targetPlan: string, expectedAmount?: number) => {
+    setPreviewError(null);
+    try {
+      await v1Api.confirmPlanChange(targetPlan, 'MONTHLY', expectedAmount);
+      setPreview(null);
+      await load();
+    } catch (err: any) {
+      setPreviewError(err?.response?.data?.error?.message || 'Failed to change plan');
+    }
   };
 
   if (!overview) return null;
@@ -69,7 +81,10 @@ export function TransparentBillingPanel() {
             Subtotal: {overview.upcomingEstimate?.subscriptionAmount ?? 0} • Tax ({overview.upcomingEstimate?.taxRatePercent ?? 0}%): {overview.upcomingEstimate?.taxAmount ?? 0}
           </div>
           <div className="pt-2 flex flex-wrap gap-2">
-            {['FREE', 'GROWTH', 'BUSINESS'].map((code) => (
+            {(overview.availablePlans?.length
+              ? overview.availablePlans.map((p: any) => p.code)
+              : ['FREE', 'PRO', 'TEAM']
+            ).map((code: string) => (
               <button
                 key={code}
                 onClick={() => handlePreviewPlan(code)}
@@ -79,6 +94,9 @@ export function TransparentBillingPanel() {
               </button>
             ))}
           </div>
+          {previewError && (
+            <div className="text-xs text-rose-600 font-medium">{previewError}</div>
+          )}
         </div>
 
         <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
@@ -122,7 +140,7 @@ export function TransparentBillingPanel() {
           )}
           <div className="flex gap-2 pt-1">
             <button
-              onClick={() => handleConfirmPlan(preview.targetPlan)}
+              onClick={() => handleConfirmPlan(preview.targetPlan, preview.estimatedTotal)}
               className="px-3 py-1.5 bg-indigo-600 text-white text-xs font-medium rounded-lg"
             >
               Confirm Plan Change

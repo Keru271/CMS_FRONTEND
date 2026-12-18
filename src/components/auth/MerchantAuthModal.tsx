@@ -54,6 +54,9 @@ const registerSchema = Yup.object({
     .matches(numberRegExp, 'Password must contain at least 1 number')
     .matches(specialCharRegExp, 'Password must contain at least 1 special character')
     .required('Password is required'),
+  confirmPassword: Yup.string()
+    .oneOf([Yup.ref('password')], 'Passwords must match')
+    .required('Please confirm your password'),
   referralCode: Yup.string().optional(),
 });
 
@@ -102,6 +105,7 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
   const [latestToken, setLatestToken] = useState<string | null>(null);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [showRegisterConfirmPassword, setShowRegisterConfirmPassword] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   // Unified Google Authentication Handler (Login & Signup)
@@ -160,6 +164,7 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
       mobileNumber: '',
       email: '',
       password: '',
+      confirmPassword: '',
       referralCode: '',
     },
     validationSchema: registerSchema,
@@ -167,14 +172,22 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
       setIsSubmitting(true);
       setServerError(null);
       try {
+        const merchantValues = {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          mobileNumber: values.mobileNumber,
+          email: values.email,
+          password: values.password,
+          referralCode: values.referralCode,
+        };
         const response = await cmsService.registerMerchant({
-          ...values,
+          ...merchantValues,
           login_type: 'NORMAL',
         });
         if (response.verificationToken) {
           setLatestToken(response.verificationToken);
         }
-        onSuccess({ ...values, storeId: response.storeId || undefined }, 'verify');
+        onSuccess({ ...merchantValues, storeId: response.storeId || undefined }, 'verify');
       } catch (err: any) {
         const msg =
           err.response?.data?.message || err.message || 'Registration failed. Please try again.';
@@ -828,6 +841,56 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
                       </div>
                     </div>
                   )}
+                </div>
+
+                {/* Confirm Password */}
+                <div>
+                  <div
+                    className={`border rounded-xl px-3.5 py-2 min-h-[46px] bg-slate-50 dark:bg-[#161616] flex items-center gap-3 transition-all ${
+                      registerFormik.touched.confirmPassword && registerFormik.errors.confirmPassword
+                        ? 'border-red-500 focus-within:border-red-500'
+                        : 'border-slate-300 dark:border-[#2C2C2E] focus-within:border-slate-900 dark:focus-within:border-[#00E5FF]'
+                    }`}
+                  >
+                    <Lock className="w-4 h-4 text-slate-500 dark:text-[#00E5FF] shrink-0" />
+                    <div className="flex-1">
+                      <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block leading-tight">
+                        Confirm Password
+                      </label>
+                      <input
+                        name="confirmPassword"
+                        type={showRegisterConfirmPassword ? 'text' : 'password'}
+                        placeholder="••••••••"
+                        value={registerFormik.values.confirmPassword}
+                        onChange={registerFormik.handleChange}
+                        onBlur={registerFormik.handleBlur}
+                        className="w-full bg-transparent text-xs font-semibold text-slate-900 dark:text-white outline-none"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowRegisterConfirmPassword(!showRegisterConfirmPassword)}
+                      className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white transition focus:outline-none cursor-pointer"
+                      tabIndex={-1}
+                      aria-label={
+                        showRegisterConfirmPassword
+                          ? 'Hide confirm password'
+                          : 'Show confirm password'
+                      }
+                    >
+                      {showRegisterConfirmPassword ? (
+                        <EyeOff className="w-4 h-4 text-slate-400 hover:text-slate-600" />
+                      ) : (
+                        <Eye className="w-4 h-4 text-slate-500 dark:text-[#00E5FF]" />
+                      )}
+                    </button>
+                  </div>
+                  {registerFormik.touched.confirmPassword &&
+                    registerFormik.errors.confirmPassword && (
+                      <span className="text-[10px] text-red-500 font-medium mt-1 block">
+                        {registerFormik.errors.confirmPassword}
+                      </span>
+                    )}
                 </div>
 
                 {/* Referral Code (Optional) */}
