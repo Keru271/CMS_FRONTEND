@@ -291,7 +291,7 @@ body.modal-open {
   padding-top: max(env(safe-area-inset-top, 0px), 0px);
 }
 
-/* Remove default browser focus/focus-visible grey outline */
+/* Remove default browser focus/focus-visible grey outline and focus ring */
 button:focus,
 button:focus-visible,
 input:focus,
@@ -301,4 +301,5 @@ select:focus-visible,
 textarea:focus,
 textarea:focus-visible {
   outline: none !important;
+  box-shadow: none !important;
 }
