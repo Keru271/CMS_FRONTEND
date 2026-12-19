@@ -22,7 +22,7 @@ export const TIER_CONFIGS: Record<SubscriptionPlanTier, TierConfig> = {
   STARTER: {
     id: 'STARTER',
     name: 'Starter Tier',
-    badge: 'Free Forever',
+    badge: '1-Month Free Trial',
     maxProducts: 50,
     maxStaff: 2,
     customDomains: false,

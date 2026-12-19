@@ -298,6 +298,16 @@ export function WebsiteBuilderStudio() {
     }
   }, [selectedSectionId]);
 
+  // Switch page inside already-running WebContainer preview without rebooting it
+  useEffect(() => {
+    if (iframeRef.current?.contentWindow && activePageSlug) {
+      iframeRef.current.contentWindow.postMessage(
+        { type: 'SET_PREVIEW_PAGE', pageSlug: activePageSlug },
+        '*'
+      );
+    }
+  }, [activePageSlug]);
+
   // Listen to postMessage from preview iframe (section clicks, quick actions, navigation & ready handshake)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -1162,7 +1172,7 @@ export function WebsiteBuilderStudio() {
     (website.netlifyDeployUrl || (website.customDomain && website.domainStatus === 'active'))
   );
   const isInstantPreviewActive = !hasPublishedLiveUrl || (previewPrivilegeEnabled && previewMode === 'instant');
-  const instantPreviewUrl = `/website-preview?page=${encodeURIComponent(activePageSlug || '/')}${storeInfo?.id ? `&storeId=${encodeURIComponent(storeInfo.id)}` : ''}`;
+  const instantPreviewUrl = `/website-preview${storeInfo?.id ? `?storeId=${encodeURIComponent(storeInfo.id)}` : ''}`;
   const netlifyLiveUrl = `${liveBaseUrl.replace(/\/+$/, '')}${activePageSlug === '/' ? '' : activePageSlug}`;
   const previewIframeUrl = isInstantPreviewActive ? instantPreviewUrl : netlifyLiveUrl;
   const showPreviewBlockedOverlay = !isInstantPreviewActive && !forcePreviewIframe && (isSimulatedSite || website.lastDeployStatus === 'failed');
@@ -1403,8 +1413,9 @@ export function WebsiteBuilderStudio() {
             type="button"
             onClick={() => setShowDnsModal(true)}
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+            title="Domain & DNS Management"
           >
-            <span>Share</span>
+            <span>Domains</span>
           </button>
 
           <button
@@ -1558,14 +1569,15 @@ export function WebsiteBuilderStudio() {
             </div>
           )}
 
-          {stageView === 'themes' ? (
+          {stageView === 'themes' && (
             <div className="flex-1 w-full min-h-0 overflow-y-auto rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-6 space-y-6">
               <ThemeManager hideNotificationBannerTab />
               <div className="max-w-7xl mx-auto pb-8">
                 <ThemePortabilityPanel />
               </div>
             </div>
-          ) : stageView === 'code' ? (
+          )}
+          {stageView === 'code' && (
             <LovableCodeView
               activePageSlug={activePageSlug}
               pageTitle={website.pages.find((p) => p.slug === activePageSlug)?.title || 'Page'}
@@ -1574,9 +1586,9 @@ export function WebsiteBuilderStudio() {
               repoFullName={website.repoFullName}
               repoUrl={website.repoUrl}
             />
-          ) : (
+          )}
           <div
-            className={`flex-1 min-h-0 bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 border border-slate-200 flex flex-col relative ${
+            className={`${stageView === 'preview' ? 'flex' : 'hidden'} flex-1 min-h-0 bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 border border-slate-200 flex-col relative ${
               viewportMode === 'desktop'
                 ? 'w-full'
                 : viewportMode === 'tablet'
@@ -1645,6 +1657,7 @@ export function WebsiteBuilderStudio() {
                 ref={iframeRef}
                 src={previewIframeUrl}
                 onLoad={() => syncPreviewLive(false)}
+                allow="cross-origin-isolated"
                 title="Storefront Live Preview"
                 className="w-full h-full border-0 bg-white flex-1"
               />
@@ -1671,7 +1684,6 @@ export function WebsiteBuilderStudio() {
               />
             )}
           </div>
-          )}
         </div>
 
         {/* LEFT LOVABLE CHAT SIDEBAR (order-1, clean Lovable aesthetic - Section Editor moved to Bottom Floating Dock) */}
@@ -1760,7 +1772,7 @@ export function WebsiteBuilderStudio() {
                         <div className="w-full rounded-2xl border border-blue-200/80 bg-white p-3 space-y-2.5 shadow-2xs">
                           <div className="flex items-center justify-between">
                             <span className="font-semibold text-slate-900 text-xs">
-                              {msg.targetSectionName === 'Fast Visual Edit' ? 'Fast Visual Edit' : 'Lovable AI Edit'}
+                              {msg.targetSectionName === 'Fast Visual Edit' ? 'Fast Visual Edit' : 'AI Storefront Edit'}
                             </span>
                             <Bookmark className="w-3.5 h-3.5 text-slate-400" />
                           </div>
@@ -1881,7 +1893,7 @@ export function WebsiteBuilderStudio() {
                       <button
                         key={i}
                         type="button"
-                        onClick={() => handleGenerateAiProposal(seed)}
+                        onClick={() => setAiPrompt(seed)}
                         className="px-2.5 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[11px] text-slate-700 whitespace-nowrap cursor-pointer transition-colors"
                       >
                         {seed}
@@ -1891,13 +1903,16 @@ export function WebsiteBuilderStudio() {
 
                 <div className="rounded-2xl border border-slate-200 bg-slate-50/70 focus-within:bg-white focus-within:border-slate-300 transition-colors p-2.5 space-y-2">
                   <textarea
+                    id="website-ai-prompt"
+                    name="aiPrompt"
+                    aria-label="Ask AI to edit your storefront"
                     rows={2}
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     placeholder={
                       selectedElement
-                        ? `Ask Lovable to edit <${selectedElement.tagName}>...`
-                        : 'Ask Lovable...'
+                        ? `Ask AI to edit <${selectedElement.tagName}>...`
+                        : 'Ask AI to edit your storefront...'
                     }
                     className="w-full bg-transparent text-slate-900 text-xs focus:outline-none resize-none placeholder:text-slate-400"
                     onKeyDown={(e) => {

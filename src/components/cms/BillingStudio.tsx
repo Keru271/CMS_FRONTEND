@@ -326,8 +326,12 @@ export const BillingStudio: React.FC = () => {
           masterConfiguredAmount: orderData.masterConfiguredAmount,
         });
 
-        const isLoaded = await loadRazorpayScript();
-        if (isLoaded && typeof window !== 'undefined' && (window as any).Razorpay) {
+        const isRealRazorpayOrder =
+          Boolean(orderData.orderId) &&
+          !orderData.orderId.startsWith('order_rzp_') &&
+          !(orderData as any).isSimulated;
+        const isLoaded = isRealRazorpayOrder ? await loadRazorpayScript() : false;
+        if (isRealRazorpayOrder && isLoaded && typeof window !== 'undefined' && (window as any).Razorpay) {
           const rzpOptions = {
             key: orderData.keyId,
             amount: orderData.amountPaise,

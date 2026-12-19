@@ -3,6 +3,27 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: false,
 
+  async headers() {
+    const isolationHeaders = [
+      { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+      { key: 'Cross-Origin-Embedder-Policy', value: 'credentialless' },
+    ];
+    return [
+      {
+        source: '/website',
+        headers: isolationHeaders,
+      },
+      {
+        source: '/website-preview',
+        headers: isolationHeaders,
+      },
+      {
+        source: '/website-preview/:path*',
+        headers: isolationHeaders,
+      },
+    ];
+  },
+
   // Image Optimization configuration for CMS Platform
   images: {
     remotePatterns: [

@@ -1694,11 +1694,15 @@ export interface StoreSubscriptionData {
   billingCycle: 'MONTHLY' | 'ANNUAL' | 'ONE_TIME' | 'LIFETIME' | string;
   isOneTime?: boolean;
   isLifetime?: boolean;
+  isTrialPlan?: boolean;
+  isTrialExpired?: boolean;
+  trialEndsAt?: string | null;
+  trialDaysRemaining?: number;
   planStartedAt: string;
   planRenewsAt: string;
   planPaymentMethod: 'RAZORPAY_UPI' | 'RAZORPAY_CARD' | 'PAYPAL' | 'NETBANKING' | string;
   planPaymentMethodDetails: string;
-  planStatus: 'ACTIVE' | 'TRIAL' | 'PAST_DUE' | 'CANCELLED' | string;
+  planStatus: 'ACTIVE' | 'TRIAL' | 'TRIAL_EXPIRED' | 'PAST_DUE' | 'CANCELLED' | string;
   planTransactionFeePercent: number;
   referralDiscountPercent?: number;
   usage: {

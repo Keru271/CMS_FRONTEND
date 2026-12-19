@@ -7,6 +7,7 @@ import { Sidebar } from '@/src/components/cms/Sidebar';
 import { AdminHeader } from '@/src/components/cms/AdminHeader';
 import { ProductFormModal } from '@/src/components/cms/ProductFormModal';
 import { StoreSuspendedModal } from '@/src/components/cms/StoreSuspendedModal';
+import { TrialExpiredModal } from '@/src/components/cms/TrialExpiredModal';
 import { CreateStoreModal } from '@/src/components/cms/CreateStoreModal';
 import { GoLiveModal } from '@/src/components/cms/GoLiveModal';
 import { StorePendingBanner } from '@/src/components/cms/StorePendingBanner';
@@ -52,6 +53,36 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
   } = useCMSContext();
 
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
+  const [trialState, setTrialState] = useState<{
+    checked: boolean;
+    isTrialExpired: boolean;
+    trialEndsAt: string | null;
+  }>({ checked: false, isTrialExpired: false, trialEndsAt: null });
+
+  const fetchTrialStatus = React.useCallback(async () => {
+    if (!merchantData?.store?.id) return;
+    try {
+      const sub = await cmsService.getStoreSubscription();
+      const expired =
+        sub?.planStatus === 'TRIAL_EXPIRED' || Boolean(sub?.isTrialExpired);
+      setTrialState({
+        checked: true,
+        isTrialExpired: expired,
+        trialEndsAt: sub?.trialEndsAt || null,
+      });
+    } catch {
+      setTrialState((prev) => ({ ...prev, checked: true }));
+    }
+  }, [merchantData?.store?.id]);
+
+  useEffect(() => {
+    fetchTrialStatus();
+  }, [fetchTrialStatus, pathname]);
+
+  const isBillingRoute =
+    pathname.startsWith('/billing') || pathname.startsWith('/pricing');
+  const isBlockedByTrialExpiry =
+    trialState.isTrialExpired && !isBillingRoute;
 
   // Global Keyboard shortcut listener for Apple Spotlight (Ctrl+F / Cmd+F or Ctrl+K / Cmd+K)
   useEffect(() => {
@@ -245,6 +276,14 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
     if (isSuspended) {
       return <StoreSuspendedModal />;
     }
+    if (isBlockedByTrialExpiry) {
+      return (
+        <TrialExpiredModal
+          trialEndsAt={trialState.trialEndsAt}
+          onRefresh={fetchTrialStatus}
+        />
+      );
+    }
     if (!isAuthorized) {
       return (
         <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 dark:bg-[#121212] p-6">
@@ -319,6 +358,11 @@ export const CMSDashboardLayout: React.FC<{ children: React.ReactNode }> = ({ ch
             </div>
           ) : isSuspended ? (
             <StoreSuspendedModal />
+          ) : isBlockedByTrialExpiry ? (
+            <TrialExpiredModal
+              trialEndsAt={trialState.trialEndsAt}
+              onRefresh={fetchTrialStatus}
+            />
           ) : !isAuthorized ? (
             <div className="p-8 max-w-lg mx-auto bg-white dark:bg-[#1E1E1E] rounded-2xl border border-slate-200 dark:border-[#2C2C2E] text-center space-y-4 shadow-xl mt-12">
               <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-[#3A1C1C] text-rose-600 dark:text-[#FF453A] flex items-center justify-center mx-auto border border-rose-200 dark:border-[#FF453A]/30">

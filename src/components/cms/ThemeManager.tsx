@@ -772,7 +772,7 @@ export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = (
   const [livePreviewPage, setLivePreviewPage] = useState<'/' | '/products' | '/cart'>('/');
   const [liveViewport, setLiveViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [mobileEditorView, setMobileEditorView] = useState<'editor' | 'preview'>('editor');
-  const [canvasPreviewType, setCanvasPreviewType] = useState<'iframe' | 'canvas'>('iframe');
+  const [canvasPreviewType, setCanvasPreviewType] = useState<'iframe' | 'canvas'>('canvas');
   const [isHomepageStudioOpen, setIsHomepageStudioOpen] = useState(false);
   const [isAiBuilderOpen, setIsAiBuilderOpen] = useState(false);
 
