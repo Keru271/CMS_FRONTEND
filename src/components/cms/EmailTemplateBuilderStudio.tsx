@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useCMSContext } from '@/src/context/CMSContext';
+import { getStorefrontUrl } from '@/src/utils/storefront';
+import DragDropUpload from '@/src/components/ui/DragDropUpload';
 import { SwipeToast } from '@/src/components/ui/SwipeToast';
 import { useRouter } from 'next/navigation';
 import {
@@ -2029,7 +2032,12 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
                         value={selectedBlock.content.imageUrl || ''}
                         onChange={(e) => updateSelectedBlockContent('imageUrl', e.target.value)}
                         placeholder="https://..."
-                        className="w-full bg-slate-50 hover:bg-white focus:bg-white text-xs text-slate-900 font-medium p-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none transition shadow-2xs"
+                        className="w-full bg-slate-50 hover:bg-white focus:bg-white text-xs text-slate-900 font-medium p-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none transition shadow-2xs mb-2"
+                      />
+                      <DragDropUpload
+                        label="Drag & drop image here"
+                        currentUrl={selectedBlock.content.imageUrl || ''}
+                        onUploadComplete={(url: string) => updateSelectedBlockContent('imageUrl', url)}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -2333,9 +2341,43 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
                     </div>
 
                     <div className="space-y-3 pt-2">
-                      <label className="text-xs text-slate-700 font-extrabold block">
-                        Showcase Items ({(selectedBlock.content.items || []).length})
-                      </label>
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs text-slate-700 font-extrabold block">
+                          Showcase Items ({(selectedBlock.content.items || []).length})
+                        </label>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const res = await cmsService.getProducts();
+                              const list = Array.isArray(res) ? res : (res as any)?.products || [];
+                              if (list.length === 0) {
+                                showNotification('error', 'No store products found.');
+                                return;
+                              }
+                              const p = list[0];
+                              const currentItems = Array.isArray(selectedBlock.content.items)
+                                ? selectedBlock.content.items
+                                : [];
+                              const nextItem = {
+                                name: p.title || p.name || 'Store Product',
+                                price: p.price != null ? `${p.price}` : '$0.00',
+                                originalPrice: p.compareAtPrice ? `${p.compareAtPrice}` : '',
+                                badge: 'FEATURED',
+                                imageUrl: p.images?.[0]?.url || p.image || '',
+                                url: `${getStorefrontUrl((window as any).__currentStore || {})}/products/${p.slug || p.id}`,
+                              };
+                              updateSelectedBlockContent('items', [...currentItems, nextItem]);
+                              showNotification('success', `Added "${nextItem.name}" to email template.`);
+                            } catch (err: any) {
+                              showNotification('error', err?.message || 'Failed to load store products.');
+                            }
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold border border-indigo-200 transition cursor-pointer"
+                        >
+                          + Add Store Product
+                        </button>
+                      </div>
                       {(selectedBlock.content.items || []).map((item: any, i: number) => (
                         <div
                           key={i}
