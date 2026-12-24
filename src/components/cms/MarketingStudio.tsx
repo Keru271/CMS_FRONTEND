@@ -473,7 +473,9 @@ export const MarketingStudio: React.FC = () => {
       const rawTemplates = Array.isArray(templatesData)
         ? templatesData
         : (templatesData as any)?.templates || [];
-      setEmailTemplates(rawTemplates);
+      setEmailTemplates(
+        rawTemplates.filter((t: any) => String(t.category || '').toUpperCase() === 'MARKETING')
+      );
     } catch (err) {
       console.error('Failed to load marketing data:', err);
     } finally {

@@ -1337,8 +1337,14 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
                       return (
                         <button
                           key={b.type}
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData('application/x-email-block-type', b.type);
+                            e.dataTransfer.effectAllowed = 'copy';
+                          }}
                           onClick={() => addBlock(b.type)}
-                          className="flex items-start gap-2 p-2.5 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 rounded-xl text-left transition-all group shadow-2xs cursor-pointer"
+                          title="Click or drag into Email Structure"
+                          className="flex items-start gap-2 p-2.5 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 rounded-xl text-left transition-all group shadow-2xs cursor-grab active:cursor-grabbing"
                         >
                           <div className="p-1.5 bg-white group-hover:bg-indigo-600 text-indigo-600 group-hover:text-white rounded-lg border border-slate-200 group-hover:border-indigo-600 shadow-2xs transition-all shrink-0">
                             <Icon className="w-3.5 h-3.5" />
@@ -1375,12 +1381,42 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
                   </div>
 
                   {blocks.length === 0 ? (
-                    <div className="p-6 text-center border border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500 text-xs">
+                    <div
+                      onDragOver={(e) => {
+                        if (e.dataTransfer.types.includes('application/x-email-block-type')) {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'copy';
+                        }
+                      }}
+                      onDrop={(e) => {
+                        const blockType = e.dataTransfer.getData('application/x-email-block-type');
+                        if (blockType) {
+                          e.preventDefault();
+                          addBlock(blockType as any);
+                        }
+                      }}
+                      className="p-6 text-center border border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500 text-xs"
+                    >
                       <Mail className="w-6 h-6 mx-auto mb-2 text-slate-400" />
-                      Click any block above to assemble your email.
+                      Click or drag any block above to assemble your email.
                     </div>
                   ) : (
-                    <div className="space-y-1.5">
+                    <div
+                      onDragOver={(e) => {
+                        if (e.dataTransfer.types.includes('application/x-email-block-type')) {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'copy';
+                        }
+                      }}
+                      onDrop={(e) => {
+                        const blockType = e.dataTransfer.getData('application/x-email-block-type');
+                        if (blockType) {
+                          e.preventDefault();
+                          addBlock(blockType as any);
+                        }
+                      }}
+                      className="space-y-1.5"
+                    >
                       {blocks.map((block, index) => {
                         const blockDef = AVAILABLE_BLOCKS.find((b) => b.type === block.type);
                         const Icon = blockDef?.icon || Layout;
@@ -1389,8 +1425,39 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
                         return (
                           <div
                             key={block.id}
+                            draggable
+                            onDragStart={(e) => {
+                              e.dataTransfer.setData('application/x-email-block-index', String(index));
+                              e.dataTransfer.effectAllowed = 'move';
+                            }}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                            }}
+                            onDrop={(e) => {
+                              const libType = e.dataTransfer.getData('application/x-email-block-type');
+                              if (libType) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                addBlock(libType as any);
+                                return;
+                              }
+                              const fromRaw = e.dataTransfer.getData('application/x-email-block-index');
+                              if (fromRaw !== '') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                const fromIdx = Number(fromRaw);
+                                if (!Number.isNaN(fromIdx) && fromIdx !== index) {
+                                  setBlocks((prev) => {
+                                    const next = [...prev];
+                                    const [moved] = next.splice(fromIdx, 1);
+                                    next.splice(index, 0, moved);
+                                    return next;
+                                  });
+                                }
+                              }
+                            }}
                             onClick={() => setSelectedBlockId(block.id)}
-                            className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                            className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-grab active:cursor-grabbing transition-all ${
                               isSelected
                                 ? 'bg-indigo-50/90 border-indigo-300 text-indigo-950 font-bold shadow-2xs'
                                 : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'

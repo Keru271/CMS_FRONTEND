@@ -733,7 +733,7 @@ export const CustomerStudio: React.FC = () => {
 
               {/* GRID: ADDRESS & MARKETING CONSENT */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Primary Address */}
+                {/* Addresses */}
                 <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-card border border-slate-200/80 dark:border-border shadow-xs space-y-4">
                   <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-border">
                     <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center shrink-0">
@@ -741,31 +741,58 @@ export const CustomerStudio: React.FC = () => {
                     </div>
                     <div>
                       <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-foreground">
-                        Primary Shipping Address
+                        Shipping Addresses
                       </h4>
-                      <p className="text-[11px] text-slate-400">Default dispatch destination</p>
+                      <p className="text-[11px] text-slate-400">Saved dispatch destinations</p>
                     </div>
                   </div>
-                  <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                    <span className="font-extrabold text-sm text-slate-900 dark:text-foreground block">
-                      {selectedCustomer.address?.name || selectedCustomer.name}
-                    </span>
-                    <span className="block text-slate-600 dark:text-slate-400">
-                      {selectedCustomer.address?.street || '123 Main Street'}
-                    </span>
-                    <span className="block text-slate-600 dark:text-slate-400">
-                      {selectedCustomer.address?.city || 'New York'},{' '}
-                      {selectedCustomer.address?.state || 'NY'}{' '}
-                      {selectedCustomer.address?.zip || '10001'}
-                    </span>
-                    <span className="block text-slate-600 dark:text-slate-400">
-                      {selectedCustomer.address?.country || 'United States'}
-                    </span>
-                    <div className="pt-2 mt-2 border-t border-slate-100 dark:border-border flex items-center gap-2 text-slate-500 font-mono text-[11px]">
-                      <Phone className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{selectedCustomer.phone || 'Phone not provided'}</span>
-                    </div>
-                  </div>
+                  {(() => {
+                    const rawList: any[] = Array.isArray((selectedCustomer as any).addresses) && (selectedCustomer as any).addresses.length > 0
+                      ? (selectedCustomer as any).addresses
+                      : selectedCustomer.address && (selectedCustomer.address.street || selectedCustomer.address.city || selectedCustomer.address.country)
+                        ? [selectedCustomer.address]
+                        : [];
+                    if (rawList.length === 0) {
+                      return (
+                        <div className="space-y-2 text-xs text-slate-500 dark:text-slate-400">
+                          <p className="italic">No address</p>
+                          <div className="pt-2 mt-2 border-t border-slate-100 dark:border-border flex items-center gap-2 text-slate-500 font-mono text-[11px]">
+                            <Phone className="w-3.5 h-3.5 text-slate-400" />
+                            <span>{selectedCustomer.phone || 'Phone not provided'}</span>
+                          </div>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
+                        {rawList.map((addr: any, idx: number) => (
+                          <div key={addr.id || idx} className={idx > 0 ? 'pt-3 border-t border-slate-100 dark:border-border space-y-1' : 'space-y-1'}>
+                            <div className="flex items-center gap-2">
+                              <span className="font-extrabold text-sm text-slate-900 dark:text-foreground">
+                                {addr.name || selectedCustomer.name}
+                              </span>
+                              {(addr.isDefault || idx === 0) && rawList.length > 1 && (
+                                <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 text-[10px] font-bold">
+                                  Default
+                                </span>
+                              )}
+                            </div>
+                            {addr.street && <span className="block text-slate-600 dark:text-slate-400">{addr.street}</span>}
+                            {(addr.city || addr.state || addr.zip) && (
+                              <span className="block text-slate-600 dark:text-slate-400">
+                                {[addr.city, addr.state].filter(Boolean).join(', ')} {addr.zip || ''}
+                              </span>
+                            )}
+                            {addr.country && <span className="block text-slate-600 dark:text-slate-400">{addr.country}</span>}
+                          </div>
+                        ))}
+                        <div className="pt-2 mt-2 border-t border-slate-100 dark:border-border flex items-center gap-2 text-slate-500 font-mono text-[11px]">
+                          <Phone className="w-3.5 h-3.5 text-slate-400" />
+                          <span>{selectedCustomer.phone || 'Phone not provided'}</span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Marketing Consent Controls */}
