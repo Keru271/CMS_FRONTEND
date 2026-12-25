@@ -3,6 +3,15 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: false,
 
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      '@heroui/react',
+      'framer-motion',
+      'embla-carousel-react',
+    ],
+  },
+
   async headers() {
     const isolationHeaders = [
       { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
@@ -26,6 +35,8 @@ const nextConfig: NextConfig = {
 
   // Image Optimization configuration for CMS Platform
   images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 3600,
     remotePatterns: [
       // S3 & Cloud Storage
       {

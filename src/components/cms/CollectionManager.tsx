@@ -396,7 +396,7 @@ export const CollectionManager: React.FC = () => {
               <div className="space-y-4">
                 {/* Collection Image Banner */}
                 <div className="relative h-44 w-full bg-slate-100 overflow-hidden group">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={
                       coll.image ||
                       'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg'
@@ -568,7 +568,7 @@ export const CollectionManager: React.FC = () => {
                       />
                       {formData.image && (
                         <div className="w-12 h-10 rounded-xl overflow-hidden bg-slate-100 border shrink-0">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={formData.image}
                             alt="Preview"
                             className="w-full h-full object-cover"

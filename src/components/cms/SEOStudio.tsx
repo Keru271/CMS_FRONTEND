@@ -971,7 +971,7 @@ export const SEOStudio: React.FC = () => {
               <div className="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800">
                 <div className="h-36 w-full bg-slate-800 overflow-hidden">
                   {ogImage ? (
-                    <img src={ogImage} alt="OG Banner" className="w-full h-full object-cover" />
+                    <img loading="lazy" decoding="async" src={ogImage} alt="OG Banner" className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-slate-500 text-xs font-mono">
                       No Image Specified
@@ -1066,7 +1066,7 @@ export const SEOStudio: React.FC = () => {
                         : 'bg-white dark:bg-card border-slate-200 dark:border-border text-slate-700 dark:text-slate-300 hover:border-slate-300'
                     }`}
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={p.image}
                       alt={p.name}
                       className="w-9 h-9 rounded-xl object-cover border"

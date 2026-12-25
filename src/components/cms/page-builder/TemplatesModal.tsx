@@ -179,7 +179,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
                   className="rounded border border-slate-200 overflow-hidden bg-white hover:shadow-md transition-shadow flex flex-col"
                 >
                   {tpl.thumbnailUrl ? (
-                    <img src={tpl.thumbnailUrl} alt={tpl.name} className="w-full h-32 object-cover" />
+                    <img loading="lazy" decoding="async" src={tpl.thumbnailUrl} alt={tpl.name} className="w-full h-32 object-cover" />
                   ) : (
                     <div className="w-full h-24 bg-gradient-to-br from-emerald-50 to-indigo-50 flex items-center justify-center text-slate-400 text-xs">
                       Custom Store Template

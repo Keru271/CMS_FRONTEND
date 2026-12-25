@@ -201,7 +201,7 @@ export const ProductTable: React.FC<ProductTableProps> = ({
                     {/* Product info */}
                     <td className="py-3.5 px-4 sm:px-5">
                       <div className="flex items-center gap-3">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={p.image}
                           alt={p.name}
                           className="w-10 h-10 object-cover rounded-lg border border-[#cbd5e0] bg-[#121212] shrink-0"

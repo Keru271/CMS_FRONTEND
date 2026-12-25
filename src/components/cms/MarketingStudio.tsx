@@ -601,14 +601,22 @@ export const MarketingStudio: React.FC = () => {
   };
 
   // CART RECOVERY
-  const handleSendRecovery = async (id: string) => {
+  const handleSendRecovery = async (
+    id: string,
+    channel: 'EMAIL' | 'WHATSAPP' | 'SMS' = 'EMAIL',
+    discountCode = 'RECOVER10',
+  ) => {
     try {
       setIsSaving(true);
-      const updated = await cmsService.sendCartRecoveryEmail(id);
-      showToast(`Cart recovery email sent to ${updated.customerEmail}!`, 'success');
+      const updated = await cmsService.sendCartRecoveryEmail(id, channel, discountCode, true);
+      showToast(
+        updated.message ||
+          `${updated.aiGenerated ? 'AI-personalized ' : ''}cart recovery ${channel.toLowerCase()} sent!`,
+        'success',
+      );
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Failed to send recovery email.', 'error');
+      showToast(err.message || `Failed to send ${channel.toLowerCase()} recovery.`, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -1035,11 +1043,16 @@ export const MarketingStudio: React.FC = () => {
                           className="hover:bg-slate-50/80 dark:hover:bg-accent/50 transition-colors"
                         >
                           <td className="py-4 px-6">
-                            <div className="font-extrabold text-slate-900 dark:text-foreground">
-                              {ac.customerName}
+                            <div className="font-extrabold text-slate-900 dark:text-foreground flex items-center gap-1.5">
+                              <span>{ac.customerName}</span>
+                              {ac.source && (
+                                <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-accent text-[9px] font-bold text-slate-500 uppercase">
+                                  {ac.source}
+                                </span>
+                              )}
                             </div>
                             <div className="text-[11px] font-mono text-indigo-600">
-                              {ac.customerEmail}
+                              {ac.customerEmail || ac.customerPhone || '—'}
                             </div>
                           </td>
                           <td className="py-4 px-6 font-bold">{ac.itemsCount} Items</td>
@@ -1054,20 +1067,59 @@ export const MarketingStudio: React.FC = () => {
                             </span>
                           </td>
                           <td className="py-4 px-6 text-right">
-                            {ac.status === 'EMAIL_SENT' ? (
+                            {ac.status === 'EMAIL_SENT' ||
+                            ac.status === 'WHATSAPP_SENT' ||
+                            ac.status === 'SMS_SENT' ? (
                               <span className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-extrabold inline-flex items-center gap-1">
                                 <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Recovery Email Sent</span>
+                                <span>{ac.status.replace('_', ' ')}</span>
                               </span>
                             ) : (
-                              <button
-                                type="button"
-                                onClick={() => handleSendRecovery(ac.id)}
-                                className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-[11px] inline-flex items-center gap-1 shadow-sm"
-                              >
-                                <Send className="w-3.5 h-3.5" />
-                                <span>Send Recovery Email</span>
-                              </button>
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={isSaving}
+                                  onClick={() =>
+                                    handleSendRecovery(
+                                      ac.id,
+                                      'EMAIL',
+                                      ac.recoveryDiscountCode || 'RECOVER10',
+                                    )
+                                  }
+                                  className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-[11px] inline-flex items-center gap-1 shadow-sm disabled:opacity-60"
+                                >
+                                  <Send className="w-3.5 h-3.5" />
+                                  <span>AI Email</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isSaving}
+                                  onClick={() =>
+                                    handleSendRecovery(
+                                      ac.id,
+                                      'WHATSAPP',
+                                      ac.recoveryDiscountCode || 'RECOVER10',
+                                    )
+                                  }
+                                  className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] inline-flex items-center gap-1 shadow-sm disabled:opacity-60"
+                                >
+                                  <span>WA</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isSaving}
+                                  onClick={() =>
+                                    handleSendRecovery(
+                                      ac.id,
+                                      'SMS',
+                                      ac.recoveryDiscountCode || 'RECOVER10',
+                                    )
+                                  }
+                                  className="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-[11px] inline-flex items-center gap-1 shadow-sm disabled:opacity-60"
+                                >
+                                  <span>SMS</span>
+                                </button>
+                              </div>
                             )}
                           </td>
                         </tr>

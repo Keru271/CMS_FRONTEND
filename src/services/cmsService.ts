@@ -1,4 +1,5 @@
 import apiClient from '@/src/lib/axios';
+import { cachedRequest, invalidateClientCache } from '@/src/lib/requestCache';
 import {
   CMSProduct,
   CMSCategory,
@@ -3588,45 +3589,51 @@ export const cmsService = {
   },
 
   // Get Store Theme & Active Template configuration
-  async getStoreTheme(): Promise<ThemeConfigData> {
+  async getStoreTheme(forceRefresh = false): Promise<ThemeConfigData> {
+    if (forceRefresh) {
+      invalidateClientCache('/stores/theme');
+    }
     try {
-      const response = await apiClient.get<any>('/stores/theme');
-      if (response.data) {
+      const data = await cachedRequest('/stores/theme', 30_000, async () => {
+        const response = await apiClient.get<any>('/stores/theme');
+        return response.data;
+      });
+      if (data) {
         return {
-          activeTemplateSlug: response.data.activeTemplateSlug || 'nova-tech',
-          themePrimaryColor: response.data.themePrimaryColor || '#3B82F6',
-          themeSecondaryColor: response.data.themeSecondaryColor || '#64748B',
-          themeBackgroundColor: response.data.themeBackgroundColor || '#FFFFFF',
-          themeTextColor: response.data.themeTextColor || '#0F172A',
-          themeAccentColor: response.data.themeAccentColor || '#EC4899',
-          themeBackgroundImage: response.data.themeBackgroundImage || null,
-          themeHeadingFont: response.data.themeHeadingFont || 'Inter',
-          themeBodyFont: response.data.themeBodyFont || 'Inter',
-          themeFontSize: response.data.themeFontSize || 'md',
-          themeBorderRadius: response.data.themeBorderRadius || 'md',
-          themeButtonStyle: response.data.themeButtonStyle || 'solid',
-          themeLayoutWidth: response.data.themeLayoutWidth || 'standard',
-          headerStyle: response.data.headerStyle || 'left-aligned',
-          headerSticky: response.data.headerSticky !== false,
+          activeTemplateSlug: data.activeTemplateSlug || 'nova-tech',
+          themePrimaryColor: data.themePrimaryColor || '#3B82F6',
+          themeSecondaryColor: data.themeSecondaryColor || '#64748B',
+          themeBackgroundColor: data.themeBackgroundColor || '#FFFFFF',
+          themeTextColor: data.themeTextColor || '#0F172A',
+          themeAccentColor: data.themeAccentColor || '#EC4899',
+          themeBackgroundImage: data.themeBackgroundImage || null,
+          themeHeadingFont: data.themeHeadingFont || 'Inter',
+          themeBodyFont: data.themeBodyFont || 'Inter',
+          themeFontSize: data.themeFontSize || 'md',
+          themeBorderRadius: data.themeBorderRadius || 'md',
+          themeButtonStyle: data.themeButtonStyle || 'solid',
+          themeLayoutWidth: data.themeLayoutWidth || 'standard',
+          headerStyle: data.headerStyle || 'left-aligned',
+          headerSticky: data.headerSticky !== false,
           headerAnnouncement:
-            response.data.headerAnnouncement || '🚀 Free shipping on orders over $50!',
-          headerShowSearch: response.data.headerShowSearch !== false,
-          headerShowCurrency: response.data.headerShowCurrency !== false,
-          footerStyle: response.data.footerStyle || 'multi-column',
+            data.headerAnnouncement || '🚀 Free shipping on orders over $50!',
+          headerShowSearch: data.headerShowSearch !== false,
+          headerShowCurrency: data.headerShowCurrency !== false,
+          footerStyle: data.footerStyle || 'multi-column',
           footerCopyright:
-            response.data.footerCopyright || '© 2026 miordr. All rights reserved.',
-          footerShowSocial: response.data.footerShowSocial !== false,
-          footerShowNewsletter: response.data.footerShowNewsletter !== false,
-          footerShowPaymentBadges: response.data.footerShowPaymentBadges !== false,
-          notificationBannerEnabled: Boolean(response.data.notificationBannerEnabled),
-          notificationBannerType: response.data.notificationBannerType || 'MODAL',
-          notificationBannerTitle: response.data.notificationBannerTitle || '',
-          notificationBannerMessage: response.data.notificationBannerMessage || '',
-          notificationBannerButtonText: response.data.notificationBannerButtonText || '',
-          notificationBannerButtonLink: response.data.notificationBannerButtonLink || '',
-          notificationBannerBadge: response.data.notificationBannerBadge || '',
-          notificationBannerTheme: response.data.notificationBannerTheme || 'indigo',
-          reviewsEnabled: response.data.reviewsEnabled !== false,
+            data.footerCopyright || '© 2026 miordr. All rights reserved.',
+          footerShowSocial: data.footerShowSocial !== false,
+          footerShowNewsletter: data.footerShowNewsletter !== false,
+          footerShowPaymentBadges: data.footerShowPaymentBadges !== false,
+          notificationBannerEnabled: Boolean(data.notificationBannerEnabled),
+          notificationBannerType: data.notificationBannerType || 'MODAL',
+          notificationBannerTitle: data.notificationBannerTitle || '',
+          notificationBannerMessage: data.notificationBannerMessage || '',
+          notificationBannerButtonText: data.notificationBannerButtonText || '',
+          notificationBannerButtonLink: data.notificationBannerButtonLink || '',
+          notificationBannerBadge: data.notificationBannerBadge || '',
+          notificationBannerTheme: data.notificationBannerTheme || 'indigo',
+          reviewsEnabled: data.reviewsEnabled !== false,
         };
       }
     } catch (err) {
@@ -3683,6 +3690,7 @@ export const cmsService = {
 
   // Update Store Theme Configuration
   async updateStoreTheme(data: ThemeConfigData): Promise<ThemeConfigData> {
+    invalidateClientCache('/stores/theme');
     let result = data;
     try {
       const response = await apiClient.put<any>('/stores/theme', data);
@@ -3702,6 +3710,7 @@ export const cmsService = {
 
   // Publish / Activate Store Layout Template
   async publishTemplate(templateSlug: string): Promise<boolean> {
+    invalidateClientCache('/stores/theme');
     try {
       await apiClient.post('/stores/publish-template', { templateSlug });
     } catch (err) {
@@ -5008,9 +5017,12 @@ export const cmsService = {
   // Abandoned Cart Recovery Engine
   async getAbandonedCarts(): Promise<AbandonedCartData[]> {
     try {
-      const response = await apiClient.get<AbandonedCartData[]>('/marketing/abandoned-carts');
+      const response = await apiClient.get<any>('/marketing/abandoned-carts');
       if (response.data && Array.isArray(response.data)) {
         return response.data;
+      }
+      if (response.data && Array.isArray(response.data.carts)) {
+        return response.data.carts;
       }
     } catch (err) {
       console.warn('Backend abandoned carts notice, checking in-memory:', err);
@@ -5027,19 +5039,27 @@ export const cmsService = {
     id: string,
     channel: 'EMAIL' | 'WHATSAPP' | 'SMS' = 'EMAIL',
     discountCode = 'RECOVER10',
-  ): Promise<AbandonedCartData> {
+    useAi = true,
+  ): Promise<AbandonedCartData & { aiGenerated?: boolean; strategyNote?: string; message?: string }> {
     try {
       const response = await apiClient.post<any>(`/marketing/abandoned-carts/${id}/recover`, {
         channel,
         discountCode,
+        useAi,
       });
       if (response.data && response.data.cart) {
-        return response.data.cart;
+        return {
+          ...response.data.cart,
+          aiGenerated: response.data.aiGenerated,
+          strategyNote: response.data.strategyNote,
+          message: response.data.message,
+        };
       }
       if (response.data && response.data.id) {
         return response.data;
       }
     } catch (err: any) {
+      if (err?.response?.data?.message) throw new Error(err.response.data.message);
       if (err.response) throw err;
       console.warn('Backend send cart recovery email notice, updating in-memory:', err);
     }

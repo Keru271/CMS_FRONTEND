@@ -1298,8 +1298,8 @@ style = {{ borderColor: 'var(--theme-border)', color: 'var(--theme-muted)' }}
       >
   <p>© { new Date().getFullYear() } ${ brandName }. Powered by miordr.</p>
     < div className = "flex gap-4 mt-2 sm:mt-0" >
-      <a href="#" className = "hover:underline" > Privacy Policy </a>
-        < a href = "#" className = "hover:underline" > Terms of Service </a>
+      <a href="/policies/privacy-policy" className = "hover:underline" > Privacy Policy </a>
+        < a href = "/policies/terms-and-conditions" className = "hover:underline" > Terms of Service </a>
           </div>
           </div>
           </footer>

@@ -872,7 +872,7 @@ export const OnboardingWizard: React.FC = () => {
                             {th.tagline || th.description}
                           </p>
                           <div className="h-10 w-full rounded-lg bg-slate-900 border border-zinc-700 flex items-center px-3 justify-between text-white text-[10px] font-mono font-bold shadow-xs overflow-hidden relative">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={th.previewImage}
                               alt={th.name}
                               className="absolute inset-0 w-full h-full object-cover opacity-35"

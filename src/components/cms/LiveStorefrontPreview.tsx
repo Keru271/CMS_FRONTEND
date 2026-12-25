@@ -400,7 +400,7 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
           className="flex items-center gap-2.5 text-left cursor-pointer"
         >
           {setup?.logo && !logoFailed ? (
-            <img
+            <img loading="lazy" decoding="async"
               src={setup.logo}
               alt={storeName}
               onError={() => setLogoFailed(true)}
@@ -563,7 +563,7 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                       style={bgImg ? { backgroundColor: heroBg, color: heroText } : { color: heroText }}
                     >
                       {bgImg && (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={bgImg}
                           alt={p.headline || p.heading || 'Hero'}
                           className="absolute inset-0 w-full h-full object-cover opacity-35"
@@ -729,7 +729,7 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                         </div>
                         {p.imageUrl && (
                           <div className={`aspect-[4/3] rounded-2xl overflow-hidden bg-slate-200 ${imgLeft ? 'md:order-1' : ''}`}>
-                            <img src={p.imageUrl} alt={p.heading || 'Brand Story'} className="w-full h-full object-cover" />
+                            <img loading="lazy" decoding="async" src={p.imageUrl} alt={p.heading || 'Brand Story'} className="w-full h-full object-cover" />
                           </div>
                         )}
                       </div>
@@ -751,7 +751,7 @@ export function LiveStorefrontPreview({ pageSlug = '/', storeIdParam }: Props) {
                         {imgs.length > 0
                           ? imgs.map((img, i) => (
                               <div key={i} className="aspect-[3/4] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
-                                <img src={img} alt={`Lookbook ${i + 1}`} className="w-full h-full object-cover" />
+                                <img loading="lazy" decoding="async" src={img} alt={`Lookbook ${i + 1}`} className="w-full h-full object-cover" />
                               </div>
                             ))
                           : categories.slice(0, 3).map((cat) => (
@@ -1078,7 +1078,7 @@ function ProductShowcaseGrid({
             className="group rounded-2xl border border-slate-200 bg-white overflow-hidden hover:shadow-md transition-all flex flex-col"
           >
             <div className="aspect-[4/5] bg-slate-100 overflow-hidden relative">
-              <img
+              <img loading="lazy" decoding="async"
                 src={imgUrl}
                 alt={product.name}
                 onError={(e) => {

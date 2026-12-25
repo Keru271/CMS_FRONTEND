@@ -11,6 +11,13 @@ const PUBLIC_ROUTES = [
   '/reset-password',
 ];
 
+const LEGAL_ROUTES = [
+  '/privacy',
+  '/terms',
+  '/cookies',
+  '/refunds',
+];
+
 interface ProtectedRouteProps {
   children: React.ReactNode;
 }
@@ -27,7 +34,16 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     hasToken: false,
   });
 
+  const isLegal = LEGAL_ROUTES.some(
+    (route) => pathname === route || pathname?.startsWith(`${route}?`),
+  );
+
   useEffect(() => {
+    if (isLegal) {
+      setAuthStatus({ loaded: true, hasToken: false });
+      return;
+    }
+
     const isPublic = PUBLIC_ROUTES.some(
       (route) => pathname === route || pathname?.startsWith(`${route}?`),
     );
@@ -42,7 +58,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     } else if (!hasToken && !isPublic) {
       router.replace('/login');
     }
-  }, [pathname, router]);
+  }, [pathname, router, isLegal]);
+
+  if (isLegal) {
+    return <>{children}</>;
+  }
 
   const isPublic = PUBLIC_ROUTES.some(
     (route) => pathname === route || pathname?.startsWith(`${route}?`),

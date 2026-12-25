@@ -1026,7 +1026,7 @@ export const WhatsAppStoreSetup: React.FC<WhatsAppStoreSetupProps> = ({
                           }`}
                         >
                           <div className="h-32 w-full relative overflow-hidden bg-gray-100">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={tmpl.previewImage}
                               alt={tmpl.name}
                               className="w-full h-full object-cover"

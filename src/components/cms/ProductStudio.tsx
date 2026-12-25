@@ -1179,7 +1179,7 @@ export const ProductStudio: React.FC = () => {
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-3">
                             <div className="w-12 h-12 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
-                              <img
+                              <img loading="lazy" decoding="async"
                                 src={imgUrl}
                                 alt={prod.name}
                                 className="w-full h-full object-cover"
@@ -1479,7 +1479,7 @@ export const ProductStudio: React.FC = () => {
                                   key={`${imgUrl}-${idx}`}
                                   className="relative group aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-border bg-slate-50 dark:bg-accent"
                                 >
-                                  <img
+                                  <img loading="lazy" decoding="async"
                                     src={imgUrl}
                                     alt={`Product image ${idx + 1}`}
                                     className="w-full h-full object-cover"
@@ -2418,7 +2418,7 @@ export const ProductStudio: React.FC = () => {
                           }`}
                         >
                           {catObj?.image ? (
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={catObj.image}
                               alt={catName}
                               className="w-4 h-4 rounded object-cover shrink-0"
@@ -2503,7 +2503,7 @@ export const ProductStudio: React.FC = () => {
                                 >
                                   <span className="flex items-center gap-2 truncate">
                                     {cat.image ? (
-                                      <img
+                                      <img loading="lazy" decoding="async"
                                         src={cat.image}
                                         alt={cat.name}
                                         className="w-4 h-4 rounded object-cover shrink-0"

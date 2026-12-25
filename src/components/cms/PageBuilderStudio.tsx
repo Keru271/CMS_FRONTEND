@@ -3176,7 +3176,7 @@ function BlockPreviewInner({
             >
               <div className="relative aspect-square bg-slate-100">
                 {p.image ? (
-                  <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+                  <img loading="lazy" decoding="async" src={p.image} alt={p.name} className="w-full h-full object-cover" />
                 ) : null}
                 {p.badge && (
                   <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-900 text-white font-black text-[9px] uppercase tracking-wider">
@@ -3399,7 +3399,7 @@ function BlockPreviewInner({
               className="relative rounded-md overflow-hidden aspect-4/3 group shadow-xs"
             >
               {b.imageUrl ? (
-                <img
+                <img loading="lazy" decoding="async"
                   src={b.imageUrl}
                   alt={b.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
@@ -3434,7 +3434,7 @@ function BlockPreviewInner({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {(data.items || []).map((it: any, i: number) => (
             <div key={i} className="relative rounded-md overflow-hidden aspect-square group">
-              <img
+              <img loading="lazy" decoding="async"
                 src={it.imageUrl}
                 alt="Instagram post"
                 className="w-full h-full object-cover group-hover:scale-105 transition"
@@ -3566,7 +3566,7 @@ function BlockPreviewInner({
           className={`${data.imagePosition === 'left' ? 'order-1' : 'order-2'} rounded-md overflow-hidden h-48`}
         >
           {data.imageUrl ? (
-            <img src={data.imageUrl} alt={data.title} className="w-full h-full object-cover" />
+            <img loading="lazy" decoding="async" src={data.imageUrl} alt={data.title} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full bg-slate-100 flex items-center justify-center text-slate-400 text-xs">
               No image set

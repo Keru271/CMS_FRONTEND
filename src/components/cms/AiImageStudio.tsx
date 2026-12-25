@@ -379,7 +379,7 @@ export const AiImageStudio: React.FC = () => {
                                 : 'border-slate-200 dark:border-border bg-white dark:bg-card hover:bg-slate-50 dark:hover:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs'
                             }`}
                           >
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={pImg}
                               alt={p.name}
                               className="w-8 h-8 rounded-lg object-cover shrink-0 bg-slate-100"
@@ -564,7 +564,7 @@ export const AiImageStudio: React.FC = () => {
                   </div>
 
                   <div className="relative aspect-square max-h-[380px] max-w-[380px] mx-auto rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-border overflow-hidden flex items-center justify-center shadow-inner">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={imageUrl}
                       alt={productName || 'Product photo'}
                       className="max-h-full max-w-full object-contain p-3"
@@ -714,7 +714,7 @@ export const AiImageStudio: React.FC = () => {
                 {/* Display Canvas */}
                 {activeTab === 'all' ? (
                   <div className="relative aspect-square max-h-[460px] w-full rounded-2xl bg-slate-950/5 border border-slate-200 dark:border-border overflow-hidden flex items-center justify-center group">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={activeVariation?.url || imageUrl}
                       alt={activeVariation?.title || 'Product'}
                       className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
@@ -760,7 +760,7 @@ export const AiImageStudio: React.FC = () => {
                   <div className="space-y-3">
                     <div className="relative aspect-square max-h-[460px] w-full rounded-2xl bg-slate-900 border border-slate-200 overflow-hidden select-none">
                       {/* Background: Generated Variation */}
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={activeVariation?.url || imageUrl}
                         alt="After"
                         className="absolute inset-0 w-full h-full object-contain"
@@ -771,7 +771,7 @@ export const AiImageStudio: React.FC = () => {
                         className="absolute inset-0 overflow-hidden border-r-2 border-white shadow-2xl"
                         style={{ width: `${compareSplit}%` }}
                       >
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={imageUrl}
                           alt="Before"
                           className="absolute inset-0 w-full h-full object-contain max-w-none"
@@ -831,7 +831,7 @@ export const AiImageStudio: React.FC = () => {
                         }`}
                       >
                         <div className="aspect-square rounded-xl bg-white dark:bg-card border border-slate-200/80 dark:border-border overflow-hidden flex items-center justify-center">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={v.url}
                             alt={v.title}
                             className="w-full h-full object-contain p-1"

@@ -1,4 +1,8 @@
-import { ThreeDStudio } from '@/src/components/cms/ThreeDStudio';
+import dynamic from 'next/dynamic';
+
+const ThreeDStudio = dynamic(() =>
+  import('@/src/components/cms/ThreeDStudio').then((m) => m.ThreeDStudio)
+);
 
 export const metadata = {
   title: '3D AI Modeling Studio | miordr CMS',

@@ -917,7 +917,7 @@ export const NavigationManager: React.FC = () => {
                                   {/* Right Promo Card */}
                                   <div className="col-span-5 relative rounded-xl overflow-hidden min-h-[140px] flex flex-col justify-end p-2.5 bg-slate-900">
                                     {item.megaMenuConfig?.bannerImage && (
-                                      <img
+                                      <img loading="lazy" decoding="async"
                                         src={item.megaMenuConfig.bannerImage}
                                         alt="Banner"
                                         className="absolute inset-0 w-full h-full object-cover"

@@ -314,7 +314,7 @@ export const SeoPanel: React.FC<SeoPanelProps> = ({
               </div>
               <div className="rounded border border-slate-200 overflow-hidden bg-slate-50">
                 {seo.ogImage ? (
-                  <img src={seo.ogImage} alt="OG preview" className="w-full h-36 object-cover" />
+                  <img loading="lazy" decoding="async" src={seo.ogImage} alt="OG preview" className="w-full h-36 object-cover" />
                 ) : (
                   <div className="w-full h-24 flex items-center justify-center text-slate-400 text-xs">
                     No social preview image selected

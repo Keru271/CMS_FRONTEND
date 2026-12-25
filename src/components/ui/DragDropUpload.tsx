@@ -326,7 +326,7 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
           </div>
           {previewSrc && (
             <div className="relative mt-2 h-36 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm bg-slate-100 dark:bg-slate-800">
-              <img src={previewSrc} alt="Preview" className="w-full h-full object-cover" />
+              <img loading="lazy" decoding="async" src={previewSrc} alt="Preview" className="w-full h-full object-cover" />
             </div>
           )}
         </div>
@@ -366,7 +366,7 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
                   fileType === 'LOGO' ? 'w-36 h-16 rounded-xl bg-white dark:bg-slate-900 p-1.5' : previewClass
                 }`}
               >
-                <img
+                <img loading="lazy" decoding="async"
                   src={previewSrc}
                   alt="Uploaded preview"
                   className={`w-full h-full ${fileType === 'LOGO' ? 'object-contain' : 'object-cover'}`}
@@ -399,7 +399,7 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
                 <div
                   className={`relative overflow-hidden border border-slate-200 dark:border-slate-700 opacity-60 ${previewClass}`}
                 >
-                  <img src={localPreview} alt="Uploading..." className="w-full h-full object-cover" />
+                  <img loading="lazy" decoding="async" src={localPreview} alt="Uploading..." className="w-full h-full object-cover" />
                 </div>
               )}
               <div className="flex items-center gap-2">
@@ -522,7 +522,7 @@ const DragDropUpload: React.FC<DragDropUploadProps> = ({
                     Generated Preview
                   </label>
                   <div className="relative w-full h-52 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={aiPreviewDataUri}
                       alt="AI generated preview"
                       className="w-full h-full object-contain"

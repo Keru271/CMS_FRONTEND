@@ -862,7 +862,7 @@ export const OrderStudio: React.FC = () => {
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden border shrink-0 flex items-center justify-center">
                               {item.image ? (
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={item.image}
                                   alt={productName}
                                   className="w-full h-full object-cover"

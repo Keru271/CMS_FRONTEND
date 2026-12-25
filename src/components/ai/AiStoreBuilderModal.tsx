@@ -678,7 +678,7 @@ export function AiStoreBuilderModal({
                       {blueprint.products.map((prod, idx) => (
                         <div key={idx} className="p-3.5 bg-zinc-50 border border-zinc-200 rounded-2xl flex gap-3.5 items-start">
                           {prod.images && prod.images[0] ? (
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={prod.images[0]}
                               alt={prod.name}
                               className="w-16 h-16 object-cover rounded-xl flex-shrink-0 border border-zinc-200"

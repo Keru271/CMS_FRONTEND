@@ -1,4 +1,8 @@
-import { AiImageStudio } from '@/src/components/cms/AiImageStudio';
+import dynamic from 'next/dynamic';
+
+const AiImageStudio = dynamic(() =>
+  import('@/src/components/cms/AiImageStudio').then((m) => m.AiImageStudio)
+);
 
 export const metadata = {
   title: 'AI Image Studio | miordr CMS',

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   Cookie,
   Shield,
@@ -30,8 +31,8 @@ export function CookieConsent() {
   const [showPreferences, setShowPreferences] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>({
     necessary: true,
-    analytics: true,
-    functional: true,
+    analytics: false,
+    functional: false,
     timestamp: '',
   });
 
@@ -84,13 +85,27 @@ export function CookieConsent() {
     saveConsent(preferences);
   };
 
+  useEffect(() => {
+    if (!showPreferences) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowPreferences(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showPreferences]);
+
   if (!mounted) return null;
 
   return (
     <>
       {/* ─── Main Consent Banner (shown on first visit until user decides) ─── */}
       {isOpen && !showPreferences && (
-        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-md w-[calc(100vw-2rem)] animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-label="Cookie and Privacy Consent"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-md w-[calc(100vw-2rem)] animate-in fade-in slide-in-from-bottom-5 duration-300"
+        >
           <div className="p-5 sm:p-6 rounded-2xl bg-slate-900 dark:bg-[#191a1b] text-white border border-slate-700 dark:border-[#333] shadow-2xl space-y-4">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-slate-800 dark:bg-[#2a2b2c] border border-slate-700 dark:border-[#444] text-[#00E5FF] flex items-center justify-center shrink-0">
@@ -104,8 +119,9 @@ export function CookieConsent() {
                   </span>
                 </h3>
                 <p className="text-xs text-slate-300 dark:text-[#b8b8b8] leading-relaxed">
-                  We use cookies and local state to keep your session securely authenticated,
-                  maintain custom dashboard layouts, and optimize platform latency.
+                  We use essential storage to keep your session securely authenticated, and optional analytics or layout cookies only with your consent. Read our{' '}
+                  <Link href="/cookies" className="underline text-[#00E5FF]">Cookie Policy</Link> and{' '}
+                  <Link href="/privacy" className="underline text-[#00E5FF]">Privacy Policy</Link>.
                 </p>
               </div>
             </div>
@@ -144,7 +160,12 @@ export function CookieConsent() {
 
       {/* ─── Preferences Modal ─── */}
       {showPreferences && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cookie Preferences"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+        >
           <div className="w-full max-w-lg rounded-3xl bg-slate-900 dark:bg-[#191a1b] text-white border border-slate-700 dark:border-[#333] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Header */}
             <div className="p-6 border-b border-[#2d2e30] flex items-center justify-between">
@@ -159,6 +180,7 @@ export function CookieConsent() {
               </div>
               <button
                 type="button"
+                aria-label="Close cookie preferences"
                 onClick={() => setShowPreferences(false)}
                 className="p-1.5 rounded-lg text-[#888] hover:text-white hover:bg-[#2a2b2c] transition cursor-pointer"
               >

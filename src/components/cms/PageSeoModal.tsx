@@ -297,7 +297,7 @@ export function PageSeoModal({
                   <div className="max-w-md border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-md">
                     <div className="h-44 bg-slate-100 overflow-hidden relative">
                       {ogImage ? (
-                        <img src={ogImage} alt="Social Preview" className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={ogImage} alt="Social Preview" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-400">
                           No Image Provided

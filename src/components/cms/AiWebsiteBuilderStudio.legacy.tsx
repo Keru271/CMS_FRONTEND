@@ -2318,7 +2318,7 @@ export function AiWebsiteBuilderStudio({
               <div className="w-full bg-gradient-to-r from-emerald-950/40 via-[#101924]/60 to-indigo-950/40 border border-emerald-500/30 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg backdrop-blur-md">
                 <div className="flex items-center gap-3 min-w-0">
                   {storeSetup.logo ? (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={storeSetup.logo}
                       alt={storeSetup.name}
                       className="w-10 h-10 rounded-xl object-contain bg-white/10 p-1 border border-white/20 shrink-0"
@@ -2415,7 +2415,7 @@ export function AiWebsiteBuilderStudio({
                         key={idx}
                         className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/60 border border-indigo-500/40 text-indigo-200 shrink-0"
                       >
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={img.dataUrl}
                           alt={img.name}
                           className="w-5 h-5 rounded object-cover border border-indigo-400/40"
@@ -3030,7 +3030,7 @@ export function AiWebsiteBuilderStudio({
                                 key={idx}
                                 className="relative group rounded-xl overflow-hidden border border-indigo-400/40 bg-black/60 shadow-lg max-w-[220px]"
                               >
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={img.dataUrl}
                                   alt={img.name || `Reference ${idx + 1}`}
                                   className="w-full max-h-36 object-cover object-top hover:scale-105 transition duration-300"
@@ -3113,7 +3113,7 @@ export function AiWebsiteBuilderStudio({
                               key={idx}
                               className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-black/60 border border-indigo-500/40 text-indigo-200 shrink-0"
                             >
-                              <img
+                              <img loading="lazy" decoding="async"
                                 src={img.dataUrl}
                                 alt={img.name}
                                 className="w-5 h-5 rounded object-cover border border-indigo-400/40"
@@ -3755,7 +3755,7 @@ export function AiWebsiteBuilderStudio({
                         <div className="flex items-center justify-between gap-3 border-b border-slate-800 pb-2.5">
                           <div className="flex items-center gap-2.5 min-w-0">
                             {selectedElement.elementType === 'image' && selectedElement.src ? (
-                              <img
+                              <img loading="lazy" decoding="async"
                                 src={selectedElement.src}
                                 alt="selected"
                                 className="w-8 h-8 rounded-lg object-cover border border-cyan-500/40 shrink-0"

@@ -106,6 +106,7 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [showRegisterConfirmPassword, setShowRegisterConfirmPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   // Unified Google Authentication Handler (Login & Signup)
@@ -731,7 +732,6 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
                       type="button"
                       onClick={() => setShowRegisterPassword(!showRegisterPassword)}
                       className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white transition focus:outline-none cursor-pointer"
-                      tabIndex={-1}
                       aria-label={showRegisterPassword ? 'Hide password' : 'Show password'}
                     >
                       {showRegisterPassword ? (
@@ -871,7 +871,6 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
                       type="button"
                       onClick={() => setShowRegisterConfirmPassword(!showRegisterConfirmPassword)}
                       className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white transition focus:outline-none cursor-pointer"
-                      tabIndex={-1}
                       aria-label={
                         showRegisterConfirmPassword
                           ? 'Hide confirm password'
@@ -914,9 +913,34 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
                   </div>
                 </div>
 
+                <label
+                  htmlFor="merchant-accept-terms"
+                  className="flex items-start gap-2 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed cursor-pointer pt-1"
+                >
+                  <input
+                    id="merchant-accept-terms"
+                    type="checkbox"
+                    required
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-300 dark:border-slate-600"
+                  />
+                  <span>
+                    I agree to the{' '}
+                    <Link href="/terms" className="underline font-semibold text-slate-900 dark:text-white">
+                      Terms &amp; Conditions
+                    </Link>{' '}
+                    and{' '}
+                    <Link href="/privacy" className="underline font-semibold text-slate-900 dark:text-white">
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
+
                 <Button
                   type="submit"
-                  isDisabled={isSubmitting}
+                  isDisabled={isSubmitting || !acceptedTerms}
                   className="w-full min-h-[46px] py-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-[#00E5FF] dark:hover:bg-[#38e1ff] text-white dark:text-[#121212] font-bold text-xs sm:text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed mt-2 cursor-pointer"
                 >
                   {isSubmitting ? (
@@ -977,7 +1001,6 @@ export const MerchantAuthModal: React.FC<MerchantAuthModalProps> = ({
                       type="button"
                       onClick={() => setShowLoginPassword(!showLoginPassword)}
                       className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white transition focus:outline-none cursor-pointer"
-                      tabIndex={-1}
                       aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
                     >
                       {showLoginPassword ? (

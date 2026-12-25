@@ -866,7 +866,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                     <div className="rounded-lg border border-slate-200 overflow-hidden bg-slate-50">
                       <div className="h-20 bg-slate-200 relative overflow-hidden">
                         {effectiveOgImage ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={effectiveOgImage}
                             alt="Social Share Preview"
                             className="w-full h-full object-cover"

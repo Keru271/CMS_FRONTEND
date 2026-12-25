@@ -526,7 +526,7 @@ export const MarketplaceChannelsHub: React.FC = () => {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
                         {conn.icon && (
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={conn.icon}
                             alt={conn.accountLabel}
                             className="w-11 h-11 rounded-xl object-cover border border-slate-200"
@@ -657,7 +657,7 @@ export const MarketplaceChannelsHub: React.FC = () => {
                   className="p-5 rounded-2xl bg-white dark:bg-card border border-slate-200 dark:border-border flex items-start justify-between gap-4"
                 >
                   <div className="flex items-start gap-3">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={app.icon}
                       alt={app.name}
                       className="w-11 h-11 rounded-xl object-cover border border-slate-200"
@@ -1098,7 +1098,7 @@ export const MarketplaceChannelsHub: React.FC = () => {
             <div className="p-5 border-b border-slate-100 dark:border-border flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {modalApp.icon && (
-                  <img src={modalApp.icon} alt={modalApp.baseName} className="w-9 h-9 rounded-lg object-cover" />
+                  <img loading="lazy" decoding="async" src={modalApp.icon} alt={modalApp.baseName} className="w-9 h-9 rounded-lg object-cover" />
                 )}
                 <div>
                   <h3 className="text-sm font-black text-slate-900 dark:text-white">

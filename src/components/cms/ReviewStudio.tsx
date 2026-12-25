@@ -498,7 +498,7 @@ export const ReviewStudio: React.FC = () => {
                     {/* Product Thumbnail */}
                     <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0 border border-slate-200 dark:border-border">
                       {rev.productImage ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={rev.productImage}
                           alt={rev.productTitle}
                           className="w-full h-full object-cover"

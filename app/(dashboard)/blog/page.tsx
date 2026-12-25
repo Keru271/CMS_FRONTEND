@@ -597,7 +597,7 @@ To achieve the best outcome with ${cleanTitle}, focus on consistency, informed d
                   {/* Image */}
                   <div className="relative aspect-[16/9] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                     {post.featuredImage ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={post.featuredImage}
                         alt={post.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"

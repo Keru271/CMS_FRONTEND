@@ -1130,7 +1130,7 @@ export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = (
           <div className="px-6 py-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               {config.logoUrl ? (
-                <img
+                <img loading="lazy" decoding="async"
                   src={config.logoUrl}
                   alt="Store Logo"
                   className="h-9 w-auto max-w-[120px] object-contain rounded-md"
@@ -1335,7 +1335,7 @@ export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = (
                               style={{ borderRadius }}
                             >
                               <div className="h-28 rounded-xl overflow-hidden bg-slate-100 relative">
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={cat.image}
                                   alt={cat.name}
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -1386,7 +1386,7 @@ export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = (
                               style={{ borderRadius }}
                             >
                               <div className="h-44 rounded-xl overflow-hidden bg-slate-100 relative">
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={prod.image}
                                   alt={prod.name}
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -1470,7 +1470,7 @@ export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = (
                             </button>
                           </div>
                           <div className="w-full md:w-64 h-48 rounded-2xl overflow-hidden shadow-lg shrink-0">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={sec.config.lookbookImage || mock.lookbookImage}
                               alt="Lookbook"
                               className="w-full h-full object-cover"
@@ -1658,7 +1658,7 @@ export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = (
                     style={{ borderRadius }}
                   >
                     <div className="h-44 rounded-xl overflow-hidden bg-slate-100 relative">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={prod.image}
                         alt={prod.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform"
@@ -1698,7 +1698,7 @@ export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                 <div className="space-y-3">
                   <div className="h-80 rounded-3xl overflow-hidden bg-slate-100 border border-slate-200 shadow-md">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={mock.products[0].image}
                       alt={mock.products[0].name}
                       className="w-full h-full object-cover"
@@ -1715,7 +1715,7 @@ export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = (
                         key={i}
                         className="h-16 rounded-xl overflow-hidden border border-slate-200 cursor-pointer hover:border-indigo-500 transition"
                       >
-                        <img src={img} alt="Thumb" className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={img} alt="Thumb" className="w-full h-full object-cover" />
                       </div>
                     ))}
                   </div>
@@ -1816,7 +1816,7 @@ export const ThemeManager: React.FC<{ hideNotificationBannerTab?: boolean }> = (
                       style={{ borderRadius }}
                     >
                       <div className="flex items-center gap-3">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={item.image}
                           alt={item.name}
                           className="w-16 h-16 rounded-xl object-cover"

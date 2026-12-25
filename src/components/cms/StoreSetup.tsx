@@ -92,7 +92,7 @@ function TemplateThumbnail({
   }
 
   return (
-    <img
+    <img loading="lazy" decoding="async"
       src={imgSrc}
       alt={alt}
       onError={() => {
@@ -670,7 +670,7 @@ export const StoreSetup: React.FC<StoreSetupProps> = ({ onSaved }) => {
                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-t-xl bg-slate-200 dark:bg-card border border-slate-300 dark:border-border w-48">
                     <div className="w-4 h-4 rounded bg-white flex items-center justify-center overflow-hidden shrink-0">
                       {formData.favicon ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={formData.favicon}
                           alt="Favicon"
                           className="w-full h-full object-cover"

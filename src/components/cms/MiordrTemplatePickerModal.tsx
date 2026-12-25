@@ -257,7 +257,7 @@ export const MiordrTemplatePickerModal: React.FC<Props> = ({
                       }`}
                     >
                       <div className="relative aspect-[16/10] rounded-xl overflow-hidden mb-3 bg-slate-100">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={tpl.previewImage}
                           alt={tpl.name}
                           className="w-full h-full object-cover transition-transform group-hover:scale-105"

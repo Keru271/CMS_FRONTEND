@@ -418,7 +418,7 @@ export function ClaymorphicScreenRenderer({
 
                     {/* Right Hero Image Card */}
                     <div className="relative h-64 rounded-2xl overflow-hidden shadow-lg group">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={tmpl.hero.image}
                         alt={tmpl.hero.title}
                         className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
@@ -471,7 +471,7 @@ export function ClaymorphicScreenRenderer({
                         }}
                       >
                         <div className="w-full h-32 rounded-xl overflow-hidden relative mb-2 bg-black/5">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={p.img}
                             alt={p.name}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -524,7 +524,7 @@ export function ClaymorphicScreenRenderer({
                         onClick={() => onNavigateToScreen?.(2)}
                         className="relative h-40 rounded-2xl overflow-hidden group cursor-pointer shadow-md"
                       >
-                        <img
+                        <img loading="lazy" decoding="async"
                           src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1544441893-675973e31985.jpg"
                           alt="Outerwear"
                           className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
@@ -538,7 +538,7 @@ export function ClaymorphicScreenRenderer({
                         onClick={() => onNavigateToScreen?.(2)}
                         className="relative h-40 rounded-2xl overflow-hidden group cursor-pointer shadow-md"
                       >
-                        <img
+                        <img loading="lazy" decoding="async"
                           src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1542291026-7eec264c27ff.jpg"
                           alt="Footwear"
                           className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
@@ -552,7 +552,7 @@ export function ClaymorphicScreenRenderer({
                         onClick={() => onNavigateToScreen?.(2)}
                         className="relative h-40 rounded-2xl overflow-hidden group cursor-pointer shadow-md"
                       >
-                        <img
+                        <img loading="lazy" decoding="async"
                           src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1553062407-98eeb64c6a62.jpg"
                           alt="Packs"
                           className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
@@ -581,7 +581,7 @@ export function ClaymorphicScreenRenderer({
                         }}
                       >
                         <div className="w-full h-24 rounded-xl overflow-hidden bg-black/5">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1518895949257-7621c3c786d7.jpg"
                             alt="Weather Protection"
                             className="w-full h-full object-cover"
@@ -602,7 +602,7 @@ export function ClaymorphicScreenRenderer({
                         }}
                       >
                         <div className="w-full h-24 rounded-xl overflow-hidden bg-black/5">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1558769132-cb1aea458c5e.jpg"
                             alt="Engineered Construction"
                             className="w-full h-full object-cover"
@@ -623,7 +623,7 @@ export function ClaymorphicScreenRenderer({
                         }}
                       >
                         <div className="w-full h-24 rounded-xl overflow-hidden bg-black/5">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1584917865442-de89df76afd3.jpg"
                             alt="Breathable Performance"
                             className="w-full h-full object-cover"
@@ -647,7 +647,7 @@ export function ClaymorphicScreenRenderer({
                     }}
                   >
                     <div className="h-44 rounded-2xl overflow-hidden shadow-md">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1486870591958-9b9d0d1dda99.jpg"
                         alt="Alta Via Trail"
                         className="w-full h-full object-cover"
@@ -678,7 +678,7 @@ export function ClaymorphicScreenRenderer({
 
                   {/* Panorama Alpine Banner (Outside is waiting) */}
                   <div className="relative h-40 rounded-3xl overflow-hidden shadow-lg group">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1464822759023-fed622ff2c3b.jpg"
                       alt="Alpine Vista"
                       className="w-full h-full object-cover"
@@ -871,7 +871,7 @@ export function ClaymorphicScreenRenderer({
                           </div>
 
                           <div className="w-full h-44 rounded-xl overflow-hidden relative mb-2.5 bg-black/5">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={p.img}
                               alt={p.name}
                               className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
@@ -1024,7 +1024,7 @@ export function ClaymorphicScreenRenderer({
                     {/* Left Product Gallery */}
                     <div className="space-y-3">
                       <div className="w-full h-80 rounded-2xl overflow-hidden bg-white dark:bg-black/40 flex items-center justify-center p-4 shadow-sm border border-black/5 dark:border-white/5">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={tmpl.pdp.images[0] || tmpl.hero.image}
                           alt={tmpl.pdp.featuredProduct}
                           className="w-full h-full object-contain filter drop-shadow-xl"
@@ -1036,7 +1036,7 @@ export function ClaymorphicScreenRenderer({
                             key={i}
                             className="h-20 rounded-xl overflow-hidden bg-white dark:bg-black/30 border border-black/10 flex items-center justify-center p-1.5 cursor-pointer hover:border-black/30"
                           >
-                            <img src={img} alt="Thumb" className="w-full h-full object-contain" />
+                            <img loading="lazy" decoding="async" src={img} alt="Thumb" className="w-full h-full object-contain" />
                           </div>
                         ))}
                       </div>
@@ -1226,7 +1226,7 @@ export function ClaymorphicScreenRenderer({
                             <span>{String(idx + 1).padStart(2, '0')}</span>
                           </div>
                           <div className="w-full h-32 rounded-xl overflow-hidden bg-black/5 mb-2">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={rp.img}
                               alt={rp.name}
                               className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
@@ -1523,7 +1523,7 @@ export function ClaymorphicScreenRenderer({
                     onMouseUp={() => setIsDraggingSlider(false)}
                     onMouseLeave={() => setIsDraggingSlider(false)}
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={tmpl.hero.image}
                       alt="Product View"
                       className="absolute inset-0 w-full h-full object-cover"
@@ -1533,7 +1533,7 @@ export function ClaymorphicScreenRenderer({
                       className="absolute inset-y-0 right-0 overflow-hidden"
                       style={{ width: `${100 - sliderPos}%` }}
                     >
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={tmpl.products[1]?.img || tmpl.hero.image}
                         alt="Alternative Look"
                         className="absolute inset-y-0 right-0 max-w-none h-full object-cover"
@@ -1683,7 +1683,7 @@ export function ClaymorphicScreenRenderer({
                   }}
                 >
                   <div className="w-full h-36 rounded-xl overflow-hidden relative bg-black/5">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={tmpl.hero.image}
                       alt={tmpl.hero.title}
                       className="w-full h-full object-cover"
@@ -1744,7 +1744,7 @@ export function ClaymorphicScreenRenderer({
                       }}
                     >
                       <div className="w-full h-24 rounded-xl overflow-hidden relative mb-1.5 bg-black/5">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={p.img}
                           alt={p.name}
                           className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300"
@@ -1840,7 +1840,7 @@ export function ClaymorphicScreenRenderer({
                           <span className="uppercase">{p.category || 'FOOTWEAR'}</span>
                         </div>
                         <div className="w-full h-24 rounded-xl overflow-hidden relative mb-1.5 bg-black/5">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={p.img}
                             alt={p.name}
                             className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300"
@@ -1892,7 +1892,7 @@ export function ClaymorphicScreenRenderer({
                 </div>
 
                 <div className="w-full h-44 rounded-2xl overflow-hidden bg-white dark:bg-black/30 p-2 flex items-center justify-center border border-black/5">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={tmpl.pdp.images[0] || tmpl.hero.image}
                     alt={tmpl.pdp.featuredProduct}
                     className="w-full h-full object-contain filter drop-shadow-md"
@@ -2182,7 +2182,7 @@ export function ClaymorphicScreenRenderer({
                   onMouseUp={() => setIsDraggingSlider(false)}
                   onMouseLeave={() => setIsDraggingSlider(false)}
                 >
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={tmpl.hero.image}
                     alt="Original"
                     className="absolute inset-0 w-full h-full object-cover"
@@ -2192,7 +2192,7 @@ export function ClaymorphicScreenRenderer({
                     className="absolute inset-y-0 right-0 overflow-hidden"
                     style={{ width: `${100 - sliderPos}%` }}
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={tmpl.products[1]?.img || tmpl.hero.image}
                       alt="Overlay"
                       className="absolute inset-y-0 right-0 max-w-none h-full object-cover"

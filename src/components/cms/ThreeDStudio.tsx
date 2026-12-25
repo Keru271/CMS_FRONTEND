@@ -610,7 +610,7 @@ export const ThreeDStudio: React.FC = () => {
                     <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
                         {uploadedImages.length > 0 ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={uploadedImages[0]}
                             alt="Product"
                             className="w-12 h-12 rounded-xl object-cover border border-indigo-200 dark:border-indigo-800 shrink-0"
@@ -754,7 +754,7 @@ export const ThreeDStudio: React.FC = () => {
                         key={idx}
                         className="group relative aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-border"
                       >
-                        <img src={img} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={img} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
                         <div className="absolute top-1 left-1">
                           <span className="px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[9px] font-mono font-bold">
                             {idx === 0 ? 'Main' : `#${idx + 1}`}
@@ -1568,7 +1568,7 @@ export const ThreeDStudio: React.FC = () => {
 
             {/* QR Code */}
             <div className="p-4 bg-slate-50 dark:bg-accent/40 rounded-2xl border border-slate-200 dark:border-border inline-block mx-auto">
-              <img
+              <img loading="lazy" decoding="async"
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
                   arQrModalModel.usdzUrl || arQrModalModel.modelUrl || 'https://miordr.com'
                 )}`}
@@ -1633,7 +1633,7 @@ export const ThreeDStudio: React.FC = () => {
 
               {aiReferenceImage && (
                 <div className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-accent/40 border border-slate-200 dark:border-border">
-                  <img src={aiReferenceImage} alt="Ref" className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                  <img loading="lazy" decoding="async" src={aiReferenceImage} alt="Ref" className="w-12 h-12 rounded-xl object-cover shrink-0" />
                   <div className="text-xs">
                     <span className="font-bold text-slate-800 dark:text-slate-200 block">Reference Photo Loaded</span>
                     <span className="text-slate-400 text-[11px]">AI will preserve colors, materials and details.</span>
@@ -1671,7 +1671,7 @@ export const ThreeDStudio: React.FC = () => {
                         key={angle.key}
                         className="aspect-square rounded-xl overflow-hidden bg-slate-100 border border-slate-200 relative group"
                       >
-                        <img src={angle.imageUrl} alt={angle.label} className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={angle.imageUrl} alt={angle.label} className="w-full h-full object-cover" />
                         <span className="absolute bottom-1 left-1 px-1 py-0.5 rounded bg-black/60 text-white text-[8px] font-mono font-bold">
                           {angle.key}
                         </span>

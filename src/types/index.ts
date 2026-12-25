@@ -1278,6 +1278,7 @@ export interface CMSPixelConfig {
 
 export interface AbandonedCartData {
   id: string;
+  source?: 'CART' | 'CHECKOUT' | string;
   customerName: string;
   customerEmail: string;
   customerPhone?: string;

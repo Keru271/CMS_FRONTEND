@@ -1057,7 +1057,7 @@ export function WebsiteBuilderStudio() {
                   className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-slate-400 hover:shadow-md transition-all flex flex-col"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={theme.previewImage}
                       alt={theme.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -1119,7 +1119,7 @@ export function WebsiteBuilderStudio() {
                   className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-slate-400 hover:shadow-md transition-all flex flex-col"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={theme.previewImage}
                       alt={theme.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

@@ -734,7 +734,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
                     <div className="flex items-center gap-3">
                       {cat.image ? (
                         <div className="w-10 h-10 rounded-2xl overflow-hidden border border-slate-200 dark:border-border shrink-0 shadow-xs bg-slate-50 dark:bg-accent">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={cat.image}
                             alt={cat.name}
                             className="w-full h-full object-cover"
@@ -811,7 +811,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       {brand.logo ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={brand.logo}
                           alt={brand.name}
                           className="w-11 h-11 rounded-2xl object-cover border border-slate-200"
@@ -905,7 +905,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
                 {/* Banner Image */}
                 <div className="h-36 w-full relative overflow-hidden bg-slate-100">
                   {coll.image ? (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={coll.image}
                       alt={coll.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
