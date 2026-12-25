@@ -2028,9 +2028,56 @@ export const cmsService = {
         if (response.data && Array.isArray(response.data)) {
           const mapped: CMSCustomer[] = response.data.map((c: any) => {
             let address: any = undefined;
+            let addresses: any[] = [];
             if (c.addressJson) {
               try {
-                address = JSON.parse(c.addressJson);
+                const parsed = typeof c.addressJson === 'string' ? JSON.parse(c.addressJson) : c.addressJson;
+                if (Array.isArray(parsed)) {
+                  addresses = parsed.map((a: any, i: number) => ({
+                    id: a?.id || `addr-${i + 1}`,
+                    label: a?.label || (i === 0 ? 'HOME' : 'OTHER'),
+                    name: a?.name || c.name || '',
+                    phone: a?.phone || undefined,
+                    street: a?.street || '',
+                    city: a?.city || '',
+                    state: a?.state || '',
+                    zip: a?.zip || '',
+                    country: a?.country || '',
+                    isDefault: a?.isDefault ?? i === 0,
+                  }));
+                  address = addresses.find((a) => a.isDefault) || addresses[0] || undefined;
+                } else if (parsed && typeof parsed === 'object') {
+                  if (Array.isArray(parsed.addresses)) {
+                    addresses = parsed.addresses.map((a: any, i: number) => ({
+                      id: a?.id || `addr-${i + 1}`,
+                      label: a?.label || 'HOME',
+                      name: a?.name || c.name || '',
+                      phone: a?.phone || undefined,
+                      street: a?.street || '',
+                      city: a?.city || '',
+                      state: a?.state || '',
+                      zip: a?.zip || '',
+                      country: a?.country || '',
+                      isDefault: a?.isDefault ?? i === 0,
+                    }));
+                    address = addresses.find((a) => a.isDefault) || addresses[0] || undefined;
+                  } else {
+                    const single = {
+                      id: parsed.id || 'addr-1',
+                      label: parsed.label || 'HOME',
+                      name: parsed.name || c.name || '',
+                      phone: parsed.phone || undefined,
+                      street: parsed.street || '',
+                      city: parsed.city || '',
+                      state: parsed.state || '',
+                      zip: parsed.zip || '',
+                      country: parsed.country || '',
+                      isDefault: true,
+                    };
+                    address = single;
+                    addresses = [single];
+                  }
+                }
               } catch { }
             }
             let notes: any[] = [];
@@ -2055,6 +2102,7 @@ export const cmsService = {
               group: c.group || 'NEW',
               tags: tags.length > 0 ? tags : ['New-Customer'],
               address: address,
+              addresses: addresses,
               acceptsMarketing: c.acceptsMarketing !== false,
               notes: notes,
               totalOrders: c.totalOrders || 0,
@@ -3973,6 +4021,150 @@ export const cmsService = {
     const pages = await this.getPages();
     const found = pages.find((p) => p.slug === slug || p.slug === `/${slug}` || p.id === slug);
     return found || null;
+  },
+
+  // ── Page Builder v2: Draft / Publish / Revisions / Preview / Duplicate / Templates / Global Blocks / Experiments ──
+
+  async savePageDraft(
+    id: string,
+    payload: { content: string; seo?: Record<string, any>; label?: string; changeNote?: string; isAutosave?: boolean }
+  ): Promise<{ revision: import('@/src/types').PageRevision; page: CMSPageData }> {
+    const res = await apiClient.post(`/pages/${id}/draft`, payload);
+    return res.data;
+  },
+
+  async publishPage(
+    id: string,
+    payload: {
+      content: string;
+      title?: string;
+      pageType?: string;
+      seo?: Record<string, any>;
+      label?: string;
+      changeNote?: string;
+      scheduledPublishAt?: string | null;
+      scheduledUnpublishAt?: string | null;
+    }
+  ): Promise<{ revision: import('@/src/types').PageRevision; page: CMSPageData }> {
+    const res = await apiClient.post(`/pages/${id}/publish`, payload);
+    return res.data;
+  },
+
+  async discardPageDraft(id: string): Promise<{ page: CMSPageData; message: string }> {
+    const res = await apiClient.post(`/pages/${id}/discard-draft`);
+    return res.data;
+  },
+
+  async getPageRevisions(id: string): Promise<import('@/src/types').PageRevision[]> {
+    const res = await apiClient.get<import('@/src/types').PageRevision[]>(`/pages/${id}/revisions`);
+    return res.data || [];
+  },
+
+  async restorePageRevision(
+    id: string,
+    revId: string
+  ): Promise<{ revision: import('@/src/types').PageRevision; page: CMSPageData }> {
+    const res = await apiClient.post(`/pages/${id}/revisions/${revId}/restore`);
+    return res.data;
+  },
+
+  async createPagePreviewLink(
+    id: string,
+    payload?: { revisionId?: string; ttlHours?: number }
+  ): Promise<{ token: string; previewPath: string; expiresInHours: number }> {
+    const res = await apiClient.post(`/pages/${id}/preview-link`, payload || {});
+    return res.data;
+  },
+
+  async duplicatePage(id: string): Promise<CMSPageData> {
+    const res = await apiClient.post<CMSPageData>(`/pages/${id}/duplicate`);
+    return res.data;
+  },
+
+  async exportPageJson(id: string): Promise<any> {
+    const res = await apiClient.get(`/pages/${id}/export`);
+    return res.data;
+  },
+
+  async importPageJson(payload: any): Promise<CMSPageData> {
+    const res = await apiClient.post<CMSPageData>('/pages/import', payload);
+    return res.data;
+  },
+
+  async getGlobalBlocks(): Promise<import('@/src/types').GlobalPageBlock[]> {
+    const res = await apiClient.get<import('@/src/types').GlobalPageBlock[]>('/pages/global-blocks');
+    return res.data || [];
+  },
+
+  async createGlobalBlock(payload: {
+    name: string;
+    blockType: string;
+    dataJson: string;
+  }): Promise<import('@/src/types').GlobalPageBlock> {
+    const res = await apiClient.post<import('@/src/types').GlobalPageBlock>('/pages/global-blocks', payload);
+    return res.data;
+  },
+
+  async updateGlobalBlock(
+    blockId: string,
+    payload: { name?: string; dataJson?: any }
+  ): Promise<import('@/src/types').GlobalPageBlock> {
+    const res = await apiClient.put<import('@/src/types').GlobalPageBlock>(`/pages/global-blocks/${blockId}`, payload);
+    return res.data;
+  },
+
+  async deleteGlobalBlock(blockId: string): Promise<void> {
+    await apiClient.delete(`/pages/global-blocks/${blockId}`);
+  },
+
+  async getPageTemplates(category?: string): Promise<import('@/src/types').PageBuilderTemplate[]> {
+    const query = category && category !== 'ALL' ? `?category=${encodeURIComponent(category)}` : '';
+    const res = await apiClient.get<import('@/src/types').PageBuilderTemplate[]>(`/pages/templates${query}`);
+    return res.data || [];
+  },
+
+  async createPageTemplate(payload: {
+    name: string;
+    category?: string;
+    niche?: string;
+    description?: string;
+    blocksJson: string;
+  }): Promise<import('@/src/types').PageBuilderTemplate> {
+    const res = await apiClient.post<import('@/src/types').PageBuilderTemplate>('/pages/templates', payload);
+    return res.data;
+  },
+
+  async deletePageTemplate(templateId: string): Promise<void> {
+    await apiClient.delete(`/pages/templates/${templateId}`);
+  },
+
+  async getPageExperiments(pageId: string): Promise<import('@/src/types').PageExperiment[]> {
+    const res = await apiClient.get<import('@/src/types').PageExperiment[]>(`/pages/${pageId}/experiments`);
+    return res.data || [];
+  },
+
+  async createPageExperiment(
+    pageId: string,
+    payload: { name: string; goalMetric: string; variants: Array<{ id: string; name: string; weight: number }> }
+  ): Promise<import('@/src/types').PageExperiment> {
+    const res = await apiClient.post<import('@/src/types').PageExperiment>(`/pages/${pageId}/experiments`, payload);
+    return res.data;
+  },
+
+  async promoteExperimentWinner(
+    pageId: string,
+    expId: string,
+    winnerVariantId: string
+  ): Promise<import('@/src/types').PageExperiment> {
+    const res = await apiClient.post<import('@/src/types').PageExperiment>(
+      `/pages/${pageId}/experiments/${expId}/promote`,
+      { winnerVariantId }
+    );
+    return res.data;
+  },
+
+  async deletePageExperiment(pageId: string, expId: string): Promise<void> {
+    await apiClient.delete(`/pages/${pageId}/experiments/${expId}`);
   },
 
   // Product Reviews Moderation

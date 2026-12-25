@@ -707,6 +707,21 @@ export interface CMSPageData {
   pageType: PageType | string;
   metaTitle?: string | null;
   metaDescription?: string | null;
+  canonicalUrl?: string | null;
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImage?: string | null;
+  structuredDataJson?: string | null;
+  noIndex?: boolean;
+  noFollow?: boolean;
+  schemaVersion?: number;
+  templateId?: string | null;
+  locale?: string;
+  parentPageId?: string | null;
+  publishedRevisionId?: string | null;
+  draftRevisionId?: string | null;
+  scheduledPublishAt?: string | null;
+  scheduledUnpublishAt?: string | null;
   status: PageStatus | string;
   createdAt?: string;
   updatedAt?: string;
@@ -719,7 +734,81 @@ export interface PageFormData {
   pageType: PageType | string;
   metaTitle?: string;
   metaDescription?: string;
+  canonicalUrl?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  structuredDataJson?: string;
+  noIndex?: boolean;
+  noFollow?: boolean;
+  locale?: string;
+  scheduledPublishAt?: string | null;
+  scheduledUnpublishAt?: string | null;
   status: PageStatus | string;
+}
+
+export interface PageRevision {
+  id: string;
+  storeId: string;
+  pageId: string;
+  version: number;
+  sectionsJson: string;
+  seoJson?: string | null;
+  label?: string | null;
+  changeNote?: string | null;
+  isAutosave?: boolean;
+  status: 'DRAFT' | 'PUBLISHED' | 'SCHEDULED' | string;
+  createdBy?: string | null;
+  publishedAt?: string | null;
+  createdAt: string;
+}
+
+export interface GlobalPageBlock {
+  id: string;
+  storeId: string;
+  name: string;
+  blockType: string;
+  dataJson: string;
+  usageCount: number;
+  createdBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PageBuilderTemplate {
+  id: string;
+  storeId?: string | null;
+  name: string;
+  category: string;
+  niche?: string | null;
+  description?: string | null;
+  thumbnailUrl?: string | null;
+  blocksJson: string;
+  isCurated?: boolean;
+  createdAt?: string;
+}
+
+export interface PageExperimentVariant {
+  id: string;
+  name: string;
+  weight: number;
+  views: number;
+  conversions: number;
+  blocksJson?: string;
+}
+
+export interface PageExperiment {
+  id: string;
+  storeId: string;
+  pageId: string;
+  name: string;
+  status: 'DRAFT' | 'RUNNING' | 'PAUSED' | 'COMPLETED' | string;
+  goalMetric: 'CTA_CLICK' | 'ADD_TO_CART' | 'FORM_SUBMIT' | 'PURCHASE' | string;
+  variantsJson: string;
+  winnerVariantId?: string | null;
+  startedAt?: string | null;
+  endedAt?: string | null;
+  createdAt: string;
 }
 
 export interface StoreTemplate {
@@ -956,12 +1045,16 @@ export interface ResendCodeResponse {
 export type CustomerGroup = 'NEW' | 'RETURNING' | 'VIP' | 'WHOLESALE';
 
 export interface CustomerAddress {
+  id?: string;
+  label?: string;
   name: string;
+  phone?: string;
   street: string;
   city: string;
   state: string;
   zip: string;
   country: string;
+  isDefault?: boolean;
 }
 
 export interface CustomerNote {
@@ -979,6 +1072,7 @@ export interface CMSCustomer {
   group: CustomerGroup | string;
   tags: string[];
   address?: CustomerAddress;
+  addresses?: CustomerAddress[];
   acceptsMarketing: boolean;
   acceptsSMSMarketing?: boolean;
   notes?: CustomerNote[];

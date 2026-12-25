@@ -333,6 +333,7 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
 
   // Selected Block for Editing
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   // Template Form Fields
   const [name, setName] = useState('');
@@ -589,7 +590,7 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
   };
 
   // Block Manipulation Functions
-  const addBlock = (type: EmailBlockType) => {
+  const addBlock = (type: EmailBlockType, insertIndex?: number) => {
     const blockDef = AVAILABLE_BLOCKS.find((b) => b.type === type);
     if (!blockDef) return;
 
@@ -600,7 +601,14 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
       styles: {},
     };
 
-    setBlocks((prev) => [...prev, newBlock]);
+    setBlocks((prev) => {
+      if (typeof insertIndex === 'number' && insertIndex >= 0 && insertIndex <= prev.length) {
+        const next = [...prev];
+        next.splice(insertIndex, 0, newBlock);
+        return next;
+      }
+      return [...prev, newBlock];
+    });
     setSelectedBlockId(newBlock.id);
   };
 
@@ -1433,15 +1441,25 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
                               e.dataTransfer.setData('application/x-email-block-index', String(index));
                               e.dataTransfer.effectAllowed = 'move';
                             }}
+                            onDragEnd={() => setDragOverIndex(null)}
                             onDragOver={(e) => {
-                              e.preventDefault();
+                              const types = Array.from(e.dataTransfer.types || []);
+                              if (types.includes('application/x-email-block-type') || types.includes('application/x-email-block-index')) {
+                                e.preventDefault();
+                                e.dataTransfer.dropEffect = types.includes('application/x-email-block-type') ? 'copy' : 'move';
+                                if (dragOverIndex !== index) setDragOverIndex(index);
+                              }
+                            }}
+                            onDragLeave={() => {
+                              if (dragOverIndex === index) setDragOverIndex(null);
                             }}
                             onDrop={(e) => {
+                              setDragOverIndex(null);
                               const libType = e.dataTransfer.getData('application/x-email-block-type');
                               if (libType) {
                                 e.preventDefault();
                                 e.stopPropagation();
-                                addBlock(libType as any);
+                                addBlock(libType as any, index);
                                 return;
                               }
                               const fromRaw = e.dataTransfer.getData('application/x-email-block-index');
@@ -1461,9 +1479,11 @@ export const EmailTemplateBuilderStudio: React.FC<Props> = ({
                             }}
                             onClick={() => setSelectedBlockId(block.id)}
                             className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-grab active:cursor-grabbing transition-all ${
-                              isSelected
-                                ? 'bg-indigo-50/90 border-indigo-300 text-indigo-950 font-bold shadow-2xs'
-                                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+                              dragOverIndex === index
+                                ? 'ring-2 ring-indigo-400 border-indigo-500 bg-indigo-50'
+                                : isSelected
+                                  ? 'bg-indigo-50/90 border-indigo-300 text-indigo-950 font-bold shadow-2xs'
+                                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">

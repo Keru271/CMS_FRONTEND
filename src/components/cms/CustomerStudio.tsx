@@ -764,15 +764,20 @@ export const CustomerStudio: React.FC = () => {
                       );
                     }
                     return (
-                      <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
+                      <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300 max-h-72 overflow-y-auto pr-1">
                         {rawList.map((addr: any, idx: number) => (
                           <div key={addr.id || idx} className={idx > 0 ? 'pt-3 border-t border-slate-100 dark:border-border space-y-1' : 'space-y-1'}>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-extrabold text-sm text-slate-900 dark:text-foreground">
                                 {addr.name || selectedCustomer.name}
                               </span>
-                              {(addr.isDefault || idx === 0) && rawList.length > 1 && (
-                                <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 text-[10px] font-bold">
+                              {addr.label && (
+                                <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold uppercase tracking-wide">
+                                  {addr.label}
+                                </span>
+                              )}
+                              {(addr.isDefault || (idx === 0 && !rawList.some((a: any) => a.isDefault))) && rawList.length > 1 && (
+                                <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold">
                                   Default
                                 </span>
                               )}
@@ -784,6 +789,9 @@ export const CustomerStudio: React.FC = () => {
                               </span>
                             )}
                             {addr.country && <span className="block text-slate-600 dark:text-slate-400">{addr.country}</span>}
+                            {addr.phone && addr.phone !== selectedCustomer.phone && (
+                              <span className="block text-slate-500 dark:text-slate-400 font-mono text-[11px]">{addr.phone}</span>
+                            )}
                           </div>
                         ))}
                         <div className="pt-2 mt-2 border-t border-slate-100 dark:border-border flex items-center gap-2 text-slate-500 font-mono text-[11px]">
