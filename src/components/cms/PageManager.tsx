@@ -34,6 +34,7 @@ import {
   Monitor,
   Tablet as TabletIcon,
   Smartphone,
+  Copy,
 } from 'lucide-react';
 
 export const PageManager: React.FC = () => {
@@ -334,6 +335,16 @@ export const PageManager: React.FC = () => {
       showToast(msg, 'error');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleDuplicatePage = async (page: CMSPageData) => {
+    try {
+      await cmsService.duplicatePage(page.id);
+      showToast(`Duplicated "${page.title}" as a new Draft.`, 'success');
+      await loadPages();
+    } catch {
+      showToast('Failed to duplicate page.', 'error');
     }
   };
 
@@ -689,6 +700,15 @@ export const PageManager: React.FC = () => {
                             className="p-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-600 transition-colors"
                           >
                             <LayoutTemplate className="w-4 h-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDuplicatePage(page)}
+                            title="Duplicate Page as Draft"
+                            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
+                          >
+                            <Copy className="w-4 h-4" />
                           </button>
 
                           <button

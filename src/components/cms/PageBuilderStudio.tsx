@@ -64,14 +64,27 @@ import {
   Minimize2,
   FileText,
   Inbox,
+  History,
+  CalendarClock,
+  FlaskConical,
+  Command,
+  MessageSquareText,
 } from 'lucide-react';
-import { CMSPageData, PageFormData, CMSForm } from '@/src/types';
+import { CMSPageData, PageFormData, CMSForm, GlobalPageBlock } from '@/src/types';
 import { cmsService } from '@/src/services/cmsService';
 import DragDropUpload from '@/src/components/ui/DragDropUpload';
 import { PublicFormRenderer } from './PublicFormRenderer';
 import { AiPageBuilderModal } from './AiPageBuilderModal';
 import { AiBlockGeneratorModal } from './AiBlockGeneratorModal';
 import { normalizeGoogleFormUrl } from '@/src/utils/googleForm';
+import { SeoPanel, SeoState } from './page-builder/SeoPanel';
+import { RevisionHistoryDrawer } from './page-builder/RevisionHistoryDrawer';
+import { GlobalBlocksModal } from './page-builder/GlobalBlocksModal';
+import { TemplatesModal } from './page-builder/TemplatesModal';
+import { CommandPaletteModal } from './page-builder/CommandPaletteModal';
+import { SchedulePublishModal } from './page-builder/SchedulePublishModal';
+import { ExperimentsModal } from './page-builder/ExperimentsModal';
+import { AiCopilotDrawer } from './page-builder/AiCopilotDrawer';
 
 function InstagramIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return <Instagram className={className} />;
@@ -963,7 +976,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const inputCls =
-  'w-full px-3 py-2 rounded-xl bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition placeholder:text-slate-400 shadow-2xs';
+  'w-full px-3 py-2 rounded bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-indigo-600 transition placeholder:text-slate-400 shadow-2xs';
 
 // ─── Inspector Panel ────────────────────────────────────────────────────────
 
@@ -1006,7 +1019,7 @@ function BlockInspector({
     <div className="space-y-5 text-xs text-slate-800">
       {/* Block Controls */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-        <span className="font-black text-indigo-600 text-[11px] uppercase tracking-wider">
+        <span className="font-black text-[#15803D] text-[11px] uppercase tracking-wider">
           {type.replace(/_/g, ' ')} Settings
         </span>
         <div className="flex items-center gap-1">
@@ -1014,7 +1027,7 @@ function BlockInspector({
             type="button"
             onClick={onToggleVisible}
             title={block.isVisible ? 'Hide' : 'Show'}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
           >
             {block.isVisible ? (
               <Eye className="w-3.5 h-3.5 text-emerald-600" />
@@ -1026,7 +1039,7 @@ function BlockInspector({
             type="button"
             onClick={onDuplicate}
             title="Duplicate"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
           >
             <Copy className="w-3.5 h-3.5" />
           </button>
@@ -1034,7 +1047,7 @@ function BlockInspector({
             type="button"
             onClick={onDelete}
             title="Delete"
-            className="p-1.5 rounded-lg text-rose-500 hover:text-rose-600 hover:bg-rose-50 transition"
+            className="p-1.5 rounded text-rose-500 hover:text-rose-600 hover:bg-rose-50 transition"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -1042,13 +1055,13 @@ function BlockInspector({
       </div>
 
       {/* ── UNIVERSAL LAYOUT & CONTAINER WIDTH (EVERY COMPONENT) ── */}
-      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+      <div className="p-3.5 rounded-md bg-slate-50 border border-slate-200 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-            <LayoutTemplate className="w-3.5 h-3.5 text-indigo-600" />
+            <LayoutTemplate className="w-3.5 h-3.5 text-[#15803D]" />
             Component Layout Width
           </span>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white border border-slate-200 text-indigo-700 font-bold shadow-2xs">
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[#15803D] font-bold shadow-2xs">
             {data.containerWidth === 'full' ? '100% Full Screen' : 'Max-Width Container'}
           </span>
         </div>
@@ -1057,29 +1070,29 @@ function BlockInspector({
           <button
             type="button"
             onClick={() => set('containerWidth', 'full')}
-            className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
+            className={`flex flex-col items-center justify-center p-2.5 rounded border text-center transition-all cursor-pointer ${
               data.containerWidth === 'full'
-                ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs ring-1 ring-indigo-500'
+                ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs ring-1 ring-[#16A34A]'
                 : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 shadow-2xs'
             }`}
           >
-            <Maximize2 className={`w-4 h-4 mb-1 ${data.containerWidth === 'full' ? 'text-white' : 'text-indigo-600'}`} />
+            <Maximize2 className={`w-4 h-4 mb-1 ${data.containerWidth === 'full' ? 'text-white' : 'text-[#15803D]'}`} />
             <span className="text-xs font-bold">Full Screen</span>
-            <span className={`text-[9px] ${data.containerWidth === 'full' ? 'text-indigo-100' : 'text-slate-500'}`}>100% Edge-to-Edge</span>
+            <span className={`text-[9px] ${data.containerWidth === 'full' ? 'text-[#4ADE80]' : 'text-slate-500'}`}>100% Edge-to-Edge</span>
           </button>
 
           <button
             type="button"
             onClick={() => set('containerWidth', 'container')}
-            className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
+            className={`flex flex-col items-center justify-center p-2.5 rounded border text-center transition-all cursor-pointer ${
               data.containerWidth !== 'full'
-                ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs ring-1 ring-indigo-500'
+                ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs ring-1 ring-[#16A34A]'
                 : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 shadow-2xs'
             }`}
           >
-            <Minimize2 className={`w-4 h-4 mb-1 ${data.containerWidth !== 'full' ? 'text-white' : 'text-indigo-600'}`} />
+            <Minimize2 className={`w-4 h-4 mb-1 ${data.containerWidth !== 'full' ? 'text-white' : 'text-[#15803D]'}`} />
             <span className="text-xs font-bold">Max-Width</span>
-            <span className={`text-[9px] ${data.containerWidth !== 'full' ? 'text-indigo-100' : 'text-slate-500'}`}>Boxed & Centered</span>
+            <span className={`text-[9px] ${data.containerWidth !== 'full' ? 'text-[#4ADE80]' : 'text-slate-500'}`}>Boxed & Centered</span>
           </button>
         </div>
 
@@ -1110,9 +1123,9 @@ function BlockInspector({
                     key={pad.id}
                     type="button"
                     onClick={() => set('containerPadding', pad.id)}
-                    className={`py-1 rounded-lg text-[11px] font-bold border transition ${
+                    className={`py-1 rounded text-[11px] font-bold border transition ${
                       (data.containerPadding || 'normal') === pad.id
-                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                        ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -1135,9 +1148,9 @@ function BlockInspector({
                   key={lvl}
                   type="button"
                   onClick={() => set('level', lvl)}
-                  className={`py-1.5 rounded-lg font-black text-xs uppercase border transition ${
+                  className={`py-1.5 rounded font-black text-xs uppercase border transition ${
                     data.level === lvl
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                      ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -1178,9 +1191,9 @@ function BlockInspector({
                   key={a}
                   type="button"
                   onClick={() => set('textAlign', a)}
-                  className={`flex-1 py-1.5 rounded-lg font-bold capitalize border transition ${
+                  className={`flex-1 py-1.5 rounded font-bold capitalize border transition ${
                     data.textAlign === a
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                      ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -1203,7 +1216,7 @@ function BlockInspector({
               <option value="6xl">6X Giant (6XL)</option>
             </select>
           </Field>
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 shadow-2xs">
+          <div className="flex items-center justify-between p-3 rounded bg-slate-50 border border-slate-200 shadow-2xs">
             <div>
               <span className="font-bold text-slate-900 block">Gradient Text Effect</span>
               <span className="text-[10px] text-slate-500">
@@ -1217,7 +1230,7 @@ function BlockInspector({
               className="w-4 h-4 accent-indigo-600 rounded"
             />
           </div>
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 shadow-2xs">
+          <div className="flex items-center justify-between p-3 rounded bg-slate-50 border border-slate-200 shadow-2xs">
             <div>
               <span className="font-bold text-slate-900 block">Decorative Bottom Accent</span>
               <span className="text-[10px] text-slate-500">
@@ -1260,9 +1273,9 @@ function BlockInspector({
                   key={cp}
                   type="button"
                   onClick={() => set('colorPreset', cp)}
-                  className={`py-1.5 rounded-lg font-bold capitalize border transition ${
+                  className={`py-1.5 rounded font-bold capitalize border transition ${
                     data.colorPreset === cp
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                      ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -1278,9 +1291,9 @@ function BlockInspector({
                   key={v}
                   type="button"
                   onClick={() => set('variant', v)}
-                  className={`py-1.5 rounded-lg font-bold capitalize border transition ${
+                  className={`py-1.5 rounded font-bold capitalize border transition ${
                     data.variant === v
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                      ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -1375,9 +1388,9 @@ function BlockInspector({
                   key={b}
                   type="button"
                   onClick={() => set('borderStyle', b)}
-                  className={`flex-1 py-1.5 rounded-lg font-bold capitalize border transition ${
+                  className={`flex-1 py-1.5 rounded font-bold capitalize border transition ${
                     data.borderStyle === b
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                      ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -1421,9 +1434,9 @@ function BlockInspector({
                   key={a}
                   type="button"
                   onClick={() => set('textAlign', a)}
-                  className={`flex-1 py-1.5 rounded-lg font-bold capitalize border transition ${
+                  className={`flex-1 py-1.5 rounded font-bold capitalize border transition ${
                     data.textAlign === a
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                      ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -1445,9 +1458,9 @@ function BlockInspector({
                   key={a}
                   type="button"
                   onClick={() => set('align', a)}
-                  className={`flex-1 py-1.5 rounded-lg font-bold capitalize border transition ${
+                  className={`flex-1 py-1.5 rounded font-bold capitalize border transition ${
                     data.align === a
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                      ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -1463,7 +1476,7 @@ function BlockInspector({
             {(data.buttons || []).map((btn: any, i: number) => (
               <div
                 key={i}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
+                className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -1519,7 +1532,7 @@ function BlockInspector({
                   size: 'md',
                 })
               }
-              className="w-full py-2 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
+              className="w-full py-2 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" /> Add CTA Button
             </button>
@@ -1561,7 +1574,7 @@ function BlockInspector({
             {(data.slides || []).map((s: any, i: number) => (
               <div
                 key={i}
-                className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 shadow-2xs"
+                className="p-3.5 rounded-md bg-slate-50 border border-slate-200 space-y-2.5 shadow-2xs"
               >
                 <div className="flex items-center justify-between pb-1 border-b border-slate-200">
                   <span className="font-bold text-slate-900 text-xs">Slide #{i + 1}</span>
@@ -1629,7 +1642,7 @@ function BlockInspector({
                   textAlign: 'center',
                 })
               }
-              className="w-full py-2.5 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs"
+              className="w-full py-2.5 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs"
             >
               <Plus className="w-4 h-4" /> Add Slide to Carousel
             </button>
@@ -1661,7 +1674,7 @@ function BlockInspector({
             {(data.items || []).map((p: any, i: number) => (
               <div
                 key={i}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
+                className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
               >
                 <div className="flex items-center justify-between">
                   <input
@@ -1713,7 +1726,7 @@ function BlockInspector({
                   url: '/products',
                 })
               }
-              className="w-full py-2 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
+              className="w-full py-2 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" /> Add Product Card
             </button>
@@ -1801,7 +1814,7 @@ function BlockInspector({
             {(data.plans || []).map((plan: any, i: number) => (
               <div
                 key={i}
-                className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
+                className="p-3.5 rounded-md bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
               >
                 <div className="flex items-center justify-between pb-1 border-b border-slate-200">
                   <input
@@ -1832,7 +1845,7 @@ function BlockInspector({
                     placeholder="/ month"
                   />
                 </div>
-                <div className="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200">
+                <div className="flex items-center justify-between p-2 rounded bg-white border border-slate-200">
                   <span className="text-[11px] text-slate-700 font-medium">
                     Highlight / Popular
                   </span>
@@ -1875,7 +1888,7 @@ function BlockInspector({
                   buttonUrl: '/checkout',
                 })
               }
-              className="w-full py-2.5 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs"
+              className="w-full py-2.5 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs"
             >
               <Plus className="w-4 h-4" /> Add Pricing Tier
             </button>
@@ -1900,7 +1913,7 @@ function BlockInspector({
             {(data.badges || []).map((b: any, i: number) => (
               <div
                 key={i}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
+                className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -1940,7 +1953,7 @@ function BlockInspector({
                   desc: 'Verified 5-star customer experience',
                 })
               }
-              className="w-full py-2 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
+              className="w-full py-2 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" /> Add Trust Badge
             </button>
@@ -1965,9 +1978,9 @@ function BlockInspector({
                   key={c}
                   type="button"
                   onClick={() => set('columns', c)}
-                  className={`flex-1 py-1.5 rounded-lg font-bold border transition ${
+                  className={`flex-1 py-1.5 rounded font-bold border transition ${
                     data.columns === c
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                      ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -1980,7 +1993,7 @@ function BlockInspector({
             {(data.banners || []).map((b: any, i: number) => (
               <div
                 key={i}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
+                className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
               >
                 <div className="flex items-center justify-between">
                   <input
@@ -2036,7 +2049,7 @@ function BlockInspector({
                   url: '/collections',
                 })
               }
-              className="w-full py-2 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
+              className="w-full py-2 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" /> Add Category Banner
             </button>
@@ -2073,7 +2086,7 @@ function BlockInspector({
             {(data.items || []).map((it: any, i: number) => (
               <div
                 key={i}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
+                className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
               >
                 <div className="flex items-center justify-between">
                   <input
@@ -2117,7 +2130,7 @@ function BlockInspector({
                   caption: 'Community lookbook',
                 })
               }
-              className="w-full py-2 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
+              className="w-full py-2 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" /> Add Social Photo
             </button>
@@ -2239,7 +2252,7 @@ function BlockInspector({
                   key={a}
                   type="button"
                   onClick={() => set('textAlign', a)}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${data.textAlign === a ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}
+                  className={`flex-1 py-1.5 rounded text-xs font-bold border transition ${data.textAlign === a ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}
                 >
                   {a}
                 </button>
@@ -2294,7 +2307,7 @@ function BlockInspector({
                   key={c}
                   type="button"
                   onClick={() => set('columns', c)}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${data.columns === c ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}
+                  className={`flex-1 py-1.5 rounded text-xs font-bold border transition ${data.columns === c ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}
                 >
                   {c}
                 </button>
@@ -2308,7 +2321,7 @@ function BlockInspector({
             {(data.features || []).map((f: any, i: number) => (
               <div
                 key={i}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
+                className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -2348,7 +2361,7 @@ function BlockInspector({
                   desc: 'Feature description.',
                 })
               }
-              className="w-full py-2 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
+              className="w-full py-2 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" /> Add Feature Card
             </button>
@@ -2411,14 +2424,14 @@ function BlockInspector({
               <button
                 type="button"
                 onClick={() => set('imagePosition', 'left')}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${data.imagePosition === 'left' ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}
+                className={`flex-1 py-1.5 rounded text-xs font-bold border transition ${data.imagePosition === 'left' ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}
               >
                 Left
               </button>
               <button
                 type="button"
                 onClick={() => set('imagePosition', 'right')}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${data.imagePosition === 'right' ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}
+                className={`flex-1 py-1.5 rounded text-xs font-bold border transition ${data.imagePosition === 'right' ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}
               >
                 Right
               </button>
@@ -2458,7 +2471,7 @@ function BlockInspector({
             {(data.reviews || []).map((r: any, i: number) => (
               <div
                 key={i}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
+                className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -2514,7 +2527,7 @@ function BlockInspector({
                   quote: 'Great product!',
                 })
               }
-              className="w-full py-2 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
+              className="w-full py-2 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" /> Add Review
             </button>
@@ -2546,7 +2559,7 @@ function BlockInspector({
             {(data.items || []).map((item: any, i: number) => (
               <div
                 key={i}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
+                className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2 shadow-2xs"
               >
                 <div className="flex items-start gap-2">
                   <textarea
@@ -2578,7 +2591,7 @@ function BlockInspector({
               onClick={() =>
                 addListItem('items', { question: 'New Question?', answer: 'Answer here.' })
               }
-              className="w-full py-2 rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
+              className="w-full py-2 rounded border border-dashed border-slate-300 text-slate-600 hover:text-[#15803D] hover:border-indigo-400 hover:bg-[#DCFCE7]/60/50 text-xs font-bold transition flex items-center justify-center gap-1 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" /> Add FAQ Item
             </button>
@@ -2617,7 +2630,7 @@ function BlockInspector({
               onChange={(e) => set('buttonText', e.target.value)}
             />
           </Field>
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 shadow-2xs">
+          <div className="flex items-center justify-between p-3 rounded bg-slate-50 border border-slate-200 shadow-2xs">
             <span className="font-bold text-slate-900">Dark Background Style</span>
             <input
               type="checkbox"
@@ -2747,34 +2760,34 @@ function BlockInspector({
           </Field>
 
           {data.formId ? (
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-2xs">
+            <div className="p-3 rounded bg-slate-50 border border-slate-200 space-y-2 shadow-2xs">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="text-slate-600 font-medium">Selected Form:</span>
-                <span className="font-bold text-indigo-600">{data.formTitle || data.formId}</span>
+                <span className="font-bold text-[#15803D]">{data.formTitle || data.formId}</span>
               </div>
               <div className="flex items-center gap-2 pt-1">
                 <a
                   href={`/forms/${data.formId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-1.5 px-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-200 flex items-center justify-center gap-1 transition shadow-2xs"
+                  className="flex-1 py-1.5 px-2.5 rounded bg-white hover:bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-200 flex items-center justify-center gap-1 transition shadow-2xs"
                 >
-                  <ExternalLink className="w-3 h-3 text-indigo-600" />
+                  <ExternalLink className="w-3 h-3 text-[#15803D]" />
                   <span>Edit in Form Builder</span>
                 </a>
                 <a
                   href={`/forms/submissions?formId=${data.formId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-1.5 px-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-200 flex items-center justify-center gap-1 transition shadow-2xs"
+                  className="flex-1 py-1.5 px-2.5 rounded bg-white hover:bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-200 flex items-center justify-center gap-1 transition shadow-2xs"
                 >
-                  <Inbox className="w-3 h-3 text-indigo-600" />
+                  <Inbox className="w-3 h-3 text-[#15803D]" />
                   <span>Submissions</span>
                 </a>
               </div>
             </div>
           ) : !data.googleFormUrl ? (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start gap-2 shadow-2xs">
+            <div className="p-3 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start gap-2 shadow-2xs">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
               <span>Select a CMS Form above or paste a Google Form URL below.</span>
             </div>
@@ -2903,7 +2916,7 @@ function BlockPreviewInner({
     return (
       <div className={`py-6 px-4 text-${data.textAlign || 'center'} space-y-2`}>
         {data.eyebrow && (
-          <div className="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 font-extrabold text-[11px] tracking-wider uppercase mb-1">
+          <div className="inline-block px-3 py-1 rounded-full bg-[#DCFCE7]/60 text-[#15803D] font-extrabold text-[11px] tracking-wider uppercase mb-1">
             {data.eyebrow}
           </div>
         )}
@@ -2923,7 +2936,7 @@ function BlockPreviewInner({
         )}
         {data.hasUnderline && (
           <div
-            className={`w-16 h-1 rounded-full bg-indigo-600 mt-3 ${data.textAlign === 'left' ? '' : data.textAlign === 'right' ? 'ml-auto' : 'mx-auto'}`}
+            className={`w-16 h-1 rounded-full bg-[#16A34A] mt-3 ${data.textAlign === 'left' ? '' : data.textAlign === 'right' ? 'ml-auto' : 'mx-auto'}`}
           />
         )}
       </div>
@@ -2933,7 +2946,7 @@ function BlockPreviewInner({
   // 2. SPAN / BADGE TAG
   if (type === 'span_badge') {
     const colorClasses: Record<string, string> = {
-      violet: 'bg-violet-100 text-violet-800 border-violet-200',
+      violet: 'bg-violet-100 text-violet-800 border-[#86EFAC]',
       emerald: 'bg-emerald-100 text-emerald-800 border-emerald-200',
       rose: 'bg-rose-100 text-rose-800 border-rose-200',
       amber: 'bg-amber-100 text-amber-900 border-amber-200',
@@ -2942,7 +2955,7 @@ function BlockPreviewInner({
     };
     const shapeClasses: Record<string, string> = {
       pill: 'rounded-full',
-      rounded: 'rounded-xl',
+      rounded: 'rounded',
       square: 'rounded-none',
     };
     const activeColor = colorClasses[data.colorPreset || 'violet'] || colorClasses.violet;
@@ -2967,7 +2980,7 @@ function BlockPreviewInner({
     return (
       <div className="p-4 flex justify-center">
         <div
-          className={`w-full max-w-${data.maxWidth || '4xl'} p-6 rounded-2xl border transition`}
+          className={`w-full max-w-${data.maxWidth || '4xl'} p-6 rounded-md border transition`}
           style={{
             backgroundColor: data.bgColor || '#f8fafc',
             borderColor: data.borderColor || '#e2e8f0',
@@ -3014,12 +3027,12 @@ function BlockPreviewInner({
               'bg-transparent text-slate-900 border-2 border-slate-900 hover:bg-slate-900 hover:text-white';
           if (b.variant === 'glow')
             styleClass =
-              'bg-violet-600 text-white shadow-lg shadow-violet-500/30 hover:bg-violet-700';
+              'bg-[#16A34A] text-white shadow-lg shadow-violet-500/30 hover:bg-[#15803D]';
 
           return (
             <span
               key={i}
-              className={`inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl font-bold text-xs cursor-pointer transition ${styleClass}`}
+              className={`inline-flex items-center gap-1.5 px-6 py-2.5 rounded font-bold text-xs cursor-pointer transition ${styleClass}`}
             >
               <span>{b.text || 'Button'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -3083,12 +3096,12 @@ function BlockPreviewInner({
               className={`pt-2 flex flex-wrap gap-3 justify-${activeSlide.textAlign === 'left' ? 'start' : activeSlide.textAlign === 'right' ? 'end' : 'center'}`}
             >
               {activeSlide.buttonText && (
-                <span className="px-6 py-3 rounded-xl bg-white text-slate-950 font-bold text-xs shadow-lg">
+                <span className="px-6 py-3 rounded bg-white text-slate-950 font-bold text-xs shadow-lg">
                   {activeSlide.buttonText}
                 </span>
               )}
               {activeSlide.secondaryButtonText && (
-                <span className="px-6 py-3 rounded-xl bg-white/20 text-white font-bold text-xs backdrop-blur-md">
+                <span className="px-6 py-3 rounded bg-white/20 text-white font-bold text-xs backdrop-blur-md">
                   {activeSlide.secondaryButtonText}
                 </span>
               )}
@@ -3159,7 +3172,7 @@ function BlockPreviewInner({
           {(data.items || []).map((p: any, i: number) => (
             <div
               key={i}
-              className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs hover:shadow-md transition"
+              className="rounded-md border border-slate-200 bg-white overflow-hidden shadow-xs hover:shadow-md transition"
             >
               <div className="relative aspect-square bg-slate-100">
                 {p.image ? (
@@ -3193,7 +3206,7 @@ function BlockPreviewInner({
   // 9. ANNOUNCEMENT & PROMO BAR
   if (type === 'announcement_bar') {
     return (
-      <div className="p-3 rounded-2xl bg-indigo-950 text-white flex flex-wrap items-center justify-center gap-3 text-xs shadow-md">
+      <div className="p-3 rounded-md bg-indigo-950 text-white flex flex-wrap items-center justify-center gap-3 text-xs shadow-md">
         {data.badge && (
           <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] uppercase">
             {data.badge}
@@ -3223,7 +3236,7 @@ function BlockPreviewInner({
           <h3 className="text-2xl font-black text-slate-900">{data.heading || 'Pricing Plans'}</h3>
           <p className="text-xs text-slate-500">{data.subtitle}</p>
           {isSwiper && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold uppercase mt-1">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#DCFCE7]/60 text-[#15803D] text-[10px] font-extrabold uppercase mt-1">
               🎠 Swiper Mode Active
             </span>
           )}
@@ -3238,12 +3251,12 @@ function BlockPreviewInner({
                   key={i}
                   className={`min-w-[280px] sm:min-w-[320px] flex-1 snap-center p-6 rounded-3xl border flex flex-col justify-between transition-all duration-300 ${
                     p.isPopular
-                      ? 'border-indigo-600 bg-gradient-to-b from-indigo-50/40 via-white to-white shadow-xl relative'
+                      ? 'border-[#16A34A] bg-gradient-to-b from-indigo-50/40 via-white to-white shadow-xl relative'
                       : 'border-slate-200 bg-white shadow-sm'
                   }`}
                 >
                   {p.isPopular && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-indigo-600 text-white font-black text-[10px] uppercase tracking-wider shadow-sm">
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#16A34A] text-white font-black text-[10px] uppercase tracking-wider shadow-sm">
                       POPULAR CHOICE
                     </span>
                   )}
@@ -3277,9 +3290,9 @@ function BlockPreviewInner({
                   </div>
                   <button
                     type="button"
-                    className={`w-full mt-6 py-3 rounded-xl font-bold text-xs transition ${
+                    className={`w-full mt-6 py-3 rounded font-bold text-xs transition ${
                       p.isPopular
-                        ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-md'
+                        ? 'bg-[#16A34A] text-white hover:bg-[#15803D] shadow-md'
                         : 'bg-slate-900 text-white hover:bg-slate-800'
                     }`}
                   >
@@ -3293,7 +3306,7 @@ function BlockPreviewInner({
               {plans.map((_: any, i: number) => (
                 <div
                   key={i}
-                  className={`w-2 h-2 rounded-full ${i === 0 ? 'bg-indigo-600 w-5' : 'bg-slate-300'}`}
+                  className={`w-2 h-2 rounded-full ${i === 0 ? 'bg-[#16A34A] w-5' : 'bg-slate-300'}`}
                 />
               ))}
             </div>
@@ -3305,12 +3318,12 @@ function BlockPreviewInner({
                 key={i}
                 className={`p-6 rounded-3xl border flex flex-col justify-between ${
                   p.isPopular
-                    ? 'border-indigo-600 bg-indigo-50/20 shadow-xl relative'
+                    ? 'border-[#16A34A] bg-[#F0FDF4] shadow-xl relative'
                     : 'border-slate-200 bg-white'
                 }`}
               >
                 {p.isPopular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-indigo-600 text-white font-black text-[10px] uppercase">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#16A34A] text-white font-black text-[10px] uppercase">
                     POPULAR
                   </span>
                 )}
@@ -3336,9 +3349,9 @@ function BlockPreviewInner({
                 </div>
                 <button
                   type="button"
-                  className={`w-full mt-6 py-3 rounded-xl font-bold text-xs transition ${
+                  className={`w-full mt-6 py-3 rounded font-bold text-xs transition ${
                     p.isPopular
-                      ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-md'
+                      ? 'bg-[#16A34A] text-white hover:bg-[#15803D] shadow-md'
                       : 'bg-slate-900 text-white hover:bg-slate-800'
                   }`}
                 >
@@ -3383,7 +3396,7 @@ function BlockPreviewInner({
           {(data.banners || []).map((b: any, i: number) => (
             <div
               key={i}
-              className="relative rounded-2xl overflow-hidden aspect-4/3 group shadow-xs"
+              className="relative rounded-md overflow-hidden aspect-4/3 group shadow-xs"
             >
               {b.imageUrl ? (
                 <img
@@ -3414,13 +3427,13 @@ function BlockPreviewInner({
       <div className="p-6 space-y-4 text-center">
         <div>
           <h3 className="text-xl font-black text-slate-900">{data.heading || 'Follow Us'}</h3>
-          <p className="text-xs text-indigo-600 font-bold mt-0.5">
+          <p className="text-xs text-[#15803D] font-bold mt-0.5">
             {data.handle || '@store_official'}
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {(data.items || []).map((it: any, i: number) => (
-            <div key={i} className="relative rounded-2xl overflow-hidden aspect-square group">
+            <div key={i} className="relative rounded-md overflow-hidden aspect-square group">
               <img
                 src={it.imageUrl}
                 alt="Instagram post"
@@ -3461,7 +3474,7 @@ function BlockPreviewInner({
           ].map((t, idx) => (
             <div
               key={idx}
-              className="w-20 p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-center"
+              className="w-20 p-3 rounded-md bg-white/10 backdrop-blur-md border border-white/20 text-center"
             >
               <div className="text-2xl font-black text-amber-400 font-mono">{t.v}</div>
               <div className="text-[9px] font-bold text-slate-300 tracking-wider mt-0.5">{t.l}</div>
@@ -3470,12 +3483,12 @@ function BlockPreviewInner({
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           {data.discountCode && (
-            <span className="px-4 py-2 rounded-xl bg-white/15 border border-white/30 font-mono font-black text-amber-300 text-xs">
+            <span className="px-4 py-2 rounded bg-white/15 border border-white/30 font-mono font-black text-amber-300 text-xs">
               CODE: {data.discountCode}
             </span>
           )}
           {data.buttonText && (
-            <span className="px-6 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shadow-lg">
+            <span className="px-6 py-2.5 rounded bg-amber-400 text-slate-950 font-black text-xs shadow-lg">
               {data.buttonText}
             </span>
           )}
@@ -3488,7 +3501,7 @@ function BlockPreviewInner({
   if (type === 'hero')
     return (
       <div
-        className="relative rounded-2xl overflow-hidden text-white"
+        className="relative rounded-md overflow-hidden text-white"
         style={{
           minHeight: '280px',
           backgroundImage: `url(${data.backgroundImage})`,
@@ -3509,12 +3522,12 @@ function BlockPreviewInner({
           <p className="text-sm text-slate-200 max-w-lg leading-relaxed mb-5">{data.subtitle}</p>
           <div className="flex flex-wrap gap-3">
             {data.buttonText && (
-              <span className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-lg">
+              <span className="px-5 py-2.5 rounded bg-[#16A34A] text-white text-xs font-extrabold shadow-lg">
                 {data.buttonText}
               </span>
             )}
             {data.secondaryButtonText && (
-              <span className="px-5 py-2.5 rounded-xl bg-white/20 text-white text-xs font-bold backdrop-blur-sm">
+              <span className="px-5 py-2.5 rounded bg-white/20 text-white text-xs font-bold backdrop-blur-sm">
                 {data.secondaryButtonText}
               </span>
             )}
@@ -3534,7 +3547,7 @@ function BlockPreviewInner({
           {(data.features || []).map((f: any, i: number) => (
             <div
               key={i}
-              className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 text-center"
+              className="p-4 rounded-md bg-slate-50 border border-slate-200 space-y-1 text-center"
             >
               <div className="text-2xl">{f.icon}</div>
               <h4 className="font-black text-xs text-slate-900">{f.title}</h4>
@@ -3550,7 +3563,7 @@ function BlockPreviewInner({
     return (
       <div className={`grid grid-cols-2 gap-6 items-center p-4`}>
         <div
-          className={`${data.imagePosition === 'left' ? 'order-1' : 'order-2'} rounded-2xl overflow-hidden h-48`}
+          className={`${data.imagePosition === 'left' ? 'order-1' : 'order-2'} rounded-md overflow-hidden h-48`}
         >
           {data.imageUrl ? (
             <img src={data.imageUrl} alt={data.title} className="w-full h-full object-cover" />
@@ -3562,14 +3575,14 @@ function BlockPreviewInner({
         </div>
         <div className={`${data.imagePosition === 'left' ? 'order-2' : 'order-1'} space-y-2`}>
           {data.tagline && (
-            <span className="text-[10px] font-black tracking-widest text-indigo-600 uppercase">
+            <span className="text-[10px] font-black tracking-widest text-[#15803D] uppercase">
               {data.tagline}
             </span>
           )}
           <h2 className="text-xl font-black text-slate-900">{data.title}</h2>
           <p className="text-xs text-slate-600 leading-relaxed">{data.description}</p>
           {data.buttonText && (
-            <span className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">
+            <span className="inline-flex items-center gap-1 px-4 py-2 rounded bg-slate-900 text-white font-bold text-xs">
               {data.buttonText} →
             </span>
           )}
@@ -3586,7 +3599,7 @@ function BlockPreviewInner({
         )}
         <div className="grid grid-cols-3 gap-4">
           {(data.reviews || []).map((r: any, i: number) => (
-            <div key={i} className="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
+            <div key={i} className="p-4 rounded-md border border-slate-200 bg-white space-y-2">
               <div className="flex">
                 {Array.from({ length: r.rating || 5 }).map((_, s) => (
                   <span key={s} className="text-amber-400 text-sm">
@@ -3615,7 +3628,7 @@ function BlockPreviewInner({
         {data.subtitle && <p className="text-xs text-center text-slate-500">{data.subtitle}</p>}
         <div className="space-y-2">
           {(data.items || []).map((item: any, i: number) => (
-            <div key={i} className="p-4 rounded-2xl border border-slate-200 bg-white">
+            <div key={i} className="p-4 rounded-md border border-slate-200 bg-white">
               <h4 className="font-bold text-xs text-slate-900 mb-1">{item.question}</h4>
               <p className="text-[10px] text-slate-600">{item.answer}</p>
             </div>
@@ -3628,17 +3641,17 @@ function BlockPreviewInner({
   if (type === 'newsletter')
     return (
       <div
-        className={`p-8 rounded-2xl text-center space-y-3 ${data.bgDark ? 'bg-slate-900 text-white' : 'bg-slate-50 border border-slate-200'}`}
+        className={`p-8 rounded-md text-center space-y-3 ${data.bgDark ? 'bg-slate-900 text-white' : 'bg-slate-50 border border-slate-200'}`}
       >
         <h3 className="text-lg font-black">{data.heading}</h3>
         <p className="text-xs opacity-70">{data.subtitle}</p>
         <div className="flex items-center gap-2 max-w-sm mx-auto">
           <div
-            className={`flex-1 px-3 py-2 rounded-xl text-xs border ${data.bgDark ? 'bg-slate-800 border-slate-700 text-slate-400' : 'bg-white border-slate-300 text-slate-400'}`}
+            className={`flex-1 px-3 py-2 rounded text-xs border ${data.bgDark ? 'bg-slate-800 border-slate-700 text-slate-400' : 'bg-white border-slate-300 text-slate-400'}`}
           >
             {data.placeholder || 'Enter email...'}
           </div>
-          <span className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+          <span className="px-4 py-2 rounded bg-[#16A34A] text-white text-xs font-bold">
             {data.buttonText || 'Subscribe'}
           </span>
         </div>
@@ -3649,7 +3662,7 @@ function BlockPreviewInner({
   if (type === 'cta_banner')
     return (
       <div
-        className="p-8 rounded-2xl text-white text-center space-y-4 relative overflow-hidden"
+        className="p-8 rounded-md text-white text-center space-y-4 relative overflow-hidden"
         style={{
           backgroundColor: data.bgColor || '#0F172A',
           backgroundImage: data.backgroundImage
@@ -3663,12 +3676,12 @@ function BlockPreviewInner({
         <p className="text-xs opacity-80 max-w-md mx-auto relative z-10">{data.subtitle}</p>
         <div className="flex flex-wrap items-center justify-center gap-3 relative z-10">
           {data.primaryButtonText && (
-            <span className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-lg">
+            <span className="px-5 py-2.5 rounded bg-[#16A34A] text-white text-xs font-extrabold shadow-lg">
               {data.primaryButtonText}
             </span>
           )}
           {data.secondaryButtonText && (
-            <span className="px-5 py-2.5 rounded-xl bg-white/10 text-white text-xs font-bold">
+            <span className="px-5 py-2.5 rounded bg-white/10 text-white text-xs font-bold">
               {data.secondaryButtonText}
             </span>
           )}
@@ -3696,7 +3709,7 @@ function BlockPreviewInner({
         {data.heading && (
           <h2 className="text-xl font-black text-center text-slate-900">{data.heading}</h2>
         )}
-        <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+        <div className="relative aspect-video rounded-md overflow-hidden bg-slate-100 border border-slate-200">
           {data.videoUrl ? (
             <iframe
               src={data.videoUrl}
@@ -3730,13 +3743,13 @@ function BlockPreviewInner({
               )}
             </div>
           )}
-          <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm max-w-3xl mx-auto">
+          <div className="rounded-md border border-slate-200 bg-white p-3 shadow-sm max-w-3xl mx-auto">
             <iframe
               src={directGoogleFormUrl}
               title={data.heading || 'Google Form'}
               width="100%"
               height={data.googleFormHeight && data.googleFormHeight >= 250 ? data.googleFormHeight : 640}
-              className="w-full rounded-xl border border-slate-100 bg-white"
+              className="w-full rounded border border-slate-100 bg-white"
               frameBorder={0}
               marginHeight={0}
               marginWidth={0}
@@ -3754,8 +3767,8 @@ function BlockPreviewInner({
 
     if (!selectedForm && !data.formId) {
       return (
-        <div className="p-8 my-4 rounded-3xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600/10 text-indigo-600 mx-auto flex items-center justify-center">
+        <div className="p-8 my-4 rounded-3xl border-2 border-dashed border-[#86EFAC] bg-[#F0FDF4] text-center space-y-3">
+          <div className="w-12 h-12 rounded-md bg-[#16A34A]/10 text-[#15803D] mx-auto flex items-center justify-center">
             <FileText className="w-6 h-6" />
           </div>
           <div className="space-y-1">
@@ -3769,7 +3782,7 @@ function BlockPreviewInner({
           {availableForms && availableForms.length > 0 ? (
             <div className="pt-2 max-w-xs mx-auto">
               <select
-                className="w-full px-3 py-2 rounded-xl bg-white border border-indigo-300 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                className="w-full px-3 py-2 rounded bg-white border border-indigo-300 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#16A34A] cursor-pointer"
                 value=""
                 onChange={(e) => {
                   const f = availableForms.find((item) => item.id === e.target.value);
@@ -3797,7 +3810,7 @@ function BlockPreviewInner({
                 href="/forms/builder"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow hover:bg-indigo-700 transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#16A34A] text-white text-xs font-bold shadow hover:bg-[#15803D] transition"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create Form in Form Builder</span>
@@ -3829,7 +3842,7 @@ function BlockPreviewInner({
     }
 
     return (
-      <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50 text-center space-y-2 text-xs text-slate-500">
+      <div className="p-6 rounded-md border border-slate-200 bg-slate-50 text-center space-y-2 text-xs text-slate-500">
         <FileText className="w-6 h-6 mx-auto text-slate-400" />
         <p>Selected form ({data.formTitle || data.formId}) could not be loaded.</p>
       </div>
@@ -3875,7 +3888,28 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
   const [pageType, setPageType] = useState(initialPage?.pageType || 'CUSTOM');
   const [metaTitle, setMetaTitle] = useState(initialPage?.metaTitle || '');
   const [metaDescription, setMetaDescription] = useState(initialPage?.metaDescription || '');
+  const [canonicalUrl, setCanonicalUrl] = useState(initialPage?.canonicalUrl || '');
+  const [ogTitle, setOgTitle] = useState(initialPage?.ogTitle || '');
+  const [ogDescription, setOgDescription] = useState(initialPage?.ogDescription || '');
+  const [ogImage, setOgImage] = useState(initialPage?.ogImage || '');
+  const [structuredDataJson, setStructuredDataJson] = useState(initialPage?.structuredDataJson || '');
+  const [noIndex, setNoIndex] = useState(Boolean(initialPage?.noIndex));
+  const [noFollow, setNoFollow] = useState(Boolean(initialPage?.noFollow));
+  const [locale, setLocale] = useState(initialPage?.locale || 'en');
   const [pageStatus, setPageStatus] = useState(initialPage?.status || 'PUBLISHED');
+  const [hasDraft, setHasDraft] = useState(Boolean(initialPage?.draftRevisionId));
+  const [autosaveStatus, setAutosaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [canvasZoom, setCanvasZoom] = useState<number>(100);
+
+  // Page Builder v2 modals & drawers
+  const [isSeoPanelOpen, setIsSeoPanelOpen] = useState(false);
+  const [isRevisionsOpen, setIsRevisionsOpen] = useState(false);
+  const [isGlobalBlocksOpen, setIsGlobalBlocksOpen] = useState(false);
+  const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const [isExperimentsOpen, setIsExperimentsOpen] = useState(false);
+  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
 
   const pageRoute = (pageSlug || '').startsWith('/') ? pageSlug : `/${pageSlug}`;
 
@@ -4172,14 +4206,25 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
 
     setIsSaving(true);
     try {
+      const seoPayload = {
+        metaTitle: metaTitle || undefined,
+        metaDescription: metaDescription || undefined,
+        canonicalUrl: canonicalUrl || undefined,
+        ogTitle: ogTitle || undefined,
+        ogDescription: ogDescription || undefined,
+        ogImage: ogImage || undefined,
+        structuredDataJson: structuredDataJson || undefined,
+        noIndex,
+        noFollow,
+      };
       const payload: PageFormData = {
         title: pageTitle.trim(),
         slug: pageSlug.trim().startsWith('/') ? pageSlug.trim() : `/${pageSlug.trim()}`,
         content: JSON.stringify(blocks),
         pageType: pageType as any,
         status: pageStatus as any,
-        metaTitle: metaTitle || undefined,
-        metaDescription: metaDescription || undefined,
+        locale,
+        ...seoPayload,
       };
 
       const isRealExistingId =
@@ -4189,8 +4234,15 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
         !initialPage!.id.startsWith('pg-');
 
       if (isRealExistingId) {
-        await cmsService.updatePage(initialPage!.id, payload);
-        showToast('Page published successfully!');
+        await cmsService.publishPage(initialPage!.id, {
+          content: JSON.stringify(blocks),
+          title: pageTitle.trim(),
+          pageType,
+          seo: seoPayload,
+        });
+        setHasDraft(false);
+        setAutosaveStatus('saved');
+        showToast('Page published with revision snapshot!');
       } else {
         await cmsService.createPage(payload);
         showToast('New page created and published!');
@@ -4200,6 +4252,125 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
       showToast(err.message || 'Failed to save page', 'error');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  // Debounced autosave to Draft revision + localStorage recovery snapshot
+  const isRealPageId =
+    Boolean(initialPage?.id) &&
+    !initialPage!.id.startsWith('ai_') &&
+    !initialPage!.id.startsWith('temp_') &&
+    !initialPage!.id.startsWith('pg-');
+
+  useEffect(() => {
+    if (!isOpen || !isRealPageId) return;
+    try {
+      localStorage.setItem(`pb_recovery_${initialPage!.id}`, JSON.stringify(blocks));
+    } catch {
+      // ignore storage quota errors
+    }
+    const timer = setTimeout(async () => {
+      try {
+        setAutosaveStatus('saving');
+        await cmsService.savePageDraft(initialPage!.id, {
+          content: JSON.stringify(blocks),
+          seo: { metaTitle, metaDescription, canonicalUrl, ogTitle, ogDescription, ogImage, structuredDataJson, noIndex, noFollow },
+          isAutosave: true,
+        });
+        setHasDraft(true);
+        setAutosaveStatus('saved');
+      } catch {
+        setAutosaveStatus('error');
+      }
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [blocks, isOpen, isRealPageId]);
+
+  // Ctrl+K / Cmd+K Command Palette shortcut
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen]);
+
+  const handleSaveDraftManual = async () => {
+    if (!isRealPageId) {
+      await handleSavePage();
+      return;
+    }
+    try {
+      setAutosaveStatus('saving');
+      await cmsService.savePageDraft(initialPage!.id, {
+        content: JSON.stringify(blocks),
+        seo: { metaTitle, metaDescription, canonicalUrl, ogTitle, ogDescription, ogImage, structuredDataJson, noIndex, noFollow },
+        isAutosave: false,
+      });
+      setHasDraft(true);
+      setAutosaveStatus('saved');
+      showToast('Draft revision saved.');
+    } catch (err: any) {
+      setAutosaveStatus('error');
+      showToast(err.message || 'Failed to save draft', 'error');
+    }
+  };
+
+  const handleSchedulePublish = async (publishAt: string, unpublishAt: string | null) => {
+    if (!isRealPageId) {
+      showToast('Save the page once before scheduling.', 'error');
+      return;
+    }
+    try {
+      await cmsService.publishPage(initialPage!.id, {
+        content: JSON.stringify(blocks),
+        title: pageTitle.trim(),
+        pageType,
+        seo: { metaTitle, metaDescription, canonicalUrl, ogTitle, ogDescription, ogImage, structuredDataJson, noIndex, noFollow },
+        scheduledPublishAt: publishAt,
+        scheduledUnpublishAt: unpublishAt,
+      });
+      setPageStatus('SCHEDULED');
+      showToast(`Page scheduled for ${new Date(publishAt).toLocaleString()}`);
+      onSaved();
+    } catch (err: any) {
+      showToast(err.message || 'Failed to schedule page', 'error');
+    }
+  };
+
+  const handleExportJson = () => {
+    const data = {
+      format: 'omnistore-page-v2',
+      exportedAt: new Date().toISOString(),
+      page: { title: pageTitle, slug: pageSlug, pageType, locale, metaTitle, metaDescription, canonicalUrl, ogTitle, ogDescription, ogImage, structuredDataJson, blocks },
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${pageTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'page'}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleInsertGlobalBlock = (gb: GlobalPageBlock) => {
+    try {
+      const data = JSON.parse(gb.dataJson || '{}');
+      const newBlock: PageBlock = {
+        id: `gb-${Date.now()}`,
+        type: gb.blockType as BlockType,
+        isVisible: true,
+        data: { ...data, __globalBlockId: gb.id, __globalBlockName: gb.name },
+      };
+      setBlocks([...blocks, newBlock]);
+      setActiveBlockId(newBlock.id);
+      showToast(`Inserted global block "${gb.name}"`);
+    } catch {
+      showToast('Failed to parse global block data', 'error');
     }
   };
 
@@ -4215,7 +4386,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-100 text-slate-900 flex flex-col select-none font-sans">
+    <div className="fixed inset-0 z-50 bg-[#F8FAFC] text-[#0F172A] flex flex-col select-none font-sans">
       {/* Toast Notification */}
       {toast && (
         <SwipeToast
@@ -4229,14 +4400,14 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
       )}
 
       {/* ── TOP BAR ─────────────────────────────────────────────────── */}
-      <header className="h-14 px-4 border-b border-slate-200 bg-white/95 backdrop-blur-md flex items-center justify-between shrink-0 gap-4 shadow-2xs">
+      <header className="h-14 px-4 border-b border-[#CBD5E1] bg-white flex items-center justify-between shrink-0 gap-4">
         {/* Left: Logo + Title */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-600/30 shrink-0">
+          <div className="w-7 h-7 rounded bg-[#16A34A] flex items-center justify-center shadow-md shadow-[0_0_12px_rgba(22,163,74,0.18)] shrink-0">
             <LayoutTemplate className="w-4 h-4 text-white" />
           </div>
           <div className="min-w-0">
-            <div className="text-[9px] font-black uppercase text-indigo-600 tracking-wider leading-none mb-0.5">
+            <div className="text-[10px] font-mono font-bold uppercase text-[#15803D] tracking-widest leading-none mb-0.5">
               {initialPage?.id ? 'Edit Page Builder' : 'New Page Builder'}
             </div>
             <input
@@ -4253,16 +4424,16 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                   setPageSlug(slugified);
                 }
               }}
-              className="font-black text-sm bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-indigo-500 rounded px-1 -ml-1 text-slate-900 hover:bg-slate-100 truncate max-w-[200px]"
+              className="font-black text-sm bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-[#16A34A] rounded px-1 -ml-1 text-slate-900 hover:bg-slate-100 truncate max-w-[200px]"
             />
           </div>
-          <div className="hidden md:flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] font-mono text-slate-600">
+          <div className="hidden md:flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded border border-slate-200 text-[10px] font-mono text-slate-600">
             <span className="text-slate-400">Slug:</span>
             <input
               type="text"
               value={pageSlug}
               onChange={(e) => setPageSlug(e.target.value)}
-              className="bg-transparent border-none text-indigo-600 font-bold focus:outline-none w-36"
+              className="bg-transparent border-none text-[#15803D] font-bold focus:outline-none w-36"
             />
           </div>
         </div>
@@ -4275,7 +4446,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
               onClick={() => dispatch({ type: 'UNDO' })}
               disabled={historyState.past.length === 0}
               title="Undo (Ctrl+Z)"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 transition"
+              className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 transition"
             >
               <Undo2 className="w-4 h-4" />
             </button>
@@ -4284,13 +4455,13 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
               onClick={() => dispatch({ type: 'REDO' })}
               disabled={historyState.future.length === 0}
               title="Redo (Ctrl+Y)"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 transition"
+              className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 transition"
             >
               <Redo2 className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="flex items-center gap-0.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <div className="flex items-center gap-0.5 bg-slate-100 p-1 rounded border border-slate-200">
             {(
               [
                 ['desktop', Laptop],
@@ -4303,7 +4474,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                 type="button"
                 onClick={() => setViewport(vp)}
                 title={vp}
-                className={`p-1.5 rounded-lg transition-all ${viewport === vp ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
+                className={`p-1.5 rounded transition-all ${viewport === vp ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
               >
                 <Icon className="w-3.5 h-3.5" />
               </button>
@@ -4311,12 +4482,93 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
           </div>
         </div>
 
-        {/* Right: AI Block + AI Builder + Live Preview + Settings + Save + Close */}
-        <div className="flex items-center gap-2">
+        {/* Right: v2 Tools + AI + Live Preview + Settings + Draft/Publish + Close */}
+        <div className="flex items-center gap-1.5 flex-wrap justify-end">
+          {autosaveStatus !== 'idle' && (
+            <span className={`hidden xl:inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold ${
+              autosaveStatus === 'saving'
+                ? 'bg-amber-50 text-amber-700'
+                : autosaveStatus === 'error'
+                ? 'bg-rose-50 text-rose-700'
+                : 'bg-emerald-50 text-emerald-700'
+            }`}>
+              {autosaveStatus === 'saving' ? 'Saving draft…' : autosaveStatus === 'error' ? 'Autosave error' : 'Draft saved'}
+            </span>
+          )}
+          <select
+            value={locale}
+            onChange={(e) => setLocale(e.target.value)}
+            title="Page Locale"
+            className="hidden lg:block px-2 py-1.5 rounded border border-slate-200 text-[11px] font-bold text-slate-600 bg-white"
+          >
+            <option value="en">EN</option>
+            <option value="hi">HI</option>
+            <option value="ta">TA</option>
+            <option value="fr">FR</option>
+            <option value="es">ES</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => setIsCommandPaletteOpen(true)}
+            className="hidden lg:flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 text-[11px] font-bold"
+            title="Quick Insert Block (Ctrl+K)"
+          >
+            <Command className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsTemplatesOpen(true)}
+            className="hidden lg:flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 text-[11px] font-bold"
+            title="Templates & JSON Import/Export"
+          >
+            <LayoutTemplate className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsGlobalBlocksOpen(true)}
+            className="hidden lg:flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 text-[11px] font-bold"
+            title="Global Reusable Blocks"
+          >
+            <Layers className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsRevisionsOpen(true)}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 text-[11px] font-bold"
+            title="Revision History & Preview Link"
+          >
+            <History className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsExperimentsOpen(true)}
+            className="hidden xl:flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 text-[11px] font-bold"
+            title="A/B Testing Experiments"
+          >
+            <FlaskConical className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsSeoPanelOpen(true)}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 text-[11px] font-bold"
+            title="SEO, Social & Accessibility Audit"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">SEO</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsCopilotOpen(true)}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#F0FDF4] border border-[#86EFAC] text-[#15803D] hover:bg-[#DCFCE7] text-[11px] font-bold"
+            title="AI Co-Pilot Chat"
+          >
+            <MessageSquareText className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">Co-Pilot</span>
+          </button>
           <button
             type="button"
             onClick={() => setIsAiBlockModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white text-xs font-black shadow-md shadow-pink-600/20 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#0891B2] hover:bg-[#0E7490] text-white border border-[#0E7490]/30 font-mono text-xs font-black shadow-md shadow-[0_0_12px_rgba(8,145,178,0.16)] transition cursor-pointer"
             title="Generate and synthesize a single block using AI"
           >
             <Sparkles className="w-3.5 h-3.5 animate-pulse" />
@@ -4325,7 +4577,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
           <button
             type="button"
             onClick={() => setIsAiModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white text-xs font-black shadow-md shadow-indigo-600/20 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#16A34A] hover:bg-[#15803D] text-white border border-[#15803D]/30 font-mono text-xs font-black shadow-md shadow-[0_0_12px_rgba(22,163,74,0.16)] transition cursor-pointer"
             title="Generate complete page layout using AI"
           >
             <Wand2 className="w-3.5 h-3.5" />
@@ -4335,7 +4587,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
             href={getStorefrontUrl(activeStore, resolveStorefrontRoute(pageSlug, pageType))}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-emerald-700 hover:text-emerald-800 text-xs font-bold border border-slate-200 transition"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded bg-slate-100 hover:bg-slate-200 text-emerald-700 hover:text-emerald-800 text-xs font-bold border border-slate-200 transition"
             title="Open Live Page on Storefront"
           >
             <ExternalLink className="w-3.5 h-3.5" />
@@ -4344,24 +4596,41 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
           <button
             type="button"
             onClick={() => setShowPageSettings((s) => !s)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition ${showPageSettings ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'text-slate-600 border-slate-200 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded text-xs font-bold border transition ${showPageSettings ? 'bg-[#DCFCE7]/60 border-[#86EFAC] text-[#15803D]' : 'text-slate-600 border-slate-200 hover:text-slate-900 hover:bg-slate-100'}`}
           >
             <Settings className="w-3.5 h-3.5" />
-            <span className="hidden sm:block">Settings</span>
+          </button>
+          {isRealPageId && (
+            <button
+              type="button"
+              onClick={handleSaveDraftManual}
+              className="hidden md:flex items-center gap-1 px-3 py-2 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold"
+              title="Save draft without publishing live"
+            >
+              Draft
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsScheduleModalOpen(true)}
+            className="hidden md:flex items-center p-2 rounded border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-700"
+            title="Schedule Publishing"
+          >
+            <CalendarClock className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={handleSavePage}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20 transition disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 rounded bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-extrabold shadow-md shadow-[0_0_12px_rgba(22,163,74,0.16)] transition disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>{isSaving ? 'Saving…' : 'Save & Publish'}</span>
+            <span>{isSaving ? 'Saving…' : 'Publish'}</span>
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition"
+            className="p-2 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -4370,13 +4639,13 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
 
       {/* Mobile/Tablet Workspace View Switcher (< xl) */}
       <div className="xl:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center justify-center shrink-0">
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 max-w-sm w-full">
+        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded border border-slate-200 max-w-sm w-full">
           <button
             type="button"
             onClick={() => setMobileWorkspaceView('blocks')}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
+            className={`flex-1 py-1.5 px-2 rounded text-xs font-bold transition-all flex items-center justify-center gap-1 ${
               mobileWorkspaceView === 'blocks'
-                ? 'bg-indigo-600 text-white shadow-2xs'
+                ? 'bg-[#16A34A] text-white shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -4386,9 +4655,9 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
           <button
             type="button"
             onClick={() => setMobileWorkspaceView('canvas')}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
+            className={`flex-1 py-1.5 px-2 rounded text-xs font-bold transition-all flex items-center justify-center gap-1 ${
               mobileWorkspaceView === 'canvas'
-                ? 'bg-indigo-600 text-white shadow-2xs'
+                ? 'bg-[#16A34A] text-white shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -4398,9 +4667,9 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
           <button
             type="button"
             onClick={() => setMobileWorkspaceView('inspector')}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
+            className={`flex-1 py-1.5 px-2 rounded text-xs font-bold transition-all flex items-center justify-center gap-1 ${
               mobileWorkspaceView === 'inspector'
-                ? 'bg-indigo-600 text-white shadow-2xs'
+                ? 'bg-[#16A34A] text-white shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -4418,7 +4687,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
               Page Type
             </label>
             <select
-              className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-indigo-600 shadow-2xs"
+              className="px-3 py-2 rounded bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-[#16A34A] shadow-2xs"
               value={pageType}
               onChange={(e) => setPageType(e.target.value)}
             >
@@ -4433,7 +4702,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
               Status
             </label>
             <select
-              className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-indigo-600 shadow-2xs"
+              className="px-3 py-2 rounded bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-[#16A34A] shadow-2xs"
               value={pageStatus}
               onChange={(e) => setPageStatus(e.target.value)}
             >
@@ -4446,7 +4715,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
               SEO Title
             </label>
             <input
-              className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-indigo-600 shadow-2xs"
+              className="w-full px-3 py-2 rounded bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-[#16A34A] shadow-2xs"
               value={metaTitle}
               onChange={(e) => setMetaTitle(e.target.value)}
               placeholder="SEO page title..."
@@ -4457,7 +4726,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
               SEO Description
             </label>
             <input
-              className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-indigo-600 shadow-2xs"
+              className="w-full px-3 py-2 rounded bg-white border border-slate-200 text-slate-900 text-xs font-semibold focus:outline-none focus:border-[#16A34A] shadow-2xs"
               value={metaDescription}
               onChange={(e) => setMetaDescription(e.target.value)}
               placeholder="SEO meta description..."
@@ -4477,14 +4746,14 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
             <button
               type="button"
               onClick={() => setLeftPanel('library')}
-              className={`flex-1 py-3 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition ${leftPanel === 'library' ? 'text-indigo-600 border-b-2 border-indigo-600 bg-white shadow-2xs' : 'text-slate-500 hover:text-slate-900'}`}
+              className={`flex-1 py-3 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition ${leftPanel === 'library' ? 'text-[#15803D] border-b-2 border-[#16A34A] bg-white shadow-2xs' : 'text-slate-500 hover:text-slate-900'}`}
             >
               <Grid3X3 className="w-3.5 h-3.5" /> Blocks
             </button>
             <button
               type="button"
               onClick={() => setLeftPanel('layers')}
-              className={`flex-1 py-3 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition ${leftPanel === 'layers' ? 'text-indigo-600 border-b-2 border-indigo-600 bg-white shadow-2xs' : 'text-slate-500 hover:text-slate-900'}`}
+              className={`flex-1 py-3 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition ${leftPanel === 'layers' ? 'text-[#15803D] border-b-2 border-[#16A34A] bg-white shadow-2xs' : 'text-slate-500 hover:text-slate-900'}`}
             >
               <Layers className="w-3.5 h-3.5" /> Layers ({blocks.length})
             </button>
@@ -4501,7 +4770,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                     value={libSearch}
                     onChange={(e) => setLibSearch(e.target.value)}
                     placeholder="Search elements & blocks..."
-                    className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
+                    className="w-full pl-8 pr-3 py-2 rounded bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#16A34A] focus:bg-white transition"
                   />
                 </div>
               </div>
@@ -4512,44 +4781,44 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsAiBlockModalOpen(true)}
-                  className="w-full p-2.5 rounded-2xl bg-gradient-to-r from-pink-50 via-purple-50 to-indigo-50 border border-pink-200/80 hover:border-pink-400 text-left transition flex items-center justify-between group cursor-pointer shadow-2xs hover:shadow-sm"
+                  className="w-full p-2.5 rounded bg-[#ECFEFF] border border-[#67E8F9] hover:border-[#0891B2] text-left transition flex items-center justify-between group cursor-pointer hover:shadow-[0_0_10px_rgba(8,145,178,0.12)]"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 rounded-xl bg-gradient-to-br from-pink-500 to-purple-600 text-white shadow-md shadow-pink-500/30">
-                      <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+                    <div className="p-1.5 rounded bg-[#0891B2] text-white">
+                      <Sparkles className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <div className="text-xs font-black text-slate-900 group-hover:text-pink-600 transition flex items-center gap-1.5">
-                        <span>✨ Generate Block with AI</span>
+                      <div className="text-xs font-mono font-bold text-[#0F172A] group-hover:text-[#0E7490] transition flex items-center gap-1.5">
+                        <span>Generate Block with AI</span>
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[10px] text-[#475569]">
                         Synthesize any section by prompt
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-pink-500 group-hover:translate-x-0.5 transition" />
+                  <ChevronRight className="w-4 h-4 text-[#0891B2] group-hover:translate-x-0.5 transition" />
                 </button>
 
                 {/* 2. Full Page Layout Wizard */}
                 <button
                   type="button"
                   onClick={() => setIsAiModalOpen(true)}
-                  className="w-full p-2 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 text-left transition flex items-center justify-between group cursor-pointer shadow-2xs"
+                  className="w-full p-2 rounded bg-white border border-[#CBD5E1] hover:border-[#16A34A] text-left transition flex items-center justify-between group cursor-pointer hover:shadow-[0_0_10px_rgba(22,163,74,0.10)]"
                 >
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-xl bg-slate-100 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition">
+                    <div className="p-1.5 rounded bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0] group-hover:bg-[#16A34A] group-hover:text-white transition">
                       <Wand2 className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <div className="text-[11px] font-bold text-slate-800 group-hover:text-indigo-600 transition">
+                      <div className="text-[11px] font-mono font-bold text-[#0F172A] group-hover:text-[#15803D] transition">
                         Full Page AI Builder
                       </div>
-                      <div className="text-[9px] text-slate-500">
+                      <div className="text-[10px] text-[#64748B]">
                         Multi-block layout generator
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#15803D] group-hover:translate-x-0.5 transition" />
                 </button>
               </div>
 
@@ -4560,7 +4829,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                     key={cat.id}
                     type="button"
                     onClick={() => setLibCategory(cat.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${libCategory === cat.id ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 bg-slate-50 border border-slate-200/60'}`}
+                    className={`px-2.5 py-1 rounded text-[10px] font-bold transition ${libCategory === cat.id ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 bg-slate-50 border border-slate-200/60'}`}
                   >
                     {cat.label}
                   </button>
@@ -4583,14 +4852,14 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                         addBlock(def);
                       }}
                       title={`${def.desc} (Click or drag onto canvas)`}
-                      className="p-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/20 text-left transition-all group flex items-start gap-3 shadow-2xs cursor-grab active:cursor-grabbing"
+                      className="p-3 rounded-md bg-white border border-slate-200 hover:border-indigo-400 hover:bg-[#F0FDF4] text-left transition-all group flex items-start gap-3 shadow-2xs cursor-grab active:cursor-grabbing"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-indigo-100 flex items-center justify-center text-slate-700 group-hover:text-indigo-600 shrink-0 mt-0.5 transition">
+                      <div className="w-8 h-8 rounded bg-slate-100 group-hover:bg-[#DCFCE7] flex items-center justify-center text-slate-700 group-hover:text-[#15803D] shrink-0 mt-0.5 transition">
                         {def.icon}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-xs text-slate-900 group-hover:text-indigo-600 truncate transition">
+                          <span className="font-bold text-xs text-slate-900 group-hover:text-[#15803D] truncate transition">
                             {def.label}
                           </span>
                           <span className="text-[9px] font-black uppercase text-slate-500 px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200">
@@ -4628,9 +4897,9 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                     setActiveBlockId(block.id);
                     setMobileWorkspaceView('inspector');
                   }}
-                  className={`group flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                  className={`group flex items-center gap-2 p-2.5 rounded border text-xs cursor-pointer transition ${
                     activeBlockId === block.id
-                      ? 'bg-indigo-50 border-indigo-300 text-indigo-950 font-bold shadow-2xs ring-1 ring-indigo-300'
+                      ? 'bg-[#DCFCE7]/60 border-indigo-300 text-indigo-950 font-bold shadow-2xs ring-1 ring-indigo-300'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 shadow-2xs'
                   } ${dropIndex === idx ? 'border-t-2 border-t-indigo-500' : ''}`}
                 >
@@ -4675,7 +4944,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
 
         {/* CENTER PANEL: Visual Canvas */}
         <main
-          className={`flex-1 bg-slate-100/90 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:16px_16px] overflow-y-auto flex flex-col items-center p-4 sm:p-8 no-scrollbar ${mobileWorkspaceView === 'canvas' ? 'flex' : 'hidden xl:flex'}`}
+          className={`flex-1 bg-[#F8FAFC] bg-[radial-gradient(#CBD5E1_1px,transparent_1px)] [background-size:16px_16px] overflow-y-auto flex flex-col items-center p-4 sm:p-8 no-scrollbar ${mobileWorkspaceView === 'canvas' ? 'flex' : 'hidden xl:flex'}`}
         >
           <div
             className={`w-full transition-all duration-300 ${
@@ -4706,7 +4975,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
             >
               {blocks.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-28 text-center p-8 space-y-4">
-                  <div className="w-16 h-16 rounded-3xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/10">
+                  <div className="w-16 h-16 rounded-3xl bg-[#DCFCE7]/60 text-[#15803D] flex items-center justify-center shadow-lg shadow-indigo-600/10">
                     <LayoutTemplate className="w-8 h-8" />
                   </div>
                   <div>
@@ -4720,7 +4989,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsAiBlockModalOpen(true)}
-                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-black text-xs shadow-md shadow-pink-600/20 flex items-center gap-2 transition cursor-pointer"
+                      className="px-5 py-2.5 rounded bg-[#0891B2] hover:bg-[#0E7490] text-white border border-[#0E7490]/30 font-mono font-black text-xs shadow-md shadow-[0_0_12px_rgba(8,145,178,0.16)] flex items-center gap-2 transition cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4 animate-pulse" />
                       <span>✨ Generate Block with AI</span>
@@ -4728,7 +4997,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                     <button
                       type="button"
                       onClick={() => setLeftPanel('library')}
-                      className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition cursor-pointer"
+                      className="px-5 py-2.5 rounded bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition cursor-pointer"
                     >
                       Browse Block Library
                     </button>
@@ -4768,16 +5037,16 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                         }}
                         className={`relative transition-all cursor-pointer ${
                           isSelected
-                            ? 'ring-2 ring-indigo-500 ring-inset z-10 bg-indigo-50/10'
+                            ? 'ring-2 ring-[#16A34A] shadow-[0_0_16px_rgba(22,163,74,0.14)] ring-inset z-10 bg-[#DCFCE7]/60/10'
                             : 'hover:outline hover:outline-1 hover:outline-indigo-300'
                         } ${dropIndex === idx ? 'border-t-4 border-t-indigo-500' : ''}`}
                       >
                         {/* Selected floating action bar */}
                         {isSelected && (
-                          <div className="absolute top-2 right-2 z-30 flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-900/95 backdrop-blur text-white text-[10px] font-bold shadow-lg border border-white/10">
+                          <div className="absolute top-2 right-2 z-30 flex items-center gap-1 px-2 py-1 rounded bg-slate-900/95 backdrop-blur text-white text-[10px] font-bold shadow-lg border border-white/10">
                             <GripVertical className="w-3.5 h-3.5 text-slate-400 cursor-grab" />
                             <span className="uppercase tracking-wide px-1">{block.type.replace(/_/g, ' ')}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-indigo-600/80 text-[9px] font-bold text-indigo-100">
+                            <span className="px-1.5 py-0.5 rounded bg-[#16A34A]/80 text-[9px] font-bold text-[#4ADE80]">
                               {block.data?.containerWidth === 'full' ? 'Full' : 'Boxed'}
                             </span>
                             <button
@@ -4830,7 +5099,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsAiBlockModalOpen(true)}
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-black text-xs shadow-md shadow-pink-600/20 flex items-center gap-1.5 transition cursor-pointer"
+                      className="px-4 py-2 rounded bg-[#0891B2] hover:bg-[#0E7490] text-white border border-[#0E7490]/30 font-mono font-black text-xs shadow-md shadow-[0_0_12px_rgba(8,145,178,0.16)] flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 animate-pulse" />
                       <span>✨ Add Block with AI</span>
@@ -4838,7 +5107,7 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                     <button
                       type="button"
                       onClick={() => setLeftPanel('library')}
-                      className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+                      className="px-4 py-2 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Section from Library</span>
@@ -4864,15 +5133,15 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
                   type="button"
                   onClick={handleAiRewriteBlock}
                   disabled={isRewritingBlock}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:text-indigo-800 hover:bg-indigo-100 text-[10px] font-bold transition disabled:opacity-50 cursor-pointer shadow-2xs"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#F0FDF4] border border-[#86EFAC] text-[#15803D] hover:bg-[#DCFCE7] text-[10px] font-mono font-bold transition disabled:opacity-50 cursor-pointer"
                   title="Enhance block copy with AI"
                 >
-                  <Sparkles className="w-3 h-3 text-pink-500" />
+                  <Sparkles className="w-3 h-3 text-[#16A34A]" />
                   <span>{isRewritingBlock ? 'Polishing…' : 'AI Polish'}</span>
                 </button>
               )}
               {selectedBlock && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-indigo-700 border border-slate-200 uppercase font-semibold">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-[#15803D] border border-slate-200 uppercase font-semibold">
                   {selectedBlock.type}
                 </span>
               )}
@@ -4915,6 +5184,116 @@ export const PageBuilderStudio: React.FC<PageBuilderStudioProps> = ({
         onClose={() => setIsAiModalOpen(false)}
         onApplyBlocks={handleApplyAiBlocks}
         currentPageTitle={pageTitle}
+      />
+
+      {/* ── PAGE BUILDER V2 MODALS & DRAWERS ────────────────────────── */}
+      <SeoPanel
+        isOpen={isSeoPanelOpen}
+        onClose={() => setIsSeoPanelOpen(false)}
+        pageTitle={pageTitle}
+        pageSlug={pageSlug}
+        blocks={blocks}
+        seo={{ metaTitle, metaDescription, canonicalUrl, ogTitle, ogDescription, ogImage, structuredDataJson, noIndex, noFollow }}
+        onChange={(next: SeoState) => {
+          setMetaTitle(next.metaTitle);
+          setMetaDescription(next.metaDescription);
+          setCanonicalUrl(next.canonicalUrl);
+          setOgTitle(next.ogTitle);
+          setOgDescription(next.ogDescription);
+          setOgImage(next.ogImage);
+          setStructuredDataJson(next.structuredDataJson);
+          setNoIndex(next.noIndex);
+          setNoFollow(next.noFollow);
+        }}
+      />
+
+      <RevisionHistoryDrawer
+        isOpen={isRevisionsOpen}
+        onClose={() => setIsRevisionsOpen(false)}
+        pageId={isRealPageId ? initialPage!.id : undefined}
+        hasDraft={hasDraft}
+        onRestored={(sectionsJson, rev) => {
+          setBlocks(parseContentToBlocks(sectionsJson));
+          setHasDraft(true);
+          showToast(`Restored revision as draft (v${rev.version})`);
+        }}
+        onDraftDiscarded={() => {
+          setBlocks(parseContentToBlocks(initialPage?.content));
+          setHasDraft(false);
+          showToast('Draft discarded.');
+        }}
+      />
+
+      <GlobalBlocksModal
+        isOpen={isGlobalBlocksOpen}
+        onClose={() => setIsGlobalBlocksOpen(false)}
+        selectedBlock={selectedBlock}
+        onInsertBlock={handleInsertGlobalBlock}
+      />
+
+      <TemplatesModal
+        isOpen={isTemplatesOpen}
+        onClose={() => setIsTemplatesOpen(false)}
+        currentPageTitle={pageTitle}
+        currentBlocks={blocks}
+        onApplyTemplate={(tplBlocks, name) => {
+          setBlocks(tplBlocks);
+          showToast(`Applied template "${name}"`);
+        }}
+        onExportJson={handleExportJson}
+        onImportJson={(json) => {
+          const importedBlocks = json?.page?.blocks || json?.blocks || [];
+          if (Array.isArray(importedBlocks) && importedBlocks.length > 0) {
+            setBlocks(importedBlocks);
+            showToast('Imported page blocks from JSON.');
+          } else {
+            showToast('No blocks found in imported JSON.', 'error');
+          }
+        }}
+      />
+
+      <CommandPaletteModal
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        items={BLOCK_LIBRARY.map((b) => ({ type: b.type, label: b.label, desc: b.desc, category: b.category }))}
+        onSelect={(type) => {
+          const def = BLOCK_LIBRARY.find((b) => b.type === type);
+          if (def) addBlock(def);
+        }}
+      />
+
+      <SchedulePublishModal
+        isOpen={isScheduleModalOpen}
+        onClose={() => setIsScheduleModalOpen(false)}
+        onSchedule={handleSchedulePublish}
+      />
+
+      <ExperimentsModal
+        isOpen={isExperimentsOpen}
+        onClose={() => setIsExperimentsOpen(false)}
+        pageId={isRealPageId ? initialPage!.id : undefined}
+      />
+
+      <AiCopilotDrawer
+        isOpen={isCopilotOpen}
+        onClose={() => setIsCopilotOpen(false)}
+        selectedBlock={selectedBlock}
+        onApplyProposedBlock={(proposed, replaceSelected) => {
+          if (replaceSelected && activeBlockId) {
+            updateBlock(activeBlockId, proposed.data);
+            showToast('Updated selected block from AI Co-Pilot.');
+          } else {
+            const newBlock: PageBlock = {
+              id: `ai-${Date.now()}`,
+              type: (proposed.type as BlockType) || 'hero',
+              isVisible: true,
+              data: proposed.data || {},
+            };
+            setBlocks([...blocks, newBlock]);
+            setActiveBlockId(newBlock.id);
+            showToast('Added AI Co-Pilot block to canvas.');
+          }
+        }}
       />
     </div>
   );
