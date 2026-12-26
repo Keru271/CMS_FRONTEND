@@ -89,6 +89,7 @@ export const AiCustomerSegmentation: React.FC = () => {
   const handleLaunchCampaign = async () => {
     const camp = data?.targetedCampaign;
     if (!camp) return;
+    const parsedDiscount = Number(String(camp.discountValue ?? '').match(/\d+(?:\.\d+)?/)?.[0]);
     try {
       await cmsService.createTargetedCampaign({
         title: camp.title,
@@ -97,7 +98,7 @@ export const AiCustomerSegmentation: React.FC = () => {
         subject: camp.subjectLine,
         body: camp.messageContent,
         discountCode: camp.discountCode,
-        discountValue: 15,
+        discountValue: Number.isFinite(parsedDiscount) && parsedDiscount > 0 ? parsedDiscount : 15,
       });
       setDeploySuccess(`Successfully launched targeted campaign to ${camp.matchedCustomerCount} verified customers!`);
       setTimeout(() => setDeploySuccess(null), 4000);

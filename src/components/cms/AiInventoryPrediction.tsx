@@ -43,18 +43,16 @@ export const AiInventoryPrediction: React.FC = () => {
   const fetchPredictions = useCallback(
     async (
       query?: string,
-      filter?: 'ALL' | 'CRITICAL' | 'WARNING' | 'HEALTHY',
       provider?: 'auto' | 'gemini' | 'chatgpt'
     ) => {
       setIsRefreshing(true);
       try {
         const q = query ?? questionInput;
-        const currentFilter = filter ?? selectedFilter;
         const activeProvider = provider ?? aiProvider;
 
+        // Alert level filtering (CRITICAL/WARNING/HEALTHY) happens client-side on alertLevel, not backend categoryName
         const res = await cmsService.predictInventoryStockouts({
           question: q,
-          category: currentFilter !== 'ALL' ? currentFilter : undefined,
           aiProvider: activeProvider,
         });
         setData(res);
@@ -65,7 +63,7 @@ export const AiInventoryPrediction: React.FC = () => {
         setIsRefreshing(false);
       }
     },
-    [questionInput, selectedFilter, aiProvider]
+    [questionInput, aiProvider]
   );
 
   useEffect(() => {
@@ -76,7 +74,6 @@ export const AiInventoryPrediction: React.FC = () => {
       try {
         const res = await cmsService.predictInventoryStockouts({
           question: questionInput,
-          category: selectedFilter !== 'ALL' ? selectedFilter : undefined,
           aiProvider,
         });
         if (!ignore) {
@@ -96,12 +93,12 @@ export const AiInventoryPrediction: React.FC = () => {
       ignore = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedFilter, aiProvider]);
+  }, [aiProvider]);
 
   const handlePromptSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!questionInput.trim() || loading) return;
-    fetchPredictions(questionInput, selectedFilter, aiProvider);
+    fetchPredictions(questionInput, aiProvider);
   };
 
   const handleFilterClick = (filter: 'ALL' | 'CRITICAL' | 'WARNING' | 'HEALTHY') => {
@@ -209,7 +206,7 @@ export const AiInventoryPrediction: React.FC = () => {
           </div>
 
           <button
-            onClick={() => fetchPredictions(questionInput, selectedFilter, aiProvider)}
+            onClick={() => fetchPredictions(questionInput, aiProvider)}
             disabled={loading}
             className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition-colors flex items-center gap-1.5"
           >
@@ -599,7 +596,7 @@ export const AiInventoryPrediction: React.FC = () => {
               SKU Stockout Runway ({filteredPredictions.length} Products Analyzed)
             </h2>
             <TableRefreshButton
-              onRefresh={() => fetchPredictions(questionInput, selectedFilter, aiProvider)}
+              onRefresh={() => fetchPredictions(questionInput, aiProvider)}
               isRefreshing={isRefreshing}
             />
           </div>

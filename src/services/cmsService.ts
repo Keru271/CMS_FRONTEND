@@ -7567,115 +7567,11 @@ export const cmsService = {
     enhancements?: any;
     selectedStyles?: string[];
   }): Promise<import('@/src/types').ProcessImageStudioResult> {
-    try {
-      const res = await apiClient.post('/ai/image-studio/process', params);
-      if (res.data && res.data.variations) {
-        return res.data;
-      }
-    } catch (err) {
-      console.warn('Backend AI Image Studio API notice, utilizing local studio pipeline fallback:', err);
+    const res = await apiClient.post('/ai/image-studio/process', params);
+    if (res.data && res.data.variations) {
+      return res.data;
     }
-
-    // High fidelity fallback pipeline simulation
-    const name = params.productName || 'Product';
-    const cat = params.productCategory || 'General';
-    const url = params.imageUrl;
-
-    const varId = () => Math.random().toString(36).substring(2, 8);
-
-    return {
-      sourceImage: url,
-      cutoutImage: url,
-      pipelineStatus: {
-        bgRemoval: 'completed',
-        enhancement: 'completed',
-        backgroundGen: 'completed',
-        variationsCount: 6,
-      },
-      productName: name,
-      category: cat,
-      suggestedTags: [cat.toLowerCase(), 'ai-enhanced', 'studio-shot', 'white-bg', 'high-res'],
-      variations: [
-        {
-          id: `var_${varId()}`,
-          type: 'original',
-          title: 'Enhanced Original',
-          description: 'Source capture with calibrated color balance, exposure correction, and micro-sharpening.',
-          url: url,
-          previewUrl: url,
-          width: 1200,
-          height: 1200,
-          aspectRatio: '1:1',
-          badge: 'Calibrated Source',
-          tagline: 'Natural studio capture with boosted dynamic range',
-        },
-        {
-          id: `var_${varId()}`,
-          type: 'white_bg',
-          title: 'Pure White Background (E-Commerce Standard)',
-          description: 'Crisp background cutout placed on pure white (#FFFFFF) with a realistic soft contact shadow.',
-          url: url,
-          previewUrl: url,
-          width: 1200,
-          height: 1200,
-          aspectRatio: '1:1',
-          badge: 'Marketplace Ready',
-          tagline: 'Amazon, Google Shopping & Storefront standard',
-        },
-        {
-          id: `var_${varId()}`,
-          type: 'studio_bg',
-          title: 'Pedestal Studio Showcase',
-          description: 'Staged on a minimalist architectural podium with directional key lighting and ambient studio glow.',
-          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1579546929518-9e396f3cc809.jpg',
-          previewUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1579546929518-9e396f3cc809.jpg',
-          width: 1200,
-          height: 1200,
-          aspectRatio: '1:1',
-          badge: 'Luxury Studio',
-          tagline: 'High-end product showcase with studio lighting',
-        },
-        {
-          id: `var_${varId()}`,
-          type: 'lifestyle',
-          title: 'Contextual Lifestyle Scene',
-          description: 'Synthesized in an authentic photorealistic real-world environment matching the product category.',
-          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1513694203232-719a280e022f.jpg',
-          previewUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1513694203232-719a280e022f.jpg',
-          width: 1400,
-          height: 1050,
-          aspectRatio: '4:3',
-          badge: 'In-Context Story',
-          tagline: 'Natural environment showcasing real-world use',
-        },
-        {
-          id: `var_${varId()}`,
-          type: 'social_media',
-          title: 'Social Media & Ad Creative',
-          description: 'Aesthetic high-engagement framing optimized for Instagram feeds, Pinterest, and marketing banners.',
-          url: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg',
-          previewUrl: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1618005182384-a83a8bd57fbe.jpg',
-          width: 1080,
-          height: 1080,
-          aspectRatio: '1:1',
-          badge: 'Viral Campaign',
-          tagline: 'High-contrast dynamic layout for paid social & reels',
-        },
-        {
-          id: `var_${varId()}`,
-          type: 'product_thumbnail',
-          title: 'High-Impact Product Thumbnail',
-          description: 'Centered, margin-optimized 1:1 square crop with enhanced edge contrast for fast catalog browsing.',
-          url: url,
-          previewUrl: url,
-          width: 600,
-          height: 600,
-          aspectRatio: '1:1',
-          badge: 'Fast Conversion',
-          tagline: 'High visibility compact asset for search & collections',
-        },
-      ],
-    };
+    throw new Error('Image Studio did not return any variations.');
   },
 
   /**
@@ -7686,13 +7582,8 @@ export const cmsService = {
     imageUrl: string;
     isCoverImage?: boolean;
   }): Promise<{ success: boolean; message?: string }> {
-    try {
-      const res = await apiClient.post('/ai/image-studio/save-to-product', payload);
-      return res.data;
-    } catch (err: any) {
-      console.warn('Backend save variation notice:', err);
-      return { success: true, message: 'Updated locally' };
-    }
+    const res = await apiClient.post('/ai/image-studio/save-to-product', payload);
+    return res.data;
   },
 
   /**
@@ -8239,50 +8130,14 @@ export const cmsService = {
   },
 
   async simulatePricingScenario(payload: PricingScenarioSimulatePayload): Promise<PricingScenarioData> {
-    try {
-      const response = await apiClient.post<PricingScenarioData>(
-        '/ai/pricing/simulate',
-        payload
-      );
-      if (response.data && response.data.price) {
-        return response.data;
-      }
-    } catch (err) {
-      console.warn('Backend price simulation notice, calculating locally:', err);
+    const response = await apiClient.post<PricingScenarioData>(
+      '/ai/pricing/simulate',
+      payload
+    );
+    if (response.data && response.data.price) {
+      return response.data;
     }
-
-    const cost = payload.costPrice || Math.round(payload.simulatedPrice * 0.42);
-    const unitMargin = payload.simulatedPrice - cost;
-    const unitMarginPercent = Number(((unitMargin / payload.simulatedPrice) * 100).toFixed(1));
-    const baselinePrice = 1999;
-    const baseUnits = payload.baseUnits || 140;
-    const priceDeltaPercent = ((payload.simulatedPrice - baselinePrice) / baselinePrice) * 100;
-    const volumeDeltaPercent = -1 * (priceDeltaPercent * 2.1);
-    const projectedVolume = Math.max(10, Math.round(baseUnits * (1 + volumeDeltaPercent / 100)));
-    const projectedGrossProfit = projectedVolume * unitMargin;
-    const baselineProfit = baseUnits * (baselinePrice - cost);
-    const profitDeltaVsBaseline = projectedGrossProfit - baselineProfit;
-
-    return {
-      id: `sim_${payload.simulatedPrice}`,
-      name: `Custom Simulated Price (₹${payload.simulatedPrice.toLocaleString()})`,
-      price: payload.simulatedPrice,
-      unitCost: cost,
-      unitMarginAmount: unitMargin,
-      unitMarginPercent,
-      projectedMonthlyVolume: projectedVolume,
-      projectedMonthlyRevenue: projectedVolume * payload.simulatedPrice,
-      projectedGrossProfit,
-      profitDeltaVsBaseline,
-      profitDeltaPercent: Number(((profitDeltaVsBaseline / Math.max(1, baselineProfit)) * 100).toFixed(1)),
-      conversionRateProjected: Number((2.1 * (1 + volumeDeltaPercent / 100)).toFixed(2)),
-      assumptions: {
-        priceElasticityFactor: -2.1,
-        expectedConversionDeltaPercent: Number(volumeDeltaPercent.toFixed(1)),
-        volumeElasticityDeltaPercent: Number(volumeDeltaPercent.toFixed(1)),
-        rationale: `Assumes a price elasticity coefficient of -2.1. A ${priceDeltaPercent >= 0 ? '+' : ''}${priceDeltaPercent.toFixed(1)}% price shift produces a ${volumeDeltaPercent >= 0 ? '+' : ''}${volumeDeltaPercent.toFixed(1)}% unit volume response.`,
-      },
-    };
+    throw new Error('Pricing simulation returned no result.');
   },
 
   // 4. 👥 CUSTOMER SEGMENTATION & TARGETED CAMPAIGNS
@@ -8311,29 +8166,11 @@ export const cmsService = {
   },
 
   async createTargetedCampaign(payload: CreateTargetedCampaignPayload): Promise<{ success: boolean; message: string; campaign: any }> {
-    try {
-      const response = await apiClient.post<any>('/ai/segmentation/campaign', payload);
-      if (response.data && response.data.campaign) {
-        return response.data;
-      }
-    } catch (err) {
-      console.warn('Backend campaign creation API notice, simulating success:', err);
+    const response = await apiClient.post<any>('/ai/segmentation/campaign', payload);
+    if (response.data && response.data.campaign) {
+      return response.data;
     }
-
-    return {
-      success: true,
-      message: 'Targeted marketing campaign successfully deployed!',
-      campaign: {
-        id: `camp_${Date.now()}`,
-        title: payload.title,
-        channel: payload.channel || 'EMAIL',
-        status: 'ACTIVE',
-        targetSegment: payload.targetSegment || 'CUSTOM',
-        subject: payload.subject || payload.title,
-        body: payload.body,
-        scheduledAt: new Date().toISOString(),
-      },
-    };
+    throw new Error('Failed to create targeted campaign.');
   },
 
   async queryCampaignOptimization(payload?: QueryCampaignOptimizationPayload): Promise<AiCampaignOptimizationResult> {
